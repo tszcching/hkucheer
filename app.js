@@ -1,0 +1,2577 @@
+const state = {
+  role: "public",
+  userName: null,
+  excoMode: "ops", // "ops" | "member" so ExCo/P-Fin/Admin can switch between ExCo Ops and their own Teammate Hub
+  tab: "public_home",
+  calView: "upcoming",
+  calFilter: "All",
+  calSelectedDate: "2026-12-17",
+  signupStep: 1,
+  signupDraft: null,
+  cart: [],
+  ddlFilter: "All",
+  auditFilter: "All",
+  calMonth: 11, // Dec (0-indexed)
+  calYear: 2026,
+  peopleSearch: "",
+  peopleFilter: "All",
+  editPersonId: null,
+  attMap: {}, // Default = NOT PRESENT (keyed by personId -> 'present'|'late'|'excused'|'absent')
+  db: window.FAKE_DB
+};
+
+const DEMO_ACCOUNTS = [
+  { role: "member", user: "alex", pass: "3035990001", name: "Alex Chan", tag: "Member", desc: "Teammate Hub: rules/T&C, schedule, easy pay & buy/rent gear" },
+  { role: "coach", user: "fishball", pass: "COACH01", name: "Coach Fishball", tag: "Coach", desc: "30s Attendance (no CCSO), Base/Flyer counts & Coach Roster" },
+  { role: "exco", user: "chris", pass: "3035880002", name: "Chris Wong (ExCo)", tag: "ExCo", desc: "DDL Calendar, Bookings, Attendance/CCSO, Locker Stock & ExCo History (no Fin)" },
+  { role: "p_fin", user: "pat", pass: "3035880001", name: "Pat Lee (P / Fin)", tag: "P / Fin", desc: "Full ExCo access PLUS Finance (Visual Approve & Reimbursements)" },
+  { role: "admin", user: "admin", pass: "ADMIN01", name: "Admin (All Access)", tag: "Admin", desc: "All info across every tab: Fin, ExCo History & Flags, DDL, Coach Roster" }
+];
+
+const ROLE_TABS = {
+  member: [
+    { id: "member_dash", label: "Teammate Hub", group: "Teammate Hub" },
+    { id: "member_rules", label: "Rules & T&C", group: "Teammate Hub" },
+    { id: "member_cal", label: "Schedule & Sensing", group: "Teammate Hub" },
+    { id: "member_pay", label: "Easy Pay & Receipts", group: "Teammate Hub" },
+    { id: "member_shop", label: "Buy / Rent Gear", group: "Teammate Hub" },
+    { id: "member_profile", label: "Profile & Password", group: "Teammate Hub" }
+  ],
+  coach: [
+    { id: "crm_attendance", label: "Attendance", group: "Coaching" },
+    { id: "crm_people", label: "People & Teammates", group: "Coaching" },
+    { id: "crm_coach", label: "Coach-Only Roster", group: "Coaching" }
+  ],
+  exco: [
+    { id: "crm_ddl", label: "DDL & Ops Calendar", group: "ExCo Ops" },
+    { id: "crm_bookings", label: "LCSD Court Bookings", group: "ExCo Ops" },
+    { id: "crm_attendance", label: "Attendance", group: "ExCo Ops" },
+    { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "ExCo Ops" },
+    { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
+    { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
+    { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
+    { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
+    { id: "crm_audit", label: "ExCo History & Flags", group: "Governance" }
+  ],
+  p_fin: [
+    { id: "crm_finance", label: "Payments & Reimb.", group: "P / Finance" },
+    { id: "crm_ddl", label: "DDL & Ops Calendar", group: "ExCo Ops" },
+    { id: "crm_bookings", label: "LCSD Court Bookings", group: "ExCo Ops" },
+    { id: "crm_attendance", label: "Attendance", group: "ExCo Ops" },
+    { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "ExCo Ops" },
+    { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
+    { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
+    { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
+    { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
+    { id: "crm_roles", label: "Roles & Access", group: "Governance" },
+    { id: "crm_audit", label: "ExCo History & Flags", group: "Governance" }
+  ],
+  admin: [
+    { id: "crm_ddl", label: "DDL & Ops Calendar", group: "All Ops" },
+    { id: "crm_roles", label: "Roles & Access", group: "All Ops" },
+    { id: "crm_audit", label: "ExCo History & Flags", group: "All Ops" },
+    { id: "crm_finance", label: "Payments & Reimb.", group: "All Ops" },
+    { id: "crm_attendance", label: "Attendance", group: "All Ops" },
+    { id: "crm_bookings", label: "LCSD Court Bookings", group: "All Ops" },
+    { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "All Ops" },
+    { id: "crm_people", label: "People & Teammates", group: "All Ops" },
+    { id: "crm_growth", label: "Growth & Retention", group: "All Ops" },
+    { id: "crm_public_cms", label: "Public Site & News", group: "All Ops" },
+    { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "All Ops" },
+    { id: "crm_coach", label: "Coach-Only Roster", group: "All Ops" }
+  ]
+};
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  setTimeout(() => el.classList.add("hidden"), 2800);
+}
+
+window.showModal = (html) => {
+  let m = document.getElementById("aceModal");
+  if (!m) {
+    m = document.createElement("div");
+    m.id = "aceModal";
+    m.className = "modal-backdrop";
+    m.onclick = (e) => { if (e.target === m) closeModal(); };
+    document.body.appendChild(m);
+  }
+  m.innerHTML = `<div class="modal-box">${html}</div>`;
+  m.classList.remove("hidden");
+};
+
+window.closeModal = () => {
+  const m = document.getElementById("aceModal");
+  if (m) m.classList.add("hidden");
+};
+
+function logAudit(actor, action, category = "Ops") {
+  const now = new Date().toISOString().slice(0, 16).replace("T", " ");
+  state.db.auditLog.unshift({ id: "AUD-" + (state.db.auditLog.length + 1), ts: now, actor, category, action, flagged: false });
+}
+
+function currentMember() {
+  return state.role === "member_u18" ? state.db.people[1] : state.db.people[0];
+}
+
+window.goHome = () => {
+  if (state.role === "public") { state.tab = "public_home"; render(); }
+};
+
+window.setTab = (id) => { state.tab = id; render(); };
+
+window.setExcoMode = (mode) => {
+  state.excoMode = mode;
+  const tabs = mode === "member" ? ROLE_TABS.member : ROLE_TABS[state.role];
+  state.tab = tabs[0].id;
+  render();
+};
+
+window.loginAs = (role, name) => {
+  state.role = role;
+  state.userName = name;
+  state.excoMode = "ops";
+  state.tab = ROLE_TABS[role][0].id;
+  toast(`Logged in as ${name}`);
+  render();
+};
+
+window.logout = () => {
+  state.role = "public";
+  state.userName = null;
+  state.tab = "public_home";
+  toast("Logged out");
+  render();
+};
+
+function renderChrome() {
+  const topActions = document.getElementById("topActions");
+  const sidebar = document.getElementById("sidebar");
+
+  if (state.role === "public") {
+    topActions.innerHTML = `
+      <button class="nav-link ${state.tab==='public_home'?'active':''}" onclick="setTab('public_home')">Home</button>
+      <button class="nav-link ${state.tab==='public_news'?'active':''}" onclick="setTab('public_news')">News</button>
+      <button class="nav-link ${state.tab==='public_store'?'active':''}" onclick="setTab('public_store')">Store</button>
+      <button class="nav-link ${state.tab==='public_history'?'active':''}" onclick="setTab('public_history')">History</button>
+      <button class="nav-link ${state.tab==='public_signup'?'active':''}" onclick="setTab('public_signup')">Join</button>
+      <button class="btn btn-primary btn-sm" style="border-radius:999px;padding:6px 16px;margin-left:6px" onclick="setTab('login')">Login</button>
+    `;
+    sidebar.classList.add("hidden");
+  } else {
+    const isStaff = state.role === "exco" || state.role === "p_fin" || state.role === "admin";
+    const topSwitch = isStaff ? `
+      <div style="display:inline-flex;gap:3px;background:rgba(255,255,255,0.1);padding:3px;border-radius:999px;margin-right:6px">
+        <button class="btn btn-sm ${state.excoMode === 'member' ? 'btn-primary' : 'btn-dark'}" style="border-radius:999px;padding:4px 12px;font-size:12px" onclick="setExcoMode('member')">Teammate</button>
+        <button class="btn btn-sm ${state.excoMode === 'ops' ? 'btn-primary' : 'btn-dark'}" style="border-radius:999px;padding:4px 12px;font-size:12px" onclick="setExcoMode('ops')">ExCo Ops</button>
+      </div>` : "";
+    topActions.innerHTML = `
+      ${topSwitch}
+      <div class="user-chip">
+        <span>${state.userName}</span>
+        <span class="role-tag">${state.role.replace("_", " ")}</span>
+      </div>
+      <button class="btn btn-dark btn-sm" onclick="setTab('login')">Switch Account</button>
+      <button class="btn btn-dark btn-sm" onclick="logout()">Log Out</button>
+    `;
+    const tabs = (isStaff && state.excoMode === "member") ? ROLE_TABS.member : ROLE_TABS[state.role];
+    if (state.tab !== "login" && !tabs.some(t => t.id === state.tab)) state.tab = tabs[0].id;
+    let lastGroup = "";
+    const switcher = isStaff ? `
+      <div style="display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:10px;margin-bottom:12px">
+        <button class="btn btn-sm ${state.excoMode === 'member' ? 'btn-primary' : ''}" style="flex:1;font-size:12px;padding:6px" onclick="setExcoMode('member')">Teammate</button>
+        <button class="btn btn-sm ${state.excoMode === 'ops' ? 'btn-primary' : ''}" style="flex:1;font-size:12px;padding:6px" onclick="setExcoMode('ops')">ExCo Ops</button>
+      </div>` : "";
+    sidebar.innerHTML = switcher + tabs.map(t => {
+      const hdr = t.group !== lastGroup ? `<div class="sidebar-section">${t.group}</div>` : "";
+      lastGroup = t.group;
+      return `${hdr}<button class="side-btn ${t.id === state.tab ? "active" : ""}" onclick="setTab('${t.id}')">${t.label}</button>`;
+    }).join("");
+    sidebar.classList.remove("hidden");
+  }
+}
+
+function render() {
+  document.body.classList.toggle("is-public", state.role === "public");
+  renderChrome();
+  const app = document.getElementById("app");
+  const views = {
+    public_home: viewPublicHome,
+    public_news: viewPublicNews,
+    public_store: viewPublicStore,
+    public_history: viewPublicHistory,
+    public_signup: viewPublicSignup,
+    login: viewLogin,
+    member_dash: viewMemberDash,
+    member_rules: viewMemberRules,
+    member_cal: viewMemberCal,
+    member_pay: viewMemberPay,
+    member_shop: viewMemberShop,
+    member_profile: viewMemberProfile,
+    crm_people: viewCrmPeople,
+    crm_ddl: viewCrmDdl,
+    crm_roles: viewCrmRoles,
+    crm_growth: viewCrmGrowth,
+    crm_public_cms: viewCrmPublicCms,
+    crm_broadcast: viewCrmBroadcast,
+    crm_finance: viewCrmFinance,
+    crm_bookings: viewCrmBookings,
+    crm_attendance: viewCrmAttendance,
+    crm_shop_orders: viewCrmShopOrders,
+    crm_coach: viewCrmCoach,
+    crm_audit: viewCrmAudit
+  };
+  app.innerHTML = (views[state.tab] || viewPublicHome)();
+}
+
+function viewPublicHome() {
+  return `
+    <section class="ace-hero">
+      <div class="ace-hero-inner">
+        <h1>HKU CHEER</h1>
+        <p>Competitive coed stunting, tumbling, and school spirit at the University of Hong Kong. Beginner-friendly classes every season — no experience required.</p>
+        <div class="row-actions">
+          <button class="btn btn-primary" onclick="setTab('public_signup')">Join HKU Cheer</button>
+          <button class="btn btn-dark" onclick="setTab('login')">Member login</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ace-strip">
+      <div class="ace-step">
+        <div class="ace-step-num">1</div>
+        <h3>Class (Beginners)</h3>
+        <p>Basic stunting, safety &amp; technique on Thursday nights. Build strength &amp; fitness — no experience needed.</p>
+      </div>
+      <div class="ace-step">
+        <div class="ace-step-num">2</div>
+        <h3>Tryout</h3>
+        <p>Show what you've learned in November. Assessed on basic stunts, safety, and teamwork.</p>
+      </div>
+      <div class="ace-step">
+        <div class="ace-step-num">3</div>
+        <h3>Competition Team</h3>
+        <p>Train 2–3× per week on full routines &amp; competition stunts, and represent HKU at championships.</p>
+      </div>
+    </section>
+
+    <div class="ace-public-wrap">
+      <section class="ace-timeline">
+        <div class="ace-tl-item"><div class="ace-tl-month">AUG – SEP</div><div style="font-size:13.5px;margin-top:4px">Orientation &amp; RegDay</div></div>
+        <div class="ace-tl-item"><div class="ace-tl-month">OCT – NOV</div><div style="font-size:13.5px;margin-top:4px">Beginner Class Training</div></div>
+        <div class="ace-tl-item"><div class="ace-tl-month">NOV</div><div style="font-size:13.5px;margin-top:4px">Team Tryouts</div></div>
+        <div class="ace-tl-item"><div class="ace-tl-month">DEC – MAR</div><div style="font-size:13.5px;margin-top:4px">Team Comp Prep</div></div>
+        <div class="ace-tl-item"><div class="ace-tl-month">MAR</div><div style="font-size:13.5px;margin-top:4px">HK Championships</div></div>
+      </section>
+
+      <section class="ace-faq">
+        <div class="ace-faq-card">
+          <h3>Any males joining?</h3>
+          <p>Of course yes! Strong boy bases are our main recruiting position — we need you to lift everyone up.</p>
+        </div>
+        <div class="ace-faq-card">
+          <h3>When are the trainings?</h3>
+          <p>Beginner classes are on <strong>Thursday nights</strong>. After tryouts, Team training runs on <strong>Sundays</strong> (plus Tuesdays pre-comp).</p>
+        </div>
+        <div class="ace-faq-card">
+          <h3>What can I get in cheer?</h3>
+          <p>Strength, stunt &amp; tumbling skills, coordination, lifelong squad family, and competition glory.</p>
+        </div>
+      </section>
+
+      <section>
+        <div class="ace-editorial-head">
+          <h2>HKU ACE IN ACTION</h2>
+          <button class="btn btn-primary btn-sm" onclick="setTab('public_signup')">Join next season</button>
+        </div>
+        <div class="ace-mosaic">
+          ${HOME_STORIES.slice(0, 5).map((g, idx) => `
+            <div class="ace-mosaic-item ${idx === 0 ? "featured" : ""}" onclick="openStoryModal(${idx})">
+              <img src="${g.img}" alt="${g.title}" />
+              <div class="ace-mosaic-cap">${g.title}</div>
+            </div>
+          `).join("")}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+const HOME_STORIES = [
+  { img: "stage_toss.jpg", title: "HKU ACE Stage Showcase", date: "Nov 2024 – Oct 2026", story: "High-energy coed basket tosses and pyramids performed live on stage for HKU campus events and external showcases." },
+  { img: "toss.jpg", title: "Competition Basket Toss", date: "Mar 2026", story: "From our 2026 Hong Kong Cheerleading Championships routine at Sham Shui Po Sports Centre — winning 3rd Place in the Open Group!" },
+  { img: "outdoor_pyramid.jpg", title: "Outdoor Pyramid Showcase", date: "Oct 2026", story: "Performed at HKU Happy Park for TeamHKU's 10th Anniversary Exercise Is Medicine (EIM) Opening Ceremony." },
+  { img: "hku_podium.jpg", title: "HKU Campus Showcase", date: "Nov 2024", story: "CEDARS × Starbucks Campus Music Tour 'MERRIER TOGETHER' right outside SU Canteen at Haking Wong Podium." },
+  { img: "social_beach.jpg", title: "Squad Socials & O-Day", date: "Aug – Sep 2026", story: "Water games at Discovery Bay, Joint HKU–HKUST Boat Parties, and Superpass Dinners — cheer is family." },
+  { img: "ace_kit_squad.jpg", title: "HKU ACE Squad", date: "Est. 2023", story: "Keep The Faith, Be The Ace. Recruiting bases, flyers, and beginners every season — no experience required!" }
+];
+
+window.openStoryModal = (idx) => {
+  const g = HOME_STORIES[idx];
+  if (!g) return;
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-red">HKU ACE Story · ${g.date}</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <img src="${g.img}" alt="${g.title}" style="width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-bottom:12px" />
+    <h2 style="margin:0 0 8px">${g.title}</h2>
+    <p class="muted" style="line-height:1.6">${g.story}</p>
+    <div class="row-actions" style="margin-top:14px">
+      <a class="btn btn-primary btn-sm" href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener" style="text-decoration:none">See More on @hkucheerleading ↗</a>
+      <button class="btn btn-sm" onclick="closeModal();setTab('public_signup')">Join Us</button>
+    </div>
+  `);
+};
+
+function viewPublicNews() {
+  const imgs = ["training_mats.jpg", "stage_toss.jpg"];
+  return `
+    <div class="card" style="margin-bottom:18px">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Latest from @hkucheerleading</h2>
+          <span class="muted">Scrollable Instagram highlights &amp; tagged updates</span>
+        </div>
+        <a class="btn btn-primary btn-sm" href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener" style="text-decoration:none">Follow @hkucheerleading ↗</a>
+      </div>
+      <div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory">
+        ${state.db.igPosts.map(p => `
+          <a href="${p.url}" target="_blank" rel="noopener" style="min-width:250px;max-width:250px;scroll-snap-align:start;text-decoration:none;color:inherit;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);flex-shrink:0">
+            <img src="${p.img}" alt="${p.tag}" style="width:100%;height:160px;object-fit:cover;display:block" />
+            <div style="padding:12px">
+              <div class="row-actions" style="justify-content:space-between;margin-bottom:6px">
+                <span class="pill pill-red">#${p.tag}</span>
+                <span class="muted" style="font-size:12px">${p.date}</span>
+              </div>
+              <div style="font-size:13px;line-height:1.4">${p.caption}</div>
+            </div>
+          </a>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      ${state.db.publicNews.map((n, idx) => `
+        <div class="card" style="padding:0;overflow:hidden">
+          <img src="${imgs[idx] || 'booth.jpg'}" alt="${n.title}" style="width:100%;height:190px;object-fit:cover;display:block" />
+          <div style="padding:18px">
+            <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
+              <span class="pill pill-red">${n.tag}</span>
+              <span class="muted">${n.date}</span>
+            </div>
+            <h3>${n.title}</h3>
+            <p class="muted">${n.body}</p>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function viewPublicStore() {
+  const uniqueItems = [];
+  state.db.shopItems.filter(i => !i.internalOnly && i.approvalStatus !== "pending_p").forEach(item => {
+    if (!uniqueItems.some(x => x.name === item.name)) uniqueItems.push(item);
+  });
+  return `
+    <div class="ace-ed-section">
+      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap">
+        <div>
+          <h1 class="ace-ed-title">ACE STORE</h1>
+          <p class="ace-ed-sub" style="margin-bottom:0">Public merch available to everyone. Log in as a member for training kits, Taiwan shorts, and Copter cheer shoes.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="setTab('login')">Member login for kits</button>
+      </div>
+
+      <div class="ace-shop-grid">
+        <div class="ace-shop-tile" onclick="toast('Sticker Pack added (demo guest order)!')">
+          <div class="ace-shop-img-wrap">
+            <img src="booth.jpg" alt="HKU ACE Sticker Pack" />
+            <span class="ace-shop-badge" style="background:var(--primary)">Public</span>
+          </div>
+          <div class="ace-shop-meta">
+            <h3>HKU ACE Sticker Pack (4 Designs)</h3>
+            <span class="ace-shop-price">HK$20</span>
+          </div>
+          <div class="muted" style="font-size:13px;margin-top:2px">Red Crown, HKU ACE, Metal 港大競啦, Est. 2023</div>
+        </div>
+
+        ${uniqueItems.map(item => `
+          <div class="ace-shop-tile" onclick="setTab('login')">
+            <div class="ace-shop-img-wrap">
+              <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" style="filter:saturate(0.85)" />
+              <span class="ace-shop-badge">Members only</span>
+            </div>
+            <div class="ace-shop-meta">
+              <h3>${item.name}</h3>
+              <span class="ace-shop-price" style="color:var(--muted)">Login</span>
+            </div>
+            <div class="muted" style="font-size:13px;margin-top:2px">${item.tag} · Active HKU Cheer members</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function viewPublicHistory() {
+  return `
+    <div class="ace-ed-section">
+      <h1 class="ace-ed-title">ACE HISTORY</h1>
+      <p class="ace-ed-sub">Founded at the University of Hong Kong in April 2023. Four years of coed stunting, overseas training camps, showcases, and Hong Kong championship podiums.</p>
+
+      <div style="margin-bottom:36px">
+        <div class="ace-hist-row">
+          <div class="ace-hist-year">2023</div>
+          <div class="ace-hist-body">
+            <h3>Founding, first trials &amp; early campus shows</h3>
+            <ul>
+              <li><strong>Apr 2023:</strong> Launched <code>@hkucheerleading</code> and the <em>CRLD 1001</em> intro series.</li>
+              <li><strong>May 2023:</strong> First trial practices at Smithfield Sports Centre.</li>
+              <li><strong>Sep – Oct 2023:</strong> Early campus showcases and Halloween Waltz performance.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ace-hist-row">
+          <div class="ace-hist-year">2024</div>
+          <div class="ace-hist-body">
+            <h3>Guangzhou camp, Gin Lee &amp; Ocean Park</h3>
+            <ul>
+              <li><strong>Jun – Aug 2024:</strong> AGM 23–24 handover, RegDay '24 (Booth #6), and O-Day '24 at Discovery Bay.</li>
+              <li><strong>Sep 2024:</strong> <strong>Guangzhou Summer Overseas Camp</strong> at Guangzhou Sport University with <code>@legos_cheer</code>; Havaianas and s/ash 5G collabs.</li>
+              <li><strong>Nov 2024:</strong> CEDARS × Starbucks showcase, <strong>Ocean Park performance</strong>, and our first-ever stage showcase for <strong>Commercial Radio × Gin Lee</strong>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ace-hist-row">
+          <div class="ace-hist-year">2025</div>
+          <div class="ace-hist-body">
+            <h3>Debut competition medals &amp; Class of 2025</h3>
+            <ul>
+              <li><strong>Mar 22, 2025:</strong> <strong>Debut Competition</strong> — won <strong>two 1st Runner-Up trophies (🥈🥈)</strong>.</li>
+              <li><strong>Jun – Aug 2025:</strong> Lucozade HK partnership, first graduating class (Class of 2025), and Joint HKU–HKUST Boat Party.</li>
+              <li><strong>Oct – Nov 2025:</strong> <strong>HKU Info Day 2025 Showcase</strong> (115th Anniversary kick-off) and Superpass Dinner.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ace-hist-row">
+          <div class="ace-hist-year">2026</div>
+          <div class="ace-hist-body">
+            <h3>Hong Kong Championships podium, Japan camp &amp; EIM 10th</h3>
+            <ul>
+              <li><strong>Feb – Mar 2026:</strong> PHAB Comp-Prep Camp and <strong>HK Cheerleading Championships 2026</strong> — <strong>3rd Place (🥉)</strong> Open Group (25 athletes).</li>
+              <li><strong>Aug 2026:</strong> <strong>Japan Summer Overseas Camp</strong> and Hang Hau Competition (🥈) with <code>@cheerjokers</code>.</li>
+              <li><strong>Oct – Nov 2026:</strong> <strong>TeamHKU 10th Anniversary EIM Showcase</strong> at Happy Park and 3A Club Festival.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="ace-mosaic">
+        <div class="ace-mosaic-item featured" onclick="openStoryModal(0)"><img src="gin_lee.jpg" alt="Gin Lee x HKU ACE" /><div class="ace-mosaic-cap">Gin Lee × HKU ACE Showcase (Nov 2024)</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(1)"><img src="stage_toss.jpg" alt="HKU ACE Stage" /><div class="ace-mosaic-cap">Stage Performance</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="hku_podium.jpg" alt="HKU Podium" /><div class="ace-mosaic-cap">HKU Campus Showcase</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(4)"><img src="social_beach.jpg" alt="Squad Socials" /><div class="ace-mosaic-cap">O-Day &amp; Squad Socials</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="ace_kit_squad.jpg" alt="HKU ACE Squad" /><div class="ace-mosaic-cap">HKU ACE Squad</div></div>
+      </div>
+    </div>
+  `;
+}
+
+function evColorClass(type) {
+  if (type === "Regular") return "ev-regular";
+  if (type === "Special Training") return "ev-special";
+  if (type === "Competition") return "ev-comp";
+  return "ev-social";
+}
+function evPillClass(type) {
+  if (type === "Regular") return "pill-blue";
+  if (type === "Special Training") return "pill-purple";
+  if (type === "Competition") return "pill-red";
+  return "pill-green";
+}
+
+function viewMemberCal() {
+  const m = currentMember();
+  const hasPaidSeason = state.db.invoices.some(i => i.personId === m.id && i.itemType === "Fee" && i.status === "verified_paid");
+  const visibleEvents = state.db.events.filter(e => {
+    const isTraining = e.type === "Regular" || e.type === "Special Training";
+    return !isTraining || hasPaidSeason;
+  });
+  const views = ["upcoming", "list", "month"];
+  const types = ["All", "Regular", "Special Training", "Competition", "Social"];
+  let body = "";
+
+  if (state.calView === "month") {
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+    const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+    let cells = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d => `<div class="cal-cell head">${d}</div>`).join("");
+    for (let i = 0; i < firstDay; i++) cells += `<div class="cal-cell" style="opacity:0.4"></div>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${state.calYear}-${String(state.calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const evs = visibleEvents.filter(e => e.date === ds && (state.calFilter === "All" || e.type === state.calFilter));
+      const isSel = state.calSelectedDate === ds;
+      cells += `<div class="cal-cell ${evs.length ? "has-ev" : ""}" style="cursor:pointer;${isSel ? "outline:2px solid var(--primary);background:var(--primary-soft)" : ""}" onclick="selectCalDate('${ds}')"><strong>${d}</strong>${evs.map(e => `<span class="cal-tag ${evPillClass(e.type)}" title="${e.title}">${e.title}</span>`).join("")}</div>`;
+    }
+    const dayEvs = visibleEvents.filter(e => e.date === state.calSelectedDate);
+    body = `
+      <div class="row-actions" style="justify-content:space-between;margin-top:14px;flex-wrap:wrap">
+        <div class="row-actions">
+          <button class="btn btn-sm" onclick="shiftMonth(-1)">← Prev</button>
+          <select onchange="setCalMonth(this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-weight:600">
+            ${months.map((m, idx) => `<option value="${idx}" ${state.calMonth === idx ? "selected" : ""}>${m}</option>`).join("")}
+          </select>
+          <select onchange="setCalYear(this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-weight:600">
+            ${[2026, 2027].map(y => `<option value="${y}" ${state.calYear === y ? "selected" : ""}>${y}</option>`).join("")}
+          </select>
+          <button class="btn btn-sm" onclick="shiftMonth(1)">Next →</button>
+        </div>
+        <div class="row-actions" style="gap:6px">
+          ${types.map(t => `<button class="btn btn-sm ${state.calFilter === t ? "btn-primary" : ""}" onclick="setCalFilter('${t}')">${t}</button>`).join("")}
+        </div>
+      </div>
+      <div class="cal-grid">${cells}</div>
+      <div class="card" style="margin-top:14px;background:var(--bg)">
+        <h3 style="margin:0 0 8px">Events on ${state.calSelectedDate}</h3>
+        ${dayEvs.length ? dayEvs.map(e => `
+          <div class="card ${evColorClass(e.type)}" style="padding:12px;margin-bottom:8px">
+            <span class="pill ${evPillClass(e.type)}">${e.type}</span>
+            <span class="pill pill-gray" style="margin-left:4px">${e.sensingType || "Attendance & Training Plan"}</span>
+            <div style="margin-top:6px"><strong>${e.title}</strong> · ${e.time} · ${e.location}</div>
+            <div class="muted" style="font-size:12px">RSVP DDL: ${e.rsvpDeadline}</div>
+          </div>
+        `).join("") : `<div class="muted">No events scheduled on ${state.calSelectedDate}. Click any highlighted date above!</div>`}
+      </div>
+    `;
+  } else {
+    const filtered = visibleEvents.filter(e => state.calFilter === "All" || e.type === state.calFilter);
+    const filterBar = `<div class="row-actions" style="margin:12px 0;flex-wrap:wrap">${types.map(t => `<button class="btn btn-sm ${state.calFilter === t ? "btn-primary" : ""}" onclick="setCalFilter('${t}')">${t}</button>`).join("")}</div>`;
+    body = filterBar + `<div class="grid" style="margin-top:12px">${filtered.map(e => `
+      <div class="card ${evColorClass(e.type)}" style="padding:16px">
+        <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap">
+          <div>
+            <span class="pill ${evPillClass(e.type)}">${e.type}</span>
+            <span class="pill pill-gray" style="margin-left:4px">${e.sensingType && e.sensingType.includes("Interest") ? "📊 Interest Sensing" : "✅ Attendance & Training Plan"}</span>
+            <strong style="margin-left:8px">${e.title}</strong>
+            <div class="muted" style="margin-top:4px">${e.date} · ${e.time} · ${e.location} · <strong>RSVP DDL: ${e.rsvpDeadline}</strong></div>
+          </div>
+          <div class="row-actions">
+            ${["attending", "late", "early", "absent"].map(s => `<button class="btn btn-sm ${e.myStatus === s ? "btn-active" : ""}" onclick="markEventSense('${e.id}','${s}')">${s === "attending" ? "Attending" : s === "late" ? "Late" : s === "early" ? "Early Leave" : "Absent"}</button>`).join("")}
+          </div>
+        </div>
+        ${e.myTime ? `<div class="muted" style="margin-top:6px">Noted time: <strong>${e.myTime}</strong></div>` : ""}
+      </div>
+    `).join("")}</div>`;
+  }
+
+  return `
+    ${!hasPaidSeason ? `
+      <div class="warn" style="margin-bottom:16px">
+        <strong>🔒 Season Trainings Locked:</strong> Specific Regular &amp; Special Training venues/times are only visible once your Season Fee is verified paid.
+        <button class="btn btn-primary btn-sm" style="margin-left:8px" onclick="setTab('member_pay')">Go to Easy Pay →</button>
+      </div>` : ""}
+    <div class="card">
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0">Schedule &amp; Sensing</h2>
+          <span class="muted">Color-coded: <strong style="color:#1d4ed8">Regular</strong> · <strong style="color:#7c3aed">Special</strong> · <strong style="color:#f31a1a">Comp</strong> · <strong style="color:#15803d">Social</strong></span>
+        </div>
+        <div class="row-actions">
+          ${views.map(v => `<button class="btn btn-sm ${state.calView === v ? "btn-primary" : ""}" onclick="setCalView('${v}')">${v === "upcoming" ? "Upcoming" : v === "list" ? "List" : "Month Grid"}</button>`).join("")}
+        </div>
+      </div>
+      ${body}
+    </div>
+  `;
+}
+
+window.selectCalDate = (ds) => { state.calSelectedDate = ds; render(); };
+window.setCalMonth = (m) => { state.calMonth = Number(m); render(); };
+window.setCalYear = (y) => { state.calYear = Number(y); render(); };
+
+window.setCalView = (v) => { state.calView = v; render(); };
+window.setCalFilter = (f) => { state.calFilter = f; render(); };
+window.shiftMonth = (d) => {
+  state.calMonth += d;
+  if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+  if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+  render();
+};
+window.markEventSense = (id, status) => {
+  const ev = state.db.events.find(x => x.id === id);
+  let t = "";
+  if (status === "late" || status === "early") {
+    t = prompt(status === "late" ? "Expected arrival time (e.g. 19:30)?" : "Leaving time (e.g. 21:00)?") || "";
+  }
+  ev.myStatus = status;
+  ev.myTime = t;
+  logAudit(state.userName || "Member", `Marked ${status}${t ? " (" + t + ")" : ""} for ${ev.title}`);
+  toast(`Marked ${status} for ${ev.title}!`);
+  render();
+};
+
+function viewLogin() {
+  return `
+    <div class="grid grid-2" style="align-items:start">
+      <div class="card">
+        <h2>Simple Teammate &amp; Ops Login</h2>
+        <p class="muted">Auto-created on sign-up: <strong>Username = First Name</strong>, <strong>Initial Password = HKU UID</strong> (you can change it anytime in Profile).</p>
+        <form onsubmit="handleManualLogin(event)" style="margin-top:14px">
+          <div class="form-group">
+            <label>Username (First Name)</label>
+            <input id="loginUser" placeholder="e.g. alex, fishball, pat, admin" required />
+          </div>
+          <div class="form-group">
+            <label>Password (Initial = HKU UID)</label>
+            <input id="loginPass" type="password" value="3035990001" required />
+          </div>
+          <div class="row-actions" style="justify-content:space-between">
+            <button class="btn btn-primary" type="submit">Sign In</button>
+            <button class="btn btn-sm" type="button" onclick="toast('Default password is your HKU UID — ask ExCo to reset if needed')">Forgot password?</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>1-Click Demo Accounts (4 Roles)</h2>
+        <p class="muted">Click any account below to preview the <strong>Teammate Hub</strong> or <strong>Internal Ops</strong> immediately.</p>
+        <div class="grid" style="gap:10px;margin-top:12px">
+          ${DEMO_ACCOUNTS.map(a => `
+            <div class="demo-card" onclick="loginAs('${a.role}','${a.name}')">
+              <div class="row-actions" style="justify-content:space-between">
+                <strong>${a.name} <span class="muted">(${a.user} / ${a.pass})</span></strong>
+                <span class="pill ${a.role === 'member' ? 'pill-blue' : 'pill-red'}">${a.tag}</span>
+              </div>
+              <div class="muted" style="margin-top:4px">${a.desc}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+window.handleManualLogin = (e) => {
+  e.preventDefault();
+  const u = document.getElementById("loginUser").value.trim().toLowerCase();
+  const match = DEMO_ACCOUNTS.find(a => a.user === u || a.role === u);
+  if (match) {
+    loginAs(match.role, match.name);
+  } else {
+    loginAs("member", u || "Alex Chan");
+  }
+};
+
+function viewPublicSignup() {
+  if (state.signupStep === 2 && state.signupDraft) {
+    const d = state.signupDraft;
+    return `
+      <div class="card" style="max-width:560px;margin:0 auto">
+        <span class="pill pill-green">Step 2 of 2 · Almost Done!</span>
+        <h2 style="margin-top:8px">Athlete Details &amp; Payment</h2>
+        <p class="muted">Welcome <strong>${d.name}</strong>! Your login (<code>${d.firstName}</code> / <code>${d.uid}</code>) is ready. Fill in your stunt details and settle membership below.</p>
+        <form onsubmit="handleSignupStep2(event)" style="margin-top:14px">
+          <div class="grid grid-2">
+            <div class="form-group"><label>Height (cm) *For Stunts</label><input id="suHeight" type="number" required placeholder="e.g. 168" /></div>
+            <div class="form-group"><label>Weight (kg) *For Stunts</label><input id="suWeight" type="number" required placeholder="e.g. 60" /></div>
+          </div>
+          <div class="form-group">
+            <label>Which training nights can you usually make?</label>
+            <div class="row-actions" style="flex-wrap:wrap;gap:12px;margin-top:6px">
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500"><input id="avThu" type="checkbox" checked /> Thu Night (Class / Team)</label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500"><input id="avSun" type="checkbox" checked /> Sun Afternoon (Team)</label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500"><input id="avTue" type="checkbox" /> Tue Night (Pre-Comp)</label>
+            </div>
+          </div>
+          <div class="checkbox-row"><input id="suPics" type="checkbox" required /><span><strong>Indemnity &amp; T&amp;C:</strong> I sign the HKU Cheer waiver and agree to safety rules, +$10/wk late fee (max $50), and generally no-refund policy.</span></div>
+          <div class="notice" style="margin:12px 0">
+            <strong>Membership Fee: HK$100 (PayMe / FPS)</strong><br/>
+            Remark: <code>${d.name} ${d.ref}</code>
+            ${d.isU18 ? `<br/><span style="color:var(--primary)"><strong>Under-18 detected:</strong> Parental consent form will be waiting in your Teammate Hub.</span>` : ""}
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-primary" type="submit">Finish &amp; Upload Payment Proof</button>
+            <button class="btn btn-sm" type="button" onclick="state.signupStep=1;render()">← Back</button>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+  return `
+    <div class="card" style="max-width:520px;margin:0 auto">
+      <span class="pill pill-red">Step 1 of 2 · 30 Seconds</span>
+      <h2 style="margin-top:8px">Join HKU Cheerleading Society</h2>
+      <p class="muted">Enter your basic info first to create your Teammate Hub login — payment &amp; stunt details come next.</p>
+      <form onsubmit="handleSignupStep1(event)" style="margin-top:14px">
+        <div class="form-group"><label>Full Name</label><input id="suName" required placeholder="e.g. Jordan Mak" /></div>
+        <div class="grid grid-2">
+          <div class="form-group"><label>HKU UID</label><input id="suUid" required placeholder="e.g. 3036123456" /></div>
+          <div class="form-group"><label>Date of Birth</label><input id="suDob" type="date" required value="2006-05-15" /></div>
+        </div>
+        <div class="form-group"><label>Email</label><input id="suEmail" type="email" required placeholder="jordan@connect.hku.hk" /></div>
+        <button class="btn btn-primary" type="submit" style="width:100%">Continue to Step 2 →</button>
+      </form>
+    </div>
+  `;
+}
+
+window.handleSignupStep1 = (e) => {
+  e.preventDefault();
+  const name = document.getElementById("suName").value.trim();
+  const uid = document.getElementById("suUid").value.trim();
+  const dob = document.getElementById("suDob").value;
+  const email = document.getElementById("suEmail").value.trim();
+  const age = dob ? Math.floor((Date.now() - new Date(dob).getTime()) / (365.25 * 24 * 3600 * 1000)) : 19;
+  const isU18 = age < 18;
+  const firstName = name.split(/\s+/)[0].toLowerCase();
+  const ref = "MEM-26-" + Math.floor(1000 + Math.random() * 9000);
+  const newId = "P00" + (state.db.people.length + 1);
+  const invId = "INV-" + (101 + state.db.invoices.length);
+  // Immediately record Step 1 on backend so we never lose the sign-up even if they drop off on Step 2!
+  state.db.people.unshift({
+    id: newId, username: firstName, hkuUid: uid, dob, name, email, phone: "TBD",
+    membershipType: "Full", isUnder18: isU18, parentConsent: isU18 ? "pending" : "not_required", waiverSigned: false,
+    emergencyContact: "TBD", medicalInfo: "None", memberSince: "2026", status: "step1_saved", availabilityStatus: "Active",
+    group: "Class (Beginners)", stuntRole: "Main Base", stuntRoles: ["Main Base"],
+    heightCm: 0, weightKg: 0, usualAvail: "TBD", nextRsvp: "unconfirmed"
+  });
+  state.db.invoices.unshift({
+    id: invId, personId: newId, personName: name, itemType: "Fee", feeType: "Annual Membership",
+    period: "2026–27", amountHkd: 100, paidAmountHkd: 0, lateFeeHkd: 0, paymentMethod: "PayMe",
+    uniqueRef: ref, dueDate: "2026-12-20", status: "unpaid", proofFile: null, receiptNo: null, verifiedBy: null, note: "Step 1 saved (awaiting Step 2)"
+  });
+  logAudit("Public Form", `Step 1 recorded to backend: ${name} (UID ${uid}) -> ${newId}`, "Ops");
+  state.signupDraft = { id: newId, invId, name, uid, dob, email, isU18, firstName, ref };
+  state.signupStep = 2;
+  toast("Step 1 saved! Complete Step 2 below.");
+  render();
+};
+
+window.handleSignupStep2 = (e) => {
+  e.preventDefault();
+  const d = state.signupDraft;
+  const avails = [];
+  if (document.getElementById("avThu")?.checked) avails.push("Thu Night");
+  if (document.getElementById("avSun")?.checked) avails.push("Sun Afternoon");
+  if (document.getElementById("avTue")?.checked) avails.push("Tue Night");
+  const p = state.db.people.find(x => x.id === d.id);
+  if (p) {
+    p.heightCm = Number(document.getElementById("suHeight").value) || 170;
+    p.weightKg = Number(document.getElementById("suWeight").value) || 60;
+    p.usualAvail = avails.join(", ") || "TBD";
+    p.waiverSigned = true;
+    p.status = "active";
+  }
+  logAudit("Public Form", `Step 2 completed for ${d.name} (Height/Weight + Waiver saved)`, "Ops");
+  state.signupStep = 1;
+  state.signupDraft = null;
+  render();
+  openUploadProofModal(d.invId);
+};
+
+function viewMemberDash() {
+  const m = currentMember();
+  const myInvs = state.db.invoices.filter(i => i.personId === m.id);
+  const unpaid = myInvs.filter(i => i.status !== "verified_paid").length;
+  return `
+    ${m.isUnder18 && m.parentConsent === "pending" ? `<div class="warn"><strong>Action Needed (Under-18):</strong> Your parent consent form is <strong>Pending</strong>. Please submit it to the committee before training.</div>` : ""}
+    <div class="card card-dark" style="margin-bottom:18px">
+      <div class="row-actions" style="justify-content:space-between">
+        <div>
+          <span class="pill pill-red">Member Landing Page</span>
+          <h2 style="margin-top:8px;color:#fff">Welcome back, ${m.name}</h2>
+          <div style="color:#a1a1aa;font-size:13px">${m.group} · Active Member since ${m.memberSince} · Usual availability: ${m.usualAvail}</div>
+        </div>
+        <button class="btn btn-primary" onclick="setTab('member_pay')">Pay Fees / View Receipts (${unpaid})</button>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom:18px">
+      <div class="card">
+        <h3>Next Confirmed Training</h3>
+        <div class="kpi-val" style="font-size:20px">Thu 17 Dec · 21:00–23:00</div>
+        <div class="muted" style="margin-bottom:12px">Shek Tong Tsui Sports Centre (Small Activity Room #3)</div>
+        <div class="row-actions">
+          ${["yes", "late", "no"].map(s => `<button class="btn btn-sm ${m.nextRsvp === s ? "btn-active" : ""}" onclick="setRsvp('${m.id}','${s}')">${s === "yes" ? "Going" : s === "late" ? "Late" : "Can't make it"}</button>`).join("")}
+        </div>
+      </div>
+      <div class="card">
+        <span class="pill pill-gold">🏆 Comp Countdown</span>
+        <h3 style="margin-top:8px">2027 HK Cheerleading Championships</h3>
+        <div class="kpi-val" style="font-size:24px;color:var(--primary)">108 Days to Go</div>
+        <div class="muted">28 Mar 2027 · Sham Shui Po Sports Centre · Keep The Faith, Be The Ace!</div>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+          <h3 style="margin:0">🚨 New Skill Alert!</h3>
+          <span class="pill pill-red">Squad Shoutouts</span>
+        </div>
+        ${state.db.skillAlerts.map(s => `
+          <div class="att-row" style="padding:10px 0;border-bottom:1px solid var(--border)">
+            <div>
+              <strong>${s.name}</strong> <span class="pill pill-gray">${s.role}</span>
+              <div style="font-size:13.5px;margin-top:2px">🎯 ${s.skill}</div>
+              <div class="muted" style="font-size:12px">${s.date}</div>
+            </div>
+            <button class="btn btn-sm" onclick="cheerSkill('${s.id}')">🔥 ${s.cheers}</button>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="card">
+        <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+          <h3 style="margin:0">🔥 Highest Attendance (Iron Squad)</h3>
+          <span class="pill pill-gold">Season 2</span>
+        </div>
+        ${state.db.attendanceBoard.map(a => `
+          <div class="att-row" style="padding:10px 0;border-bottom:1px solid var(--border)">
+            <div>
+              <strong style="font-size:15px">${a.rank} ${a.name}</strong> <span class="pill pill-gray">${a.group}</span>
+              <div class="muted" style="font-size:12px">${a.streak}</div>
+            </div>
+            <strong style="color:var(--primary)">${a.sessions} sessions</strong>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="row-actions" style="justify-content:space-between">
+        <div>
+          <span class="pill pill-blue">🎥 Shared Video Album</span>
+          <h3 style="margin:6px 0 2px">${state.db.sharedAlbum.name}</h3>
+          <div class="muted">Owner: <strong>${state.db.sharedAlbum.owner}</strong> · ${state.db.sharedAlbum.platform}</div>
+        </div>
+        <div class="row-actions">
+          <a class="btn btn-sm" href="${state.db.sharedAlbum.url}" target="_blank" rel="noopener" style="text-decoration:none">Open Shared Album ↗</a>
+          <button class="btn btn-primary btn-sm" onclick="requestAlbumJoin()">${state.db.sharedAlbum.requested ? "Requested ✓" : "Request to Join Album"}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+window.requestAlbumJoin = () => {
+  state.db.sharedAlbum.requested = true;
+  logAudit(currentMember().name, "Requested access to Shared Video Album (Owner: Char)", "Ops");
+  toast("Request sent to Char (Album Owner)!");
+  render();
+};
+
+window.cheerSkill = (id) => {
+  const s = state.db.skillAlerts.find(x => x.id === id);
+  if (!s) return;
+  s.cheers += 1;
+  toast(`Cheered for ${s.name}'s ${s.skill} 🔥`);
+  render();
+};
+
+window.setRsvp = (pid, val) => {
+  const p = state.db.people.find(x => x.id === pid);
+  p.nextRsvp = val;
+  logAudit(p.name, `Updated Thu 17 Dec availability -> ${val}`);
+  toast("Availability updated!");
+  render();
+};
+
+function viewMemberPay() {
+  const m = currentMember();
+  const myInvs = state.db.invoices.filter(i => i.personId === m.id);
+  return `
+    <div class="card">
+      <h2>Easy Pay &amp; Receipts</h2>
+      <p class="muted">Each item has a direct payment upload link. Upload your PayMe / FPS / Cash screenshot → P/Fin visually approves → get your in-app &amp; email receipt.</p>
+      <div class="table-wrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th>Item</th><th>Ref / Direct Link</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            ${myInvs.map(i => `
+              <tr>
+                <td><strong>${i.feeType}</strong><br/><span class="muted">${i.period}</span></td>
+                <td>
+                  <code>${i.uniqueRef}</code><br/>
+                  <button class="btn btn-sm" style="margin-top:4px;font-size:11px;padding:3px 8px" onclick="toast('Copied direct pay link: #pay/${i.id}')">Copy Direct Link</button>
+                </td>
+                <td><strong>HK$${i.amountHkd + (i.lateFeeHkd || 0)}</strong></td>
+                <td>${statusPill(i.status)}</td>
+                <td>
+                  <div class="row-actions" style="gap:6px">
+                    ${i.proofFile ? `<button class="btn btn-sm" onclick="viewProofModal('${i.id}')">View Proof</button>` : ""}
+                    ${i.status === "verified_paid"
+                      ? `<button class="btn btn-primary btn-sm" onclick="viewReceiptModal('${i.id}')">View Receipt</button>`
+                      : `<button class="btn btn-primary btn-sm" onclick="openUploadProofModal('${i.id}')">${i.proofFile ? "Re-upload" : "Upload Proof"}</button>`}
+                  </div>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+window.openUploadProofModal = (invId) => {
+  const inv = state.db.invoices.find(x => x.id === invId);
+  if (!inv) return;
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+      <h3 style="margin:0">Upload Payment Proof (${inv.id})</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <p class="muted"><strong>${inv.feeType}</strong> · Amount: <strong>HK$${inv.amountHkd + (inv.lateFeeHkd || 0)}</strong> · Ref: <code>${inv.uniqueRef}</code></p>
+    <div class="form-group">
+      <label>Payment Method</label>
+      <select id="upMethod" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+        <option>PayMe</option><option>FPS</option><option>Cash (at training)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Select Screenshot Image</label>
+      <input id="upFile" type="file" accept="image/*" onchange="previewProofFile(event)" />
+    </div>
+    <div id="proofPreviewBox" style="margin:10px 0"></div>
+    <div class="row-actions" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="submitProofModal('${inv.id}')">Submit Proof</button>
+    </div>
+  `);
+};
+
+window._lastProofDataUrl = "booth.jpg";
+window.previewProofFile = (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f);
+  window._lastProofDataUrl = url;
+  document.getElementById("proofPreviewBox").innerHTML = `<img src="${url}" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--border)" />`;
+};
+
+window.submitProofModal = (invId) => {
+  const inv = state.db.invoices.find(x => x.id === invId);
+  const method = document.getElementById("upMethod")?.value || "PayMe";
+  inv.paymentMethod = method;
+  inv.status = "proof_submitted";
+  inv.proofFile = `${method.toLowerCase()}_${inv.id.toLowerCase()}.jpg`;
+  inv.proofUrl = window._lastProofDataUrl || "booth.jpg";
+  logAudit(inv.personName, `Uploaded ${method} proof for ${inv.id}`, "Finance");
+  closeModal();
+  toast("Proof uploaded! You can view it anytime while awaiting P/Fin approval.");
+  render();
+};
+
+window.viewProofModal = (invId) => {
+  const inv = state.db.invoices.find(x => x.id === invId);
+  if (!inv) return;
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+      <h3 style="margin:0">Uploaded Proof — ${inv.id}</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <p class="muted">${inv.personName} · ${inv.feeType} · <strong>HK$${inv.amountHkd + (inv.lateFeeHkd || 0)}</strong> (${inv.paymentMethod})</p>
+    <div style="background:var(--bg);padding:12px;border-radius:10px;text-align:center">
+      <img src="${inv.proofUrl || 'booth.jpg'}" alt="Uploaded proof" style="max-width:100%;max-height:280px;border-radius:8px" />
+      <div class="muted" style="font-size:12px;margin-top:6px">📎 ${inv.proofFile}</div>
+    </div>
+  `);
+};
+
+window.viewReceiptModal = (invId) => {
+  const inv = state.db.invoices.find(x => x.id === invId);
+  if (!inv) return;
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+      <span class="pill pill-green">✓ OFFICIAL E-RECEIPT</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <h2 style="margin:4px 0">HKU Cheerleading Society (HKU ACE)</h2>
+    <p class="muted">Receipt No: <code>${inv.receiptNo}</code> · Also emailed to member's inbox</p>
+    <div style="background:var(--bg);padding:14px;border-radius:10px;margin:12px 0">
+      <div><strong>Member:</strong> ${inv.personName}</div>
+      <div><strong>Item:</strong> ${inv.feeType} (${inv.period})</div>
+      <div><strong>Amount Paid:</strong> HK$${inv.amountHkd + (inv.lateFeeHkd || 0)} via ${inv.paymentMethod}</div>
+      <div><strong>Verified By:</strong> ${inv.verifiedBy}</div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="window.print()">Print / Save PDF</button>
+  `);
+};
+
+function viewMemberRules() {
+  return `
+    <div class="card" style="margin-bottom:18px">
+      <span class="pill pill-red">TEAMMATE HUB · GENERAL RULES &amp; T&amp;C</span>
+      <h2 style="margin-top:8px">What Every HKU ACE Teammate Needs to Know</h2>
+      <p class="muted">Keep The Faith, Be The Ace. Please read these general rules before training.</p>
+      <div class="grid grid-2" style="margin-top:14px">
+        <div class="card">
+          <h3>1. Training Attire &amp; Safety</h3>
+          <ul class="muted" style="padding-left:18px;margin:6px 0 0">
+            <li><strong>Thursday Class:</strong> HKU ACE Soc Tee is mandatory.</li>
+            <li><strong>Footwear:</strong> Clean indoor cheer shoes (Copter / Nike / Kaepa / Nfinity). No outdoor shoes on mats.</li>
+            <li><strong>Safety:</strong> Nails trimmed short, hair tied up, no jewelry/watches. Inform coaches immediately of any injury or hiatus.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2. Fees, Deadlines &amp; Late Policy</h3>
+          <ul class="muted" style="padding-left:18px;margin:6px 0 0">
+            <li><strong>Payment Methods:</strong> PayMe, FPS, or exact Cash at training. Put your <strong>Full Name</strong> in transfer remarks and upload the screenshot in <em>Easy Pay</em>.</li>
+            <li><strong>Late Payment:</strong> <strong>+HK$10 per week</strong> (or part thereof) after deadline, capped at <strong>HK$50</strong>.</li>
+            <li><strong>Refund Policy:</strong> Generally <strong>no refunds</strong>. Special cases (e.g., medical/exchange) are handled case-by-case by ExCo.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>3. Attendance &amp; Sensing</h3>
+          <ul class="muted" style="padding-left:18px;margin:6px 0 0">
+            <li>Confirm your Thu / Sun attendance before the sensing deadline so coaches can plan safe Base–Flyer stunt groups.</li>
+            <li>Notify TeamCo / Coaches in advance if you are late, injured, or on temporary hiatus.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>4. Gear &amp; Shoe Rentals</h3>
+          <ul class="muted" style="padding-left:18px;margin:6px 0 0">
+            <li><strong>Copter Cheer Shoes Rental:</strong> HK$100 + <strong>HK$30 refundable deposit</strong> (refunded when returned clean &amp; intact).</li>
+            <li>Items handed out at training are logged to your Teammate Hub balance — please settle via PayMe/FPS within 7 days.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function viewMemberShop() {
+  const visibleItems = state.db.shopItems.filter(i => !i.internalOnly && i.approvalStatus !== "pending_p");
+  const uniqueByName = [];
+  visibleItems.forEach(item => {
+    if (!uniqueByName.some(x => x.name === item.name)) uniqueByName.push(item);
+  });
+  const cartTotal = state.cart.reduce((s, x) => s + x.priceHkd, 0);
+  return `
+    <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div>
+        <h2 style="margin:0">ACE Store (Products)</h2>
+        <span class="muted">Add multiple items or bundles to your cart, then checkout in one PayMe / FPS transfer.</span>
+      </div>
+      <button class="btn btn-primary" onclick="openCartModal()">🛒 Cart (${state.cart.length})${cartTotal ? ` · HK$${cartTotal}` : ""}</button>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <span class="pill pill-gold">🔥 Value Bundles</span>
+      <h2 style="margin:6px 0 4px">Starter &amp; Kit Bundles</h2>
+      <p class="muted">Save when getting your full training kit together.</p>
+      <div class="grid grid-2" style="margin-top:12px">
+        ${state.db.bundles.map(b => `
+          <div class="card" style="padding:0;overflow:hidden;cursor:pointer" onclick="openBundleModal('${b.id}')">
+            <img src="${b.img}" alt="${b.name}" style="width:100%;height:140px;object-fit:cover;display:block" />
+            <div style="padding:14px">
+              <span class="pill pill-green">Save HK$${b.saveHkd}</span>
+              <h3 style="margin:6px 0 4px">${b.name}</h3>
+              <div class="muted" style="font-size:13px;margin-bottom:8px">${b.items}</div>
+              <div class="row-actions" style="justify-content:space-between">
+                <strong style="font-size:18px">HK$${b.priceHkd}</strong>
+                <span class="btn btn-primary btn-sm">Choose Sizes →</span>
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>HKU ACE Gear (Tap Item for Photo, Size Guide &amp; Options)</h2>
+      <p class="muted">Note: Shoe rentals are internal case-by-case only (ask ExCo if needed).</p>
+      <div class="grid grid-3" style="margin-top:14px">
+        ${uniqueByName.map(item => `
+          <div class="card" style="padding:0;overflow:hidden;cursor:pointer" onclick="openProductModal('${item.id}')">
+            <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" style="width:100%;height:150px;object-fit:cover;display:block" />
+            <div style="padding:14px">
+              <span class="pill pill-red">${item.tag}</span>
+              <h3 style="margin:6px 0 4px">${item.name}</h3>
+              <div class="row-actions" style="justify-content:space-between;margin-top:8px">
+                <strong style="font-size:18px">HK$${item.priceHkd}</strong>
+                <span class="btn btn-sm">View &amp; Select Size</span>
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+window.openProductModal = (itemId) => {
+  const item = state.db.shopItems.find(x => x.id === itemId);
+  if (!item) return;
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-red">${item.tag}</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" style="width:100%;height:200px;object-fit:cover;border-radius:10px;margin-bottom:12px" />
+    <h2 style="margin:0 0 4px">${item.name}</h2>
+    <div class="kpi-val" style="font-size:22px;margin-bottom:10px">HK$${item.priceHkd}</div>
+    <div class="notice" style="margin-bottom:12px"><strong>📏 Size Guide:</strong> ${item.sizeGuide || "Standard fit"}</div>
+    <div class="form-group">
+      <label>Select Your Size</label>
+      <select id="prodSize" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+        ${(item.sizes || [item.size]).map(s => `<option value="${s}">${s}</option>`).join("")}
+      </select>
+    </div>
+    <div class="row-actions" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="addProductToCart('${item.id}')">Add to Cart (HK$${item.priceHkd})</button>
+    </div>
+  `);
+};
+
+window.openBundleModal = (bundleId) => {
+  const b = state.db.bundles.find(x => x.id === bundleId);
+  if (!b) return;
+  const hasShoes = b.id === "BND-01";
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-green">Save HK$${b.saveHkd}</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <img src="${b.img}" alt="${b.name}" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:10px" />
+    <h2 style="margin:0 0 4px">${b.name}</h2>
+    <p class="muted" style="margin-bottom:10px">Choose your size for each item below:</p>
+    <div class="form-group">
+      <label>1. HKU ACE Soc Tee Size</label>
+      <select id="bTeeSize" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+        <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>2. Taiwan Cheer Shorts Size</label>
+      <select id="bShortsSize" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+        <option>XS</option><option>S</option><option selected>M</option><option>L</option>
+      </select>
+    </div>
+    ${hasShoes ? `
+      <div class="form-group">
+        <label>3. Copter Cheer Shoes Size (EU)</label>
+        <select id="bShoeSize" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+          <option>EU 36</option><option>EU 37</option><option selected>EU 38</option><option>EU 39</option><option>EU 40</option><option>EU 41</option><option>EU 42</option>
+        </select>
+      </div>` : ""}
+    <div class="row-actions" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="addBundleToCart('${b.id}')">Add Bundle to Cart (HK$${b.priceHkd})</button>
+    </div>
+  `);
+};
+
+window.addProductToCart = (itemId) => {
+  const item = state.db.shopItems.find(x => x.id === itemId);
+  const size = document.getElementById("prodSize")?.value || item.size;
+  state.cart.push({ id: "C-" + Date.now(), itemId: item.id, name: item.name, size, priceHkd: item.priceHkd });
+  closeModal();
+  toast(`Added ${item.name} (${size}) to Cart! 🛒`);
+  render();
+};
+
+window.addBundleToCart = (bundleId) => {
+  const b = state.db.bundles.find(x => x.id === bundleId);
+  const tee = document.getElementById("bTeeSize")?.value || "M";
+  const shorts = document.getElementById("bShortsSize")?.value || "M";
+  const shoes = document.getElementById("bShoeSize")?.value;
+  const sizes = shoes ? `Tee ${tee}, Shorts ${shorts}, Shoes ${shoes}` : `Tee ${tee}, Shorts ${shorts}`;
+  state.cart.push({ id: "C-" + Date.now(), itemId: b.id, name: b.name, size: sizes, priceHkd: b.priceHkd });
+  closeModal();
+  toast(`Added ${b.name} to Cart! 🛒`);
+  render();
+};
+
+window.openCartModal = () => {
+  const total = state.cart.reduce((s, x) => s + x.priceHkd, 0);
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+      <h3 style="margin:0">🛒 Shopping Cart (${state.cart.length})</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    ${state.cart.length === 0 ? `<p class="muted">Your cart is empty. Tap any product or bundle to add items!</p>` : `
+      <div>
+        ${state.cart.map((c, idx) => `
+          <div class="att-row" style="padding:10px 0;border-bottom:1px solid var(--border)">
+            <div><strong>${c.name}</strong><div class="muted" style="font-size:12px">Size: ${c.size}</div></div>
+            <div class="row-actions" style="gap:8px">
+              <strong>HK$${c.priceHkd}</strong>
+              <button class="btn btn-sm" onclick="removeFromCart(${idx})">✕</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="row-actions" style="justify-content:space-between;margin:14px 0">
+        <strong>Total</strong>
+        <strong style="font-size:20px;color:var(--primary)">HK$${total}</strong>
+      </div>
+      <div class="row-actions" style="justify-content:flex-end">
+        <button class="btn btn-sm" onclick="closeModal()">Keep Shopping</button>
+        <button class="btn btn-primary btn-sm" onclick="checkoutCart()">Checkout &amp; Pay Now (HK$${total})</button>
+      </div>
+    `}
+  `);
+};
+
+window.removeFromCart = (idx) => {
+  state.cart.splice(idx, 1);
+  render();
+  openCartModal();
+};
+
+window.checkoutCart = () => {
+  if (!state.cart.length) return;
+  const m = currentMember();
+  const total = state.cart.reduce((s, x) => s + x.priceHkd, 0);
+  const summary = state.cart.map(c => `${c.name} (${c.size})`).join(" + ");
+  const invId = "INV-" + (101 + state.db.invoices.length);
+  const ref = "CART-" + Math.floor(1000 + Math.random() * 9000);
+  state.cart.forEach(c => {
+    state.db.orders.unshift({
+      id: "ORD-" + (200 + state.db.orders.length + 1), personName: m.name,
+      item: c.name, size: c.size, location: "Locker", amountHkd: c.priceHkd, status: "Awaiting PayMe/FPS"
+    });
+  });
+  state.db.invoices.unshift({
+    id: invId, personId: m.id, personName: m.name, itemType: "Store Cart",
+    feeType: summary, period: "2026–27", amountHkd: total, paidAmountHkd: 0, lateFeeHkd: 0,
+    paymentMethod: "PayMe", uniqueRef: ref, dueDate: "2026-12-20", status: "unpaid",
+    proofFile: null, receiptNo: null, verifiedBy: null, note: `${state.cart.length} item(s) from Store Cart`
+  });
+  logAudit(m.name, `Checked out Store Cart (${state.cart.length} items, HK$${total}) -> ${invId}`, "Finance");
+  state.cart = [];
+  render();
+  openUploadProofModal(invId);
+};
+
+window.confirmBundleOrder = (bundleId) => {
+  const m = currentMember();
+  const b = state.db.bundles.find(x => x.id === bundleId);
+  const tee = document.getElementById("bTeeSize")?.value || "M";
+  const shorts = document.getElementById("bShortsSize")?.value || "M";
+  const shoes = document.getElementById("bShoeSize")?.value;
+  const sizes = shoes ? `Tee ${tee}, Shorts ${shorts}, Shoes ${shoes}` : `Tee ${tee}, Shorts ${shorts}`;
+  const invId = "INV-" + (101 + state.db.invoices.length);
+  const ref = "BND-" + Math.floor(1000 + Math.random() * 9000);
+  state.db.invoices.unshift({
+    id: invId, personId: m.id, personName: m.name,
+    itemType: "Bundle", feeType: `${b.name} (${sizes})`, period: "2026–27",
+    amountHkd: b.priceHkd, paidAmountHkd: 0, lateFeeHkd: 0, paymentMethod: "PayMe",
+    uniqueRef: ref, dueDate: "2026-12-20", status: "unpaid", proofFile: null, receiptNo: null, verifiedBy: null, note: "Kit Bundle"
+  });
+  render();
+  openUploadProofModal(invId);
+};
+
+window.confirmProductOrder = (itemId) => {
+  const size = document.getElementById("prodSize")?.value || "M";
+  placeFakeOrder(itemId, size);
+  const newestInv = state.db.invoices[0];
+  if (newestInv) openUploadProofModal(newestInv.id);
+};
+
+window.placeFakeOrder = (itemId) => {
+  const m = currentMember();
+  const item = state.db.shopItems.find(x => x.id === itemId);
+  if (!item || item.stock <= 0) return;
+  const total = item.priceHkd + (item.depositHkd || 0);
+  const ref = (item.isRental ? "RENT-" : "MERCH-") + Math.floor(1000 + Math.random() * 9000);
+  item.stock = Math.max(0, item.stock - 1);
+  state.db.orders.unshift({
+    id: "ORD-" + (200 + state.db.orders.length + 1), personName: m.name,
+    item: item.name, size: item.size, location: item.location, amountHkd: total, status: "Awaiting PayMe/FPS"
+  });
+  state.db.invoices.unshift({
+    id: "INV-" + (100 + state.db.invoices.length + 1), personId: m.id, personName: m.name,
+    itemType: item.isRental ? "Shoe Rental" : "Merch IOU", feeType: item.name, period: "2026–27",
+    amountHkd: total, paidAmountHkd: 0, lateFeeHkd: 0, paymentMethod: "PayMe",
+    uniqueRef: ref, dueDate: "2026-12-20", status: "unpaid", proofFile: null, receiptNo: null, verifiedBy: null,
+    note: item.depositHkd ? `Includes $${item.depositHkd} refundable deposit` : `From ${item.location}`
+  });
+  logAudit(m.name, `Ordered ${item.name} (${item.location}) -> Invoice ${ref}`);
+  toast(`Added to Easy Pay & Receipts (${ref})!`);
+  render();
+};
+
+window.adjustStock = (itemId, delta) => {
+  const item = state.db.shopItems.find(x => x.id === itemId);
+  if (!item) return;
+  item.stock = Math.max(0, item.stock + delta);
+  logAudit(state.userName || state.role, `Stock ${delta > 0 ? "+" : ""}${delta} for ${item.name} (${item.size}, ${item.location}) -> ${item.stock}`);
+  render();
+};
+
+window.openEditStoreItemModal = (itemId) => {
+  const item = itemId ? state.db.shopItems.find(x => x.id === itemId) : null;
+  const isP = state.role === "p_fin" || state.role === "admin";
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">${item ? "Edit Store Item / Service" : "Add Store Item / Service"}</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="warn" style="margin-bottom:12px;font-size:12.5px">
+      ⚠ ${isP ? "Publishing as P / Admin will update the live Member Store immediately." : "Edits by ExCo are saved as <strong>Pending P Approval</strong> and won't go live until P approves."}
+    </div>
+    <div class="form-group"><label>Item / Service Name</label><input id="edName" value="${item ? item.name : ""}" required placeholder="e.g. Fall Season Training Pass" /></div>
+    <div class="grid grid-2">
+      <div class="form-group"><label>Price (HK$)</label><input id="edPrice" type="number" value="${item ? item.priceHkd : 120}" required /></div>
+      <div class="form-group">
+        <label>Storage Location</label>
+        <select id="edLoc" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+          ${["Locker — Top", "Locker — Middle", "Locker — Bottom", "Char's Home"].map(l => `<option ${item && item.location === l ? "selected" : ""}>${l}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <div class="checkbox-row"><input id="edInternal" type="checkbox" ${item && item.internalOnly ? "checked" : ""} /><span>Internal Only (hide from Member Store; case-by-case)</span></div>
+    <div class="row-actions" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="saveStoreItem('${itemId || ""}')">${isP ? "Save & Publish" : "Submit for P Approval"}</button>
+    </div>
+  `);
+};
+
+window.saveStoreItem = (itemId) => {
+  const isP = state.role === "p_fin" || state.role === "admin";
+  const name = document.getElementById("edName").value.trim() || "New Item";
+  const priceHkd = Number(document.getElementById("edPrice").value) || 0;
+  const location = document.getElementById("edLoc").value;
+  const internalOnly = document.getElementById("edInternal").checked;
+  if (itemId) {
+    const item = state.db.shopItems.find(x => x.id === itemId);
+    if (item) {
+      item.name = name; item.priceHkd = priceHkd; item.location = location; item.internalOnly = internalOnly;
+      item.approvalStatus = isP ? "approved" : "pending_p";
+    }
+  } else {
+    state.db.shopItems.unshift({
+      id: "STK-" + (state.db.shopItems.length + 1), name, size: "Standard", sizes: ["Standard"],
+      sizeGuide: "Standard", img: "ace_kit_squad.jpg", location, priceHkd, stock: 10, tag: "Service / Merch",
+      isRental: false, internalOnly, depositHkd: 0, approvalStatus: isP ? "approved" : "pending_p"
+    });
+  }
+  logAudit(state.userName || state.role, `${itemId ? "Edited" : "Added"} store item "${name}" (HK$${priceHkd}) — ${isP ? "Published" : "Pending P Approval"}`, "Stock");
+  closeModal();
+  toast(isP ? "Store item published!" : "Submitted! Waiting for P Approval before going live.");
+  render();
+};
+
+window.approveStoreItem = (itemId) => {
+  const item = state.db.shopItems.find(x => x.id === itemId);
+  if (!item) return;
+  item.approvalStatus = "approved";
+  logAudit(state.userName || "P / Fin", `Approved & published store item "${item.name}"`, "Stock");
+  toast(`Approved! "${item.name}" is now live in the Member Store.`);
+  render();
+};
+
+window.handOutUnpaid = (itemId) => {
+  const item = state.db.shopItems.find(x => x.id === itemId);
+  if (!item || item.stock <= 0) { toast("Out of stock!"); return; }
+  const m = state.db.people[0];
+  const total = item.priceHkd + (item.depositHkd || 0);
+  const ref = (item.isRental ? "RENT-" : "IOU-") + Math.floor(1000 + Math.random() * 9000);
+  item.stock = Math.max(0, item.stock - 1);
+  state.db.orders.unshift({
+    id: "ORD-" + (200 + state.db.orders.length + 1), personName: m.name,
+    item: item.name, size: item.size, location: item.location, amountHkd: total, status: "Handed Out (Unpaid IOU)"
+  });
+  state.db.invoices.unshift({
+    id: "INV-" + (100 + state.db.invoices.length + 1), personId: m.id, personName: m.name,
+    itemType: item.isRental ? "Shoe Rental" : "Merch IOU", feeType: item.name, period: "2026–27",
+    amountHkd: total, paidAmountHkd: 0, lateFeeHkd: 0, paymentMethod: "PayMe",
+    uniqueRef: ref, dueDate: "2026-12-20", status: "unpaid", proofFile: null, receiptNo: null, verifiedBy: null,
+    note: `Handed out from ${item.location} (unpaid)`
+  });
+  logAudit(state.userName || state.role, `Handed out ${item.name} to ${m.name} (Unpaid IOU ${ref})`);
+  toast(`Stock -1 & added HK$${total} IOU to ${m.name}'s balance!`);
+  render();
+};
+
+function viewCrmShopOrders() {
+  const locations = ["Locker — Top", "Locker — Middle", "Locker — Bottom", "Char's Home"];
+  const isP = state.role === "p_fin" || state.role === "admin";
+  return `
+    <div class="card" style="margin-bottom:18px">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0">Locker, Stock &amp; Store Catalog (ExCo Managed)</h2>
+          <span class="muted">Edit items/services or adjust stock (<strong>- / +</strong>). Store edits by ExCo require <strong>P Approval</strong> before going live to members.</span>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openEditStoreItemModal(null)">+ Add Store Item / Service</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Location</th><th>Item / Status</th><th>Size</th><th>Price</th><th>Stock (+/-)</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${locations.flatMap(loc => state.db.shopItems.filter(i => i.location === loc).map(i => `
+              <tr style="${i.approvalStatus === 'pending_p' ? 'background:var(--amber-soft)' : ''}">
+                <td><span class="pill ${loc.includes("Char") ? "pill-blue" : "pill-gray"}">${i.location}</span></td>
+                <td>
+                  <strong>${i.name}</strong>
+                  ${i.internalOnly ? `<span class="pill pill-gray" style="margin-left:4px;font-size:11px">Internal Only</span>` : ""}
+                  ${i.approvalStatus === "pending_p" ? `<span class="pill pill-amber" style="margin-left:4px;font-size:11px">⏳ Pending P Approval</span>` : ""}
+                </td>
+                <td>${i.size}</td>
+                <td>HK$${i.priceHkd}${i.depositHkd ? ` (+$${i.depositHkd})` : ""}</td>
+                <td>
+                  <div class="row-actions" style="gap:6px">
+                    <button class="btn btn-sm" onclick="adjustStock('${i.id}', -1)">−</button>
+                    <strong style="min-width:22px;text-align:center">${i.stock}</strong>
+                    <button class="btn btn-sm" onclick="adjustStock('${i.id}', 1)">+</button>
+                  </div>
+                </td>
+                <td>
+                  <div class="row-actions" style="gap:6px">
+                    <button class="btn btn-sm" onclick="openEditStoreItemModal('${i.id}')">Edit</button>
+                    ${i.approvalStatus === "pending_p" && isP ? `<button class="btn btn-primary btn-sm" onclick="approveStoreItem('${i.id}')">Approve (P)</button>` : ""}
+                    <button class="btn btn-primary btn-sm" onclick="handOutUnpaid('${i.id}')">Hand Out (Pay Later)</button>
+                  </div>
+                </td>
+              </tr>
+            `)).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Orders &amp; Unpaid Handouts</h2>
+      <div class="table-wrap" style="margin-top:10px">
+        <table>
+          <thead><tr><th>Order ID</th><th>Member</th><th>Item</th><th>Location</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            ${state.db.orders.map(o => `
+              <tr>
+                <td>${o.id}</td><td><strong>${o.personName}</strong></td><td>${o.item} (${o.size})</td>
+                <td>${o.location || "—"}</td><td>HK$${o.amountHkd}</td>
+                <td><span class="pill ${o.status.includes("Paid") ? "pill-green" : "pill-amber"}">${o.status}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function viewMemberProfile() {
+  const m = currentMember();
+  return `
+    <div class="grid grid-2" style="align-items:start">
+      <div class="card">
+        <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
+          <h2 style="margin:0">My Profile, Athlete Info &amp; Forms</h2>
+        </div>
+        <p><strong>Username:</strong> <code>${m.username}</code> · <strong>HKU UID:</strong> <code>${m.hkuUid}</code></p>
+        <form onsubmit="saveMemberProfile(event)" style="margin-top:10px">
+          <div class="form-group"><label>Emergency Contact</label><input id="mpEmerg" value="${m.emergencyContact}" required /></div>
+          <div class="grid grid-2">
+            <div class="form-group"><label>Height (cm) · Coach-Only</label><input id="mpH" type="number" value="${m.heightCm}" required /></div>
+            <div class="form-group"><label>Weight (kg) · Coach-Only</label><input id="mpW" type="number" value="${m.weightKg}" required /></div>
+          </div>
+          <div class="form-group"><label>Medical Info / Injuries (Personal &amp; Coach-Only)</label><input id="mpMed" value="${m.medicalInfo || ''}" placeholder="e.g. Asthma, ankle sprain, allergies" /></div>
+          <div class="form-group"><label>Season General Sensing (Auto-fills Final Confirm)</label><input id="mpAvail" value="${m.usualAvail}" required /></div>
+          <button class="btn btn-primary btn-sm" type="submit">Save My Info</button>
+        </form>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
+        <div class="row-actions" style="justify-content:space-between">
+          <div>
+            <strong>Indemnity &amp; Health Waiver:</strong>
+            <span class="pill ${m.waiverSigned ? 'pill-green' : 'pill-red'}">${m.waiverSigned ? 'Signed ✓' : 'Not Signed'}</span>
+          </div>
+          ${!m.waiverSigned ? `<button class="btn btn-primary btn-sm" onclick="signWaiverNow()">Sign Waiver Now</button>` : ""}
+        </div>
+        <p style="margin-top:8px"><strong>Under-18 Parent Consent:</strong> <span class="pill ${m.parentConsent === "pending" ? "pill-amber" : "pill-green"}">${m.parentConsent}</span></p>
+        <div class="checkbox-row" style="margin-top:10px">
+          <input type="checkbox" ${m.optInNewsletter !== false ? "checked" : ""} onchange="toggleNewsletterOptIn()" />
+          <span>Receive HKU Cheer Newsletter &amp; Marketing Broadcasts (uncheck to opt out anytime; essential training/fee notices still sent)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Change Password</h2>
+        <p class="muted">Default password is your HKU UID (<code>${m.hkuUid}</code>). You can change it anytime below.</p>
+        <form onsubmit="handleChangePassword(event)" style="margin-top:12px">
+          <div class="form-group"><label>New Password</label><input id="newPw1" type="password" required placeholder="Enter new password" /></div>
+          <div class="form-group"><label>Confirm New Password</label><input id="newPw2" type="password" required placeholder="Confirm new password" /></div>
+          <button class="btn btn-primary btn-sm" type="submit">Update Password</button>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+window.saveMemberProfile = (e) => {
+  e.preventDefault();
+  const m = currentMember();
+  m.emergencyContact = document.getElementById("mpEmerg").value.trim();
+  m.heightCm = Number(document.getElementById("mpH").value) || m.heightCm;
+  m.weightKg = Number(document.getElementById("mpW").value) || m.weightKg;
+  m.medicalInfo = document.getElementById("mpMed").value.trim();
+  m.usualAvail = document.getElementById("mpAvail").value.trim();
+  logAudit(m.name, "Updated personal profile / medical info", "Ops");
+  toast("Profile & medical info saved!");
+  render();
+};
+
+window.toggleNewsletterOptIn = () => {
+  const m = currentMember();
+  m.optInNewsletter = m.optInNewsletter === false ? true : false;
+  toast(m.optInNewsletter ? "Subscribed to HKU Cheer Newsletter!" : "Opted out of marketing newsletters ✓");
+  render();
+};
+
+window.signWaiverNow = () => {
+  const m = currentMember();
+  m.waiverSigned = true;
+  logAudit(m.name, "Signed Indemnity & Health Waiver", "Ops");
+  toast("Indemnity & Health Waiver signed ✓");
+  render();
+};
+
+window.handleChangePassword = (e) => {
+  e.preventDefault();
+  const p1 = document.getElementById("newPw1").value;
+  const p2 = document.getElementById("newPw2").value;
+  if (p1 !== p2) { toast("Passwords do not match!"); return; }
+  toast("Password updated successfully!");
+  e.target.reset();
+};
+
+function initials(name) {
+  return String(name || "?").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+}
+
+function viewCrmPeople() {
+  const filters = ["All", "Class (Beginners)", "Team", "Under-18", "Active"];
+  const q = state.peopleSearch.toLowerCase();
+  const list = state.db.people.filter(p => {
+    if (q && !`${p.name} ${p.username} ${p.email} ${p.stuntRole}`.toLowerCase().includes(q)) return false;
+    if (state.peopleFilter === "Class (Beginners)") return p.group.includes("Class");
+    if (state.peopleFilter === "Team") return p.group === "Team";
+    if (state.peopleFilter === "Under-18") return p.isUnder18;
+    if (state.peopleFilter === "Active") return p.status === "active";
+    return true;
+  });
+  const canEdit = state.role === "committee" || state.role === "admin" || state.role === "coach";
+  const teamCount = state.db.people.filter(p => p.group === "Team").length;
+  const classCount = state.db.people.filter(p => p.group.includes("Class")).length;
+  const u18Pending = state.db.people.filter(p => p.isUnder18 && p.parentConsent === "pending").length;
+
+  let modal = "";
+  if (state.editPersonId) {
+    const ep = state.db.people.find(x => x.id === state.editPersonId);
+    if (ep) {
+      modal = `
+        <div class="modal-backdrop" onclick="if(event.target===this)closeEditPerson()">
+          <div class="modal-box">
+            <h2 style="margin-bottom:4px">Manage ${ep.name}</h2>
+            <p class="muted">@${ep.username} · ${ep.email} · Emergency: ${ep.emergencyContact}</p>
+            <div class="form-group" style="margin-top:14px">
+              <label>Participation Level</label>
+              <select id="epGroup" class="search-input" style="width:100%">
+                ${["Soc Member", "Class (Beginners)", "Team", "Alumni"].map(g => `<option ${ep.group === g ? "selected" : ""}>${g}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Account Status</label>
+              <select id="epStatus" class="search-input" style="width:100%">
+                ${["active", "paused", "inactive", "alumni"].map(s => `<option ${ep.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Stunt Role</label>
+              <select id="epRole" class="search-input" style="width:100%">
+                ${["Base", "Flyer", "Back Spot", "TBC"].map(r => `<option ${ep.stuntRole === r ? "selected" : ""}>${r}</option>`).join("")}
+              </select>
+            </div>
+            ${ep.isUnder18 ? `
+              <div class="form-group">
+                <label>Under-18 Parent Consent</label>
+                <select id="epConsent" class="search-input" style="width:100%">
+                  ${["pending", "verified"].map(c => `<option ${ep.parentConsent === c ? "selected" : ""}>${c}</option>`).join("")}
+                </select>
+              </div>` : ""}
+            <div class="row-actions" style="margin-top:16px">
+              <button class="btn btn-primary" onclick="saveEditPerson('${ep.id}')">Save Changes</button>
+              <button class="btn" onclick="closeEditPerson()">Cancel</button>
+            </div>
+          </div>
+        </div>`;
+    }
+  }
+
+  return `
+    ${modal}
+    <div class="grid grid-4" style="margin-bottom:18px">
+      <div class="card"><div class="muted">Total People</div><div class="kpi-val">${state.db.people.length}</div></div>
+      <div class="card"><div class="muted">Beginner Class</div><div class="kpi-val">${classCount}</div></div>
+      <div class="card"><div class="muted">Team Squad</div><div class="kpi-val">${teamCount}</div></div>
+      <div class="card"><div class="muted">Under-18 Pending</div><div class="kpi-val" style="color:var(--primary)">${u18Pending}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="row-actions" style="justify-content:space-between">
+        <div>
+          <h2 style="margin:0">People & Teammate Directory</h2>
+          <span class="muted">Unified profiles across Member, Class, Team, Coach & Committee roles — no duplicate records.</span>
+        </div>
+        ${canEdit ? `<button class="btn btn-primary btn-sm" onclick="quickAddMember()">+ Add Member</button>` : ""}
+      </div>
+
+      <div class="crm-toolbar">
+        <input class="search-input" placeholder="Search name, username, role..." value="${state.peopleSearch}" oninput="setPeopleSearch(this.value)" />
+        <div class="row-actions">
+          ${filters.map(f => `<button class="btn btn-sm ${state.peopleFilter === f ? "btn-active" : ""}" onclick="setPeopleFilter('${f}')">${f}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Person</th><th>Level & Role</th><th>Status</th><th>Under-18</th><th>Next Session</th><th>Action</th></tr></thead>
+          <tbody>
+            ${list.map(p => `
+              <tr>
+                <td>
+                  <div class="person-cell">
+                    <div class="avatar">${initials(p.name)}</div>
+                    <div><strong>${p.name}</strong><br/><span class="muted">@${p.username} · Since ${p.memberSince}</span></div>
+                  </div>
+                </td>
+                <td><span class="pill ${p.group === "Team" ? "pill-red" : "pill-blue"}">${p.group}</span> <span class="muted">· ${p.stuntRole}</span></td>
+                <td><span class="pill ${p.status === "active" ? "pill-green" : "pill-gray"}">${p.status}</span></td>
+                <td>${p.isUnder18 ? `<span class="pill ${p.parentConsent === "verified" ? "pill-green" : "pill-amber"}">U18 · ${p.parentConsent}</span>` : `<span class="muted">18+</span>`}</td>
+                <td><span class="pill ${p.nextRsvp === "yes" ? "pill-green" : p.nextRsvp === "no" ? "pill-red" : "pill-gray"}">${p.nextRsvp}</span></td>
+                <td>${canEdit ? `<button class="btn btn-sm" onclick="openEditPerson('${p.id}')">Manage</button>` : `<span class="muted">View only</span>`}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+window.setPeopleSearch = (v) => { state.peopleSearch = v; render(); };
+window.setPeopleFilter = (f) => { state.peopleFilter = f; render(); };
+window.openEditPerson = (id) => { state.editPersonId = id; render(); };
+window.closeEditPerson = () => { state.editPersonId = null; render(); };
+window.saveEditPerson = (id) => {
+  const p = state.db.people.find(x => x.id === id);
+  p.group = document.getElementById("epGroup").value;
+  p.status = document.getElementById("epStatus").value;
+  p.stuntRole = document.getElementById("epRole").value;
+  const cEl = document.getElementById("epConsent");
+  if (cEl) p.parentConsent = cEl.value;
+  state.editPersonId = null;
+  logAudit(state.userName || state.role, `Updated profile for ${p.name} (${p.group}, ${p.status})`);
+  toast(`Saved changes for ${p.name}!`);
+  render();
+};
+window.quickAddMember = () => {
+  const name = prompt("Fake member full name (e.g. Sam Lau):");
+  if (!name) return;
+  const id = "P00" + (state.db.people.length + 1);
+  state.db.people.push({
+    id, username: name.toLowerCase().replace(/\s+/g, "."), name,
+    email: `${name.toLowerCase().replace(/\s+/g, ".")}@example.edu`,
+    phone: "9000-0099", isUnder18: false, parentConsent: "not_required",
+    emergencyContact: "Family (9000-9999)", memberSince: "2026",
+    status: "active", group: "Class (Beginners)", stuntRole: "Base",
+    heightCm: 165, weightKg: 58, usualAvail: "Thu & Sun", nextRsvp: "unconfirmed"
+  });
+  logAudit(state.userName || state.role, `Added fake member: ${name}`);
+  toast(`Added ${name} to directory!`);
+  render();
+};
+
+function viewCrmLeads() {
+  return `
+    <div class="grid grid-3" style="margin-bottom:18px">
+      <div class="card"><div class="muted">Active Leads</div><div class="kpi-val">${state.db.leads.length}</div></div>
+      <div class="card"><div class="muted">Active Members</div><div class="kpi-val">${state.db.people.length}</div></div>
+      <div class="card"><div class="muted">Pending Check-Ins</div><div class="kpi-val">${state.db.checkIns.length}</div></div>
+    </div>
+    <div class="card">
+      <h2>Leads & Onboarding Queue</h2>
+      <p class="muted">Sign-up first → pay after sign-up. Copy a gentle reminder or log follow-up.</p>
+      <div class="table-wrap" style="margin-top:10px">
+        <table>
+          <thead><tr><th>Name</th><th>Source</th><th>Stage</th><th>FPS Ref</th><th>Owner</th><th>Action</th></tr></thead>
+          <tbody>
+            ${state.db.leads.map(l => `
+              <tr>
+                <td><strong>${l.name}</strong><br/><span class="muted">${l.email}</span></td>
+                <td>${l.source}</td>
+                <td><span class="pill pill-amber">${l.stage}</span></td>
+                <td><code>${l.uniqueRef}</code></td>
+                <td>${l.owner}</td>
+                <td><button class="btn btn-sm" onclick="toast('Copied reminder for ${l.name} (${l.uniqueRef})')">Copy Reminder</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function viewCrmFinance() {
+  const canApprove = state.role === "p_fin" || state.role === "admin";
+  return `
+    <div class="card" style="margin-bottom:18px">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:14px">
+        <div>
+          <h2 style="margin:0">Money In — Visual Payment Approve (PayMe / FPS / Cash)</h2>
+          <span class="muted">Includes Fees, +$10/wk Late Fees (cap $50), Merch IOUs &amp; Shoe Rentals. Generally no refunds (special case-by-case).</span>
+        </div>
+        <div class="row-actions">
+          ${canApprove ? `<button class="btn btn-primary btn-sm" onclick="openCustomInvoiceModal()">+ Generate Custom Invoice</button>` : ""}
+          <button class="btn btn-sm" onclick="exportCombinedOpsReport()">Export Bookings + Coach Payouts CSV</button>
+          <button class="btn btn-sm" onclick="downloadSeasonCsv()">Export Season CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Member</th><th>Item / Type</th><th>Method</th><th>Amount (+Late)</th><th>Proof / Status</th><th>Action</th></tr></thead>
+          <tbody>
+            ${state.db.invoices.map(i => `
+              <tr>
+                <td><strong>${i.personName}</strong><br/><span class="muted">${i.id}</span></td>
+                <td>${i.feeType} <span class="pill pill-gray">${i.itemType || "Fee"}</span>${i.note ? `<div class="muted" style="font-size:12px">${i.note}</div>` : ""}</td>
+                <td>${i.paymentMethod || "FPS"}</td>
+                <td><strong>HK$${i.amountHkd + (i.lateFeeHkd || 0)}</strong>${i.lateFeeHkd ? `<div class="muted" style="font-size:12px;color:var(--primary)">+$${i.lateFeeHkd} late</div>` : ""}</td>
+                <td>${statusPill(i.status)}${i.proofFile ? `<div class="muted" style="font-size:12px">📎 ${i.proofFile}</div>` : ""}</td>
+                <td>
+                  ${i.status === "verified_paid"
+                    ? `<span class="muted">${i.receiptNo} (${i.verifiedBy})</span>`
+                    : canApprove
+                      ? `<button class="btn btn-primary btn-sm" onclick="approveInvoice('${i.id}')">Visual Approve</button>`
+                      : `<span class="muted">ExCo / Admin</span>`}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Money Out — Reimbursements &amp; Coach Payroll (7-Day Month-End)</h2>
+          <span class="muted">7:00 AM LCSD court bookings, monthly coach hours, and supplies.</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Payee</th><th>Category</th><th>Description</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            ${state.db.reimbursements.map(r => `
+              <tr>
+                <td><strong>${r.payee}</strong></td>
+                <td><span class="pill pill-gray">${r.category}</span></td>
+                <td>${r.desc} <span class="muted">(${r.month})</span></td>
+                <td><strong>HK$${r.amountHkd}</strong></td>
+                <td><span class="pill ${r.status === "Paid" ? "pill-green" : "pill-amber"}">${r.status}</span></td>
+                <td>
+                  ${r.status === "Paid"
+                    ? `<span class="muted">Settled</span>`
+                    : `<button class="btn btn-sm" onclick="markReimbPaid('${r.id}')">Mark Paid</button>`}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+window.openCustomInvoiceModal = () => {
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+      <h3 style="margin:0">Generate Custom Invoice (P / Fin)</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <p class="muted">Create a custom payable item (special request, camp, custom uniform, etc.) with an automated direct payment link.</p>
+    <div class="form-group">
+      <label>Member</label>
+      <select id="ciMember" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+        ${state.db.people.map(p => `<option value="${p.id}">${p.name} (${p.hkuUid})</option>`).join("")}
+      </select>
+    </div>
+    <div class="form-group"><label>Item / Reason</label><input id="ciItem" placeholder="e.g. Special Comp Uniform Rush Order" required /></div>
+    <div class="form-group"><label>Amount (HK$)</label><input id="ciAmount" type="number" placeholder="e.g. 220" required /></div>
+    <div class="row-actions" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="createCustomInvoice()">Generate &amp; Copy Link</button>
+    </div>
+  `);
+};
+
+window.createCustomInvoice = () => {
+  const pid = document.getElementById("ciMember").value;
+  const p = state.db.people.find(x => x.id === pid);
+  const item = document.getElementById("ciItem").value.trim() || "Special Request";
+  const amt = Number(document.getElementById("ciAmount").value) || 100;
+  const invId = "INV-" + (101 + state.db.invoices.length);
+  const ref = "CUST-" + Math.floor(1000 + Math.random() * 9000);
+  state.db.invoices.unshift({
+    id: invId, personId: p.id, personName: p.name, itemType: "Custom", feeType: item,
+    period: "2026–27", amountHkd: amt, paidAmountHkd: 0, lateFeeHkd: 0, paymentMethod: "PayMe",
+    uniqueRef: ref, dueDate: "2026-12-25", status: "unpaid", proofFile: null, receiptNo: null, verifiedBy: null, note: "Custom invoice by P/Fin"
+  });
+  logAudit(state.userName || "P / Fin", `Generated custom invoice ${invId} for ${p.name}: ${item} (HK$${amt})`, "Finance");
+  closeModal();
+  toast(`Created ${invId}! Direct pay link: #pay/${invId}`);
+  render();
+};
+
+window.markReimbPaid = (id) => {
+  const r = state.db.reimbursements.find(x => x.id === id);
+  if (!r) return;
+  r.status = "Paid";
+  logAudit(state.userName || state.role, `Marked reimbursement ${r.id} (${r.payee}, HK$${r.amountHkd}) as Paid`);
+  toast(`Marked ${r.payee} (HK$${r.amountHkd}) as Paid!`);
+  render();
+};
+
+window.approveInvoice = (id) => {
+  const inv = state.db.invoices.find(x => x.id === id);
+  inv.status = "verified_paid";
+  inv.paidAmountHkd = inv.amountHkd + (inv.lateFeeHkd || 0);
+  inv.verifiedBy = state.userName || "Pat Lee";
+  inv.receiptNo = "RCPT-2026-" + Math.floor(1000 + Math.random() * 9000);
+  logAudit(inv.verifiedBy, `Visually approved ${inv.id} (${inv.personName}) -> Issued ${inv.receiptNo}`);
+  toast(`Visually approved! Issued ${inv.receiptNo}.`);
+  render();
+};
+
+window.exportCombinedOpsReport = () => {
+  const rows = [
+    ["RecordType", "DateOrMonth", "VenueOrPayee", "Details", "Ref", "AmountHKD", "ProofUploaded", "Status"],
+    ...state.db.bookings.map(b => ["LCSD Booking", b.date || b.slot, b.venue, b.slot, b.bookingRef || "—", b.costHkd || 0, b.receiptUploaded ? "Yes" : "No", b.reimbursementStatus]),
+    ...state.db.reimbursements.map(r => ["Payout / Reimb", r.month, r.payee, `${r.category}: ${r.desc}`, r.id, r.amountHkd, "Yes", r.status])
+  ];
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "hku_cheer_bookings_and_coach_payouts_report.csv";
+  a.click();
+  logAudit(state.userName || "P / Fin", "Exported combined Bookings + Coach Payouts Report (CSV)", "Finance");
+  toast("Exported combined Bookings + Coach Payouts Report (CSV)!");
+};
+
+window.downloadSeasonCsv = () => {
+  const rows = [
+    ["InvoiceID", "Member", "Type", "FeeType", "Method", "AmountHKD", "LateFeeHKD", "Status", "ReceiptNo"],
+    ...state.db.invoices.map(i => [i.id, i.personName, i.itemType || "Fee", i.feeType, i.paymentMethod || "FPS", i.amountHkd, i.lateFeeHkd || 0, i.status, i.receiptNo || ""])
+  ];
+  const csv = rows.map(r => r.join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "hku_cheer_season_report.csv";
+  a.click();
+  toast("Downloaded season report CSV!");
+};
+
+function viewCrmBookings() {
+  const canEdit = state.role === "exco" || state.role === "p_fin" || state.role === "admin";
+  const statuses = ["Needs Bookers", "3 Bookers Ready", "Slip Uploaded (AI Draft)", "Confirmed & Published", "Cancelled"];
+  return `
+    <div class="notice" style="margin-bottom:16px">
+      <strong>Court Booking Flow:</strong>
+      1. Dates set from general avail sensing →
+      2. <strong>7-day 7:00 AM reminder</strong> + <strong>3 Bookers commit (搶場)</strong> (ExCo + future <em>Court Helper</em> role) →
+      3. <strong>Upload LCSD Slip</strong> →
+      4. <strong>AI reads slip &amp; drafts Member Poll</strong> → ExCo clicks <strong>Approve</strong> → auto-pushes to Teammate Sensing, 30s Attendance &amp; Reimbursements.
+    </div>
+
+    ${state.db.bookings.map(b => {
+      const committed = b.bookers.filter(x => x.status === "Committed").length;
+      const statusClass = b.status === "Confirmed & Published" ? "pill-green" : b.status === "Needs Bookers" || b.status === "Cancelled" ? "pill-red" : "pill-amber";
+      return `
+        <div class="card" style="margin-bottom:16px">
+          <div class="row-actions" style="justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+            <div>
+              <span class="pill pill-blue">⏰ 7AM Reminder: ${b.reminder7am}</span>
+              <span class="pill ${statusClass}" style="margin-left:6px">${b.status}</span>
+              <h3 style="margin:8px 0 2px">${b.slot}</h3>
+              <div class="muted">${b.venue} · Cost: <strong>HK$${b.costHkd || 0}</strong> (Paid by: ${b.paidBy}) · Reimb: <strong>${b.reimbursementStatus}</strong></div>
+            </div>
+            ${canEdit ? `
+              <div style="text-align:right">
+                <label class="muted" style="font-size:11px;display:block;margin-bottom:4px">Status (⚠ Guarded)</label>
+                <select onchange="guardedStatusChange('${b.id}', this.value, '${b.status}')" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:12.5px">
+                  ${statuses.map(s => `<option value="${s}" ${b.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>` : ""}
+          </div>
+
+          <div style="background:var(--bg);padding:12px;border-radius:10px;margin-bottom:12px">
+            <div class="row-actions" style="justify-content:space-between;margin-bottom:8px;flex-wrap:wrap">
+              <strong style="font-size:13px">3-Booker Commit (搶場) — ${committed}/3 Ready</strong>
+              ${canEdit ? `
+                <div class="row-actions" style="gap:6px">
+                  <button class="btn btn-primary btn-sm" onclick="setMyBookerCommit('${b.id}','Committed')">Going (搶場)</button>
+                  <button class="btn btn-sm" onclick="setMyBookerCommit('${b.id}','Can\\'t Make It')">Can't Make It</button>
+                  ${committed < 3 ? `<button class="btn btn-sm" onclick="toast('🔔 Pushed reminder to unreplied ExCo / Court Helpers!')">🔔 Nudge Unreplied</button>` : ""}
+                </div>` : ""}
+            </div>
+            <div class="row-actions" style="flex-wrap:wrap;gap:8px">
+              ${b.bookers.map((bk, idx) => `
+                <span class="pill ${bk.status === 'Committed' ? 'pill-green' : bk.status === 'Can\'t Make It' ? 'pill-red' : 'pill-gray'}">
+                  Booker ${idx + 1}: ${bk.name} (${bk.status})
+                </span>
+              `).join("")}
+            </div>
+          </div>
+
+          ${b.aiExtractedText ? `
+            <div style="border:1.5px dashed var(--primary);background:var(--primary-soft);padding:12px;border-radius:10px;margin-bottom:10px">
+              <div class="row-actions" style="justify-content:space-between;margin-bottom:6px">
+                <strong style="font-size:13px">🤖 AI Slip Check → Auto-Generated Member Poll</strong>
+                ${b.pollPublished ? `<span class="pill pill-green">✓ Approved &amp; Published</span>` : `<span class="pill pill-amber">Awaiting ExCo Approval</span>`}
+              </div>
+              <input id="aiText_${b.id}" value="${b.aiExtractedText}" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-weight:600;margin-bottom:8px" />
+              <div class="row-actions">
+                ${!b.pollPublished && canEdit ? `<button class="btn btn-primary btn-sm" onclick="approveAiPoll('${b.id}')">Approve &amp; Publish Poll → Attendance + Reimb.</button>` : ""}
+                <button class="btn btn-sm" onclick="toast('Copied poll text for WhatsApp!')">Copy for WhatsApp</button>
+              </div>
+            </div>
+          ` : `
+            <div class="row-actions">
+              ${canEdit ? `<button class="btn btn-primary btn-sm" onclick="simulateSlipUpload('${b.id}')">📎 Upload LCSD Slip (AI Auto-Check)</button>` : ""}
+            </div>
+          `}
+        </div>
+      `;
+    }).join("")}
+  `;
+}
+
+window.guardedStatusChange = (id, newStatus, oldStatus) => {
+  const b = state.db.bookings.find(x => x.id === id);
+  if (!b || newStatus === oldStatus) return;
+  const ok = window.confirm(`⚠ Warning: Manually change ${b.slot} status from "${oldStatus}" to "${newStatus}"?\n\nThis will be recorded in ExCo History & Flags.`);
+  if (!ok) { render(); return; }
+  b.status = newStatus;
+  logAudit(state.userName || state.role, `Manually changed booking ${b.id} status: ${oldStatus} -> ${newStatus}`, "Booking");
+  toast(`Status updated to "${newStatus}" & logged!`);
+  render();
+};
+
+window.setMyBookerCommit = (id, status) => {
+  const b = state.db.bookings.find(x => x.id === id);
+  if (!b) return;
+  const me = state.userName || "ExCo Member";
+  const slot = b.bookers.find(x => x.name === me) || b.bookers.find(x => x.status === "No Reply") || b.bookers[2];
+  slot.name = me;
+  slot.status = status;
+  const committed = b.bookers.filter(x => x.status === "Committed").length;
+  if (committed >= 3 && b.status === "Needs Bookers") b.status = "3 Bookers Ready";
+  logAudit(me, `Set 7AM booking commit for ${b.slot}: ${status}`, "Booking");
+  toast(`Saved: ${status} (${committed}/3 committed)`);
+  render();
+};
+
+window.simulateSlipUpload = (id) => {
+  const b = state.db.bookings.find(x => x.id === id);
+  if (!b) return;
+  b.receiptUploaded = true;
+  b.bookingRef = "LCSD-" + Math.floor(10000 + Math.random() * 89999);
+  b.status = "Slip Uploaded (AI Draft)";
+  b.aiExtractedText = `${b.date.slice(8,10)}/${b.date.slice(5,7)} (THU) 1900-2200 @${b.venue.replace(" (Target)", "")} (Activity Room #2)`;
+  logAudit(state.userName || state.role, `Uploaded LCSD slip for ${b.id} (${b.bookingRef}) -> AI extracted poll text`, "Booking");
+  toast("Slip uploaded! AI extracted date, time & room — review and click Approve.");
+  render();
+};
+
+window.approveAiPoll = (id) => {
+  const b = state.db.bookings.find(x => x.id === id);
+  if (!b) return;
+  const edited = document.getElementById("aiText_" + id)?.value.trim() || b.aiExtractedText;
+  b.aiExtractedText = edited;
+  b.pollPublished = true;
+  b.status = "Confirmed & Published";
+  state.db.events.unshift({
+    id: "CT-" + (100 + state.db.events.length + 1),
+    title: edited,
+    date: b.date,
+    time: b.slot.split("·")[1]?.trim() || "21:00 – 23:00",
+    location: b.venue,
+    type: "Regular",
+    rsvpDeadline: b.date + " 12:00",
+    myStatus: "",
+    myTime: ""
+  });
+  if (b.costHkd > 0 && !state.db.reimbursements.some(r => r.desc.includes(b.bookingRef))) {
+    state.db.reimbursements.unshift({
+      id: "RMB-" + (state.db.reimbursements.length + 1),
+      payee: b.paidBy || (state.userName || "ExCo"),
+      category: "LCSD Court",
+      desc: `${b.venue} (${b.bookingRef})`,
+      amountHkd: b.costHkd,
+      status: "Pending",
+      month: "Dec 2026"
+    });
+  }
+  logAudit(state.userName || state.role, `Approved AI poll "${edited}" -> Published to Sensing, Attendance & Reimb.`, "Booking");
+  toast("Approved! Published to Teammate Sensing, linked to Attendance & drafted Reimbursement.");
+  render();
+};
+
+function viewCrmAttendance() {
+  const counts = { present: 0, late: 0, excused: 0, absent: 0 };
+  state.db.people.forEach(p => {
+    const s = state.attMap[p.id];
+    if (s && counts[s] !== undefined) counts[s]++;
+  });
+  const unmarked = state.db.people.length - (counts.present + counts.late + counts.excused + counts.absent);
+  const confirmed = state.db.people.filter(p => p.nextRsvp === "yes");
+  const byRole = (r) => confirmed.filter(p => (p.stuntRoles || [p.stuntRole]).includes(r));
+  const flyers = byRole("Flyer"), mainBases = byRole("Main Base"), sideBases = byRole("Side Base"), backs = byRole("Back Spot");
+
+  return `
+    <div class="grid grid-4" style="margin-bottom:16px">
+      <div class="card"><div class="muted">Present</div><div class="kpi-val" style="color:var(--green)">${counts.present}</div></div>
+      <div class="card"><div class="muted">Late / Excused</div><div class="kpi-val" style="color:var(--amber)">${counts.late + counts.excused}</div></div>
+      <div class="card"><div class="muted">Absent</div><div class="kpi-val" style="color:var(--primary)">${counts.absent}</div></div>
+      <div class="card"><div class="muted">Not Marked</div><div class="kpi-val" style="color:var(--muted)">${unmarked}</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;background:var(--bg)">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
+        <strong>📋 RSVP Stunt-Role Planning (RSVP DDL: 15 Dec 23:59)</strong>
+        <span class="muted" style="font-size:12px">Multi-role athletes counted in each role they can stunt</span>
+      </div>
+      <div class="grid grid-4">
+        <div><strong>Flyers (${flyers.length})</strong><div class="muted" style="font-size:12px">${flyers.map(p => `${p.name} (${p.votedAt || "—"})`).join("<br/>") || "None"}</div></div>
+        <div><strong>Main Bases (${mainBases.length})</strong><div class="muted" style="font-size:12px">${mainBases.map(p => `${p.name} (${p.votedAt || "—"})`).join("<br/>") || "None"}</div></div>
+        <div><strong>Side Bases (${sideBases.length})</strong><div class="muted" style="font-size:12px">${sideBases.map(p => `${p.name} (${p.votedAt || "—"})`).join("<br/>") || "None"}</div></div>
+        <div><strong>Back Spots (${backs.length})</strong><div class="muted" style="font-size:12px">${backs.map(p => `${p.name} (${p.votedAt || "—"})`).join("<br/>") || "None"}</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:14px">
+        <div>
+          <h2 style="margin:0">Attendance</h2>
+          <span class="muted">${state.db.attendance.sessionName} · <strong>Default = Not Present</strong></span>
+        </div>
+        <div class="row-actions">
+          ${state.role !== "coach" ? `<button class="btn btn-sm" onclick="exportCcsoCsv()">Export CCSO CSV</button>` : ""}
+          <button class="btn btn-sm" onclick="quickAddMember()">+ Add Walk-In</button>
+          <button class="btn btn-primary btn-sm" onclick="saveAttendance()">Save Attendance</button>
+        </div>
+      </div>
+
+      ${state.db.people.map(p => {
+        const st = state.attMap[p.id] || "";
+        return `
+          <div class="att-card ${st ? "st-" + st : ""}">
+            <div class="person-cell">
+              <div class="avatar">${initials(p.name)}</div>
+              <div>
+                <strong>${p.name}</strong> <span class="pill pill-gray" style="margin-left:4px">${p.stuntRole}</span> ${state.role !== "coach" ? `<span class="muted" style="font-size:12px">UID: ${p.hkuUid || "—"} (${p.membershipType || "Full"})</span>` : ""}
+                <div class="muted">${p.group} · Status: <strong>${p.availabilityStatus || "Active"}</strong> · RSVP: <strong>${p.nextRsvp}</strong></div>
+              </div>
+            </div>
+            <div class="row-actions">
+              ${["present", "late", "excused", "absent"].map(opt => `
+                <button class="btn btn-sm ${st === opt ? "btn-primary" : ""}" onclick="setAttStatus('${p.id}','${opt}')">
+                  ${opt.charAt(0).toUpperCase() + opt.slice(1)}
+                </button>`).join("")}
+            </div>
+          </div>`;
+      }).join("")}
+    </div>
+
+    ${state.role !== "coach" ? `
+    <div class="card" style="margin-top:18px">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+        <div>
+          <h3 style="margin:0">CCSO / CEDARS Funding Packet Checklist</h3>
+          <span class="muted">Bridge to <code>hkucheer@gmail.com</code> Google Drive (<code>00 | Administration and CCSO Requirements</code>)</span>
+        </div>
+        <div class="row-actions" style="gap:6px">
+          <button class="btn btn-sm" onclick="exportCcsoCsv()">Download CCSO Attendance CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="exportTrainingHoursCsv()">Download Training Hours &amp; Booking Record (CSV)</button>
+        </div>
+      </div>
+      ${state.db.ccsoChecklist.map(c => `
+        <div class="checkbox-row" style="margin:6px 0">
+          <input type="checkbox" ${c.done ? "checked" : ""} onchange="toggleCcso('${c.id}')" />
+          <span style="${c.done ? "text-decoration:line-through;color:var(--muted)" : ""}">${c.item}</span>
+        </div>
+      `).join("")}
+    </div>` : ""}
+  `;
+}
+
+window.toggleCcso = (id) => {
+  const c = state.db.ccsoChecklist.find(x => x.id === id);
+  if (c) c.done = !c.done;
+  render();
+};
+
+window.exportTrainingHoursCsv = () => {
+  const rows = [
+    ["Date", "Slot", "Venue", "BookingRef", "Hours", "CostHKD", "PaidBy", "ReceiptUploaded", "ReimbursementStatus"],
+    ...state.db.bookings.map(b => [b.date || "", b.slot, b.venue, b.bookingRef || "—", "3", b.costHkd || 0, b.paidBy || "—", b.receiptUploaded ? "Yes" : "No", b.reimbursementStatus])
+  ];
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "hku_cheer_training_hours_and_bookings.csv";
+  a.click();
+  toast("Downloaded Training Hours & Booking Record CSV!");
+};
+
+window.exportCcsoCsv = () => {
+  const rows = [
+    ["SessionDate", "Venue", "HKU_UID", "FullName", "MembershipType", "AttendanceStatus"],
+    ...state.db.people.map(p => [
+      state.db.attendance.sessionDate || "2026-12-10",
+      state.db.attendance.venue || "Shek Tong Tsui Sports Centre",
+      p.hkuUid || "",
+      p.name,
+      p.membershipType || "Full",
+      state.attMap[p.id] || "absent"
+    ])
+  ];
+  const csv = rows.map(r => r.join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "hku_cheer_ccso_attendance.csv";
+  a.click();
+  toast("Exported CCSO Attendance CSV (UID + Name + Membership Type)!");
+};
+
+window.setAttStatus = (pid, st) => {
+  state.attMap[pid] = state.attMap[pid] === st ? "" : st;
+  render();
+};
+
+window.saveAttendance = () => {
+  const n = Object.values(state.attMap).filter(Boolean).length;
+  logAudit(state.userName || state.role, `Saved attendance (${n}/${state.db.people.length} marked)`);
+  toast(`Attendance saved (${n} marked) & logged to Audit Log!`);
+};
+
+function viewCrmCoach() {
+  return `
+    <div class="card">
+      <h2>Coach-Only Roster (Restricted)</h2>
+      <p class="muted">Height/weight, <strong>Medical Info</strong>, multi-stunt roles, and Class ↔ Team progression are visible <strong>only to Coaches &amp; Admin</strong>. Group changes are <strong>internal drafts</strong> (members are NOT auto-notified) and can be reverted anytime.</p>
+      <div class="table-wrap" style="margin-top:10px">
+        <table>
+          <thead><tr><th>Athlete</th><th>Group</th><th>Stunt Roles</th><th>Height / Weight</th><th>Medical Info (Coach-Only)</th><th>Action (⚠ Guarded)</th></tr></thead>
+          <tbody>
+            ${state.db.people.map(p => `
+              <tr>
+                <td><strong>${p.name}</strong></td>
+                <td><span class="pill ${p.group === 'Team' ? 'pill-green' : 'pill-gray'}">${p.group}</span></td>
+                <td>${(p.stuntRoles || [p.stuntRole]).map(r => `<span class="pill pill-blue" style="margin:2px">${r}</span>`).join("")}</td>
+                <td>${p.heightCm} cm / ${p.weightKg} kg</td>
+                <td><span class="muted" style="font-size:12.5px">${p.medicalInfo || "None"}</span></td>
+                <td>
+                  ${p.group.includes("Class")
+                    ? `<button class="btn btn-primary btn-sm" onclick="toggleTeamGroup('${p.id}', 'Team')">Promote → Team</button>`
+                    : `<button class="btn btn-sm" onclick="toggleTeamGroup('${p.id}', 'Class (Beginners)')">↩ Revert to Class</button>`}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+window.toggleTeamGroup = (pid, targetGroup) => {
+  const p = state.db.people.find(x => x.id === pid);
+  if (!p) return;
+  const ok = window.confirm(`⚠ Confirm: Move ${p.name} from "${p.group}" to "${targetGroup}"?\n\nNote: This is an internal change — ${p.name} is NOT auto-notified, and you can revert anytime.`);
+  if (!ok) return;
+  const prev = p.group;
+  p.group = targetGroup;
+  logAudit(state.userName || "Coach", `Changed ${p.name} group: ${prev} -> ${targetGroup} (not auto-notified)`, "Ops");
+  toast(`Moved ${p.name} to ${targetGroup} (not auto-notified; reversible).`);
+  render();
+};
+
+function viewCrmCheckins() {
+  return `
+    <div class="card">
+      <h2>Retention Check-Ins (Human Follow-Up Only)</h2>
+      <p class="muted" style="margin-bottom:12px">Signals create a reminder for a human to check in — nobody is ever auto-labelled a dropout.</p>
+      ${state.db.checkIns.map(c => `
+        <div class="att-row">
+          <div><strong>${c.personName}</strong><br/><span class="muted">${c.signal} · Owner: ${c.owner}</span></div>
+          <button class="btn btn-sm" onclick="toast('Logged human check-in for ${c.personName}')">Log Check-In</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function viewCrmDdl() {
+  const cats = ["All", "LCSD Booking", "CCSO / CEDARS", "Finance DDL", "Event"];
+  const items = state.db.ddlItems.filter(d => state.ddlFilter === "All" || d.category === state.ddlFilter);
+  return `
+    <div class="card">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">DDL &amp; What-to-Do Ops Calendar</h2>
+          <span class="muted">Upcoming ExCo deadlines, 7:00 AM LCSD bookings, CCSO packets, and events.</span>
+        </div>
+      </div>
+      <div class="row-actions" style="margin-bottom:14px;flex-wrap:wrap">
+        ${cats.map(c => `<button class="btn btn-sm ${state.ddlFilter === c ? 'btn-primary' : ''}" onclick="setDdlFilter('${c}')">${c}</button>`).join("")}
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>DDL Date</th><th>What to Do</th><th>Category</th><th>Owner</th><th>Status / Flag</th></tr></thead>
+          <tbody>
+            ${items.map(d => `
+              <tr style="${d.flagged ? 'background:var(--primary-soft)' : ''}">
+                <td><code>${d.date}</code></td>
+                <td style="${d.done ? 'text-decoration:line-through;color:var(--muted)' : ''}"><strong>${d.title}</strong></td>
+                <td><span class="pill pill-gray">${d.category}</span></td>
+                <td>${d.owner}</td>
+                <td>
+                  <div class="row-actions" style="gap:6px">
+                    <button class="btn btn-sm ${d.done ? 'btn-primary' : ''}" onclick="toggleDdlDone('${d.id}')">${d.done ? 'Done ✓' : 'Mark Done'}</button>
+                    <button class="btn btn-sm" onclick="toggleDdlFlag('${d.id}')">${d.flagged ? '🚩 Flagged' : 'Flag'}</button>
+                  </div>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+window.setDdlFilter = (c) => { state.ddlFilter = c; render(); };
+window.toggleDdlDone = (id) => {
+  const d = state.db.ddlItems.find(x => x.id === id);
+  if (d) { d.done = !d.done; logAudit(state.userName || state.role, `${d.done ? "Completed" : "Reopened"} DDL: ${d.title}`, "DDL"); }
+  render();
+};
+window.toggleDdlFlag = (id) => {
+  const d = state.db.ddlItems.find(x => x.id === id);
+  if (d) d.flagged = !d.flagged;
+  render();
+};
+
+function viewCrmGrowth() {
+  const active = state.db.people.filter(p => p.availabilityStatus === "Active").length;
+  const quiet = state.db.people.filter(p => p.availabilityStatus !== "Active" || p.nextRsvp === "no" || p.nextRsvp === "unconfirmed");
+  const unpaidCount = state.db.invoices.filter(i => i.status !== "verified_paid").length;
+  return `
+    <div class="grid grid-3" style="margin-bottom:16px">
+      <div class="card"><div class="muted">Active Roster</div><div class="kpi-val" style="color:var(--green)">${active} / ${state.db.people.length}</div></div>
+      <div class="card"><div class="muted">Quiet / Needs Nudge</div><div class="kpi-val" style="color:var(--amber)">${quiet.length}</div></div>
+      <div class="card"><div class="muted">Unpaid Sign-Ups / Fees</div><div class="kpi-val" style="color:var(--primary)">${unpaidCount}</div></div>
+    </div>
+
+    <div class="grid grid-2" style="align-items:start">
+      <div class="card">
+        <h2>TeamCo — Retention &amp; Nudge Lost Teammates</h2>
+        <p class="muted">Gentle human check-ins for teammates on hiatus or who haven't RSVP'd.</p>
+        ${quiet.map(p => `
+          <div class="att-row" style="padding:10px 0;border-bottom:1px solid var(--border)">
+            <div>
+              <strong>${p.name}</strong> <span class="pill pill-amber">${p.availabilityStatus}</span>
+              <div class="muted" style="font-size:12px">${p.group} · Last RSVP: ${p.nextRsvp}</div>
+            </div>
+            <button class="btn btn-sm" onclick="nudgeTeammate('${p.name}')">💬 Nudge / Check-In</button>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="card">
+        <h2>TeamCo — Create New Event / Interest Sensing</h2>
+        <p class="muted">Launch a new Social, Camp, or Special Training sensing poll for members.</p>
+        <form onsubmit="createSensingEvent(event)" style="margin-top:10px">
+          <div class="form-group"><label>Event Title</label><input id="evTitle" required placeholder="e.g. Spring Boat Party Sensing" /></div>
+          <div class="grid grid-2">
+            <div class="form-group"><label>Date</label><input id="evDate" type="date" required value="2027-01-15" /></div>
+            <div class="form-group">
+              <label>Type</label>
+              <select id="evType" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+                <option>Social</option><option>Special Training</option><option>Competition</option><option>Regular</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit">Publish Sensing Event</button>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+window.nudgeTeammate = (name) => {
+  logAudit(state.userName || "TeamCo", `Logged retention check-in / nudge for ${name}`, "Ops");
+  toast(`Logged friendly check-in for ${name}!`);
+};
+
+window.createSensingEvent = (e) => {
+  e.preventDefault();
+  const title = document.getElementById("evTitle").value.trim();
+  const date = document.getElementById("evDate").value;
+  const type = document.getElementById("evType").value;
+  state.db.events.unshift({
+    id: "EV-" + (200 + state.db.events.length + 1), title, date, time: "TBD", location: "TBD", type,
+    sensingType: type === "Social" ? "Interest Sensing (See if event happens)" : "Attendance & Training Plan",
+    rsvpDeadline: date + " 23:59", myStatus: "", myTime: ""
+  });
+  logAudit(state.userName || "TeamCo", `Published new ${type} sensing: "${title}" (${date})`, "Ops");
+  toast(`Published "${title}" to Member Schedule & Sensing!`);
+  e.target.reset();
+  render();
+};
+
+function viewCrmPublicCms() {
+  return `
+    <div class="card" style="margin-bottom:18px">
+      <h2>Public Site &amp; News Editor (Pub / P / Admin)</h2>
+      <p class="muted">Publish new public announcements or add good photos &amp; events to the Public News / History pages. (Layout &amp; code remain with Webmaster / Admin.)</p>
+      <form onsubmit="publishPublicNews(event)" style="margin-top:12px">
+        <div class="grid grid-2">
+          <div class="form-group"><label>Headline</label><input id="pnTitle" required placeholder="e.g. 2027 Spring Taster Registration Open!" /></div>
+          <div class="form-group">
+            <label>Tag</label>
+            <select id="pnTag" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+              <option>Recruitment</option><option>Showcase</option><option>Competition</option><option>History Photo</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Post Copy</label><textarea id="pnBody" rows="3" required style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit" placeholder="Write the public announcement or event memory..."></textarea></div>
+        <button class="btn btn-primary btn-sm" type="submit">Publish to Public Site</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Live Public News Posts (${state.db.publicNews.length})</h3>
+      ${state.db.publicNews.map(n => `
+        <div class="att-row" style="padding:10px 0;border-bottom:1px solid var(--border)">
+          <div><span class="pill pill-red">${n.tag}</span> <strong>${n.title}</strong> <span class="muted">(${n.date})</span></div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+window.publishPublicNews = (e) => {
+  e.preventDefault();
+  const title = document.getElementById("pnTitle").value.trim();
+  const tag = document.getElementById("pnTag").value;
+  const body = document.getElementById("pnBody").value.trim();
+  state.db.publicNews.unshift({ id: "N" + (state.db.publicNews.length + 1), date: "Dec 2026", tag, title, body });
+  logAudit(state.userName || "Pub", `Published public post "${title}" [${tag}]`, "Ops");
+  toast(`Published "${title}" to Public News!`);
+  e.target.reset();
+  render();
+};
+
+function viewCrmRoles() {
+  const roles = ["Member", "Coach", "Court Helper", "ExCo — Pub", "ExCo — TeamCo", "ExCo — Gen", "P / Fin", "Admin / Webmaster"];
+  return `
+    <div class="card" style="margin-bottom:18px">
+      <h2>Assign Roles &amp; Access (P / Admin)</h2>
+      <p class="muted">Permissions follow the assigned role automatically — makes June handover ("過莊") a 2-minute task.</p>
+      <div class="table-wrap" style="margin-top:10px">
+        <table>
+          <thead><tr><th>Person</th><th>HKU UID</th><th>Current Role</th><th>Change Role</th></tr></thead>
+          <tbody>
+            ${state.db.people.map(p => `
+              <tr>
+                <td><strong>${p.name}</strong></td>
+                <td><code>${p.hkuUid}</code></td>
+                <td><span class="pill pill-blue">${p.assignedRole || "Member"}</span></td>
+                <td>
+                  <select onchange="assignPersonRole('${p.id}', this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:12.5px">
+                    ${roles.map(r => `<option value="${r}" ${(p.assignedRole || "Member") === r ? "selected" : ""}>${r}</option>`).join("")}
+                  </select>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Role Access Summary</h3>
+      <div class="table-wrap" style="margin-top:8px">
+        <table>
+          <thead><tr><th>Role</th><th>What They Can Access</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Member</strong></td><td>Teammate Hub, Rules/T&amp;C, Schedule (trainings unlocked when Season Paid), Easy Pay, Store, Shared Album, Profile</td></tr>
+            <tr><td><strong>Coach</strong></td><td>Attendance, People, Coach-Only Roster (Height/Weight &amp; Medical). <em>No CCSO or Finance.</em></td></tr>
+            <tr><td><strong>Court Helper</strong></td><td>Teammate Hub + 7:00 AM LCSD Court Booking Commit (搶場)</td></tr>
+            <tr><td><strong>ExCo (Pub / TeamCo / Gen)</strong></td><td>DDL Calendar, Bookings, Attendance &amp; CCSO, Locker/Stock (edits pending P approval), Growth &amp; Retention, Public News, Broadcast, ExCo History. <em>No Finance.</em></td></tr>
+            <tr><td><strong>P / Fin</strong></td><td>All ExCo tabs + Payments &amp; Reimb., Visual Approve, Custom Invoices, Store P-Approval, Role Assignment</td></tr>
+            <tr><td><strong>Admin / Webmaster</strong></td><td>Full access to everything, overrides, layout/code &amp; annual 過莊 handover</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+window.assignPersonRole = (pid, newRole) => {
+  const p = state.db.people.find(x => x.id === pid);
+  if (!p) return;
+  const old = p.assignedRole || "Member";
+  if (!window.confirm(`⚠ Change ${p.name}'s role from "${old}" to "${newRole}"?`)) { render(); return; }
+  p.assignedRole = newRole;
+  logAudit(state.userName || "Admin", `Assigned role for ${p.name}: ${old} -> ${newRole}`, "Ops");
+  toast(`Updated ${p.name} to ${newRole}!`);
+  render();
+};
+
+function viewCrmBroadcast() {
+  const optedIn = state.db.people.filter(p => p.optInNewsletter !== false).length;
+  return `
+    <div class="card" style="max-width:720px">
+      <h2>Marketing Broadcast &amp; Newsletter</h2>
+      <div class="notice" style="margin-bottom:14px;font-size:13px">
+        <strong>How Broadcast &amp; Opt-Out Works:</strong><br/>
+        • <strong>Email Newsletter:</strong> Sends only to opted-in members (currently <strong>${optedIn}/${state.db.people.length} opted in</strong>) with a 1-click <em>Unsubscribe</em> footer link.<br/>
+        • <strong>WhatsApp Broadcast:</strong> Generates a formatted message ready to copy-paste into your WhatsApp Announcement group.<br/>
+        • <strong>Opt-Out:</strong> Members can uncheck <em>Newsletter &amp; Marketing</em> anytime in <strong>Profile &amp; Password</strong> (essential training/fee notices still go through).
+      </div>
+      <form onsubmit="sendBroadcast(event)" style="margin-top:10px">
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label>Target Audience</label>
+            <select id="bcAudience" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+              <option>All Active Members (${state.db.people.length})</option>
+              <option>Beginners (Class)</option>
+              <option>Competition Team</option>
+              <option>Unpaid Members (Gentle Reminder)</option>
+              <option>Public Newsletter Subscribers</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Channel</label>
+            <select id="bcChannel" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+              <option>Email Newsletter</option>
+              <option>WhatsApp Broadcast (Copy-Paste)</option>
+              <option>Teammate Hub In-App Banner</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Subject / Headline</label><input id="bcSubject" required placeholder="e.g. 📣 Season 2 Beginner Classes & Superpass Dinner!" /></div>
+        <div class="form-group"><label>Message</label><textarea id="bcBody" rows="4" required style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit" placeholder="Write your newsletter or announcement..."></textarea></div>
+        <button class="btn btn-primary" type="submit">Send / Publish Broadcast</button>
+      </form>
+    </div>
+  `;
+}
+
+window.sendBroadcast = (e) => {
+  e.preventDefault();
+  const aud = document.getElementById("bcAudience").value;
+  const ch = document.getElementById("bcChannel").value;
+  const subj = document.getElementById("bcSubject").value.trim();
+  logAudit(state.userName || "ExCo", `Sent ${ch} to ${aud}: "${subj}"`, "Ops");
+  toast(`Broadcast sent via ${ch} to ${aud}!`);
+  e.target.reset();
+};
+
+function viewCrmAudit() {
+  const filters = ["All", "Flagged", "Booking", "Stock", "Finance", "Ops"];
+  const processOpts = ["Normal", "🚩 Flagged", "In Progress", "Resolved ✓"];
+  const logs = state.db.auditLog.filter(a => {
+    const st = a.processStatus || (a.flagged ? "🚩 Flagged" : "Normal");
+    if (state.auditFilter === "All") return true;
+    if (state.auditFilter === "Flagged") return st === "🚩 Flagged" || st === "In Progress";
+    return a.category === state.auditFilter;
+  });
+  return `
+    <div class="card">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">ExCo History, Process Status &amp; Remarks</h2>
+          <span class="muted">Track who changed what &amp; who booked what — set a <strong>Process Status</strong> and add a <strong>Remark</strong> for follow-up.</span>
+        </div>
+      </div>
+      <div class="row-actions" style="margin-bottom:14px;flex-wrap:wrap">
+        ${filters.map(f => `<button class="btn btn-sm ${state.auditFilter === f ? 'btn-primary' : ''}" onclick="setAuditFilter('${f}')">${f === 'Flagged' ? '🚩 Flagged / In Progress' : f}</button>`).join("")}
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Who</th><th>What Changed / Booked</th><th>Process Status</th><th>Remark</th></tr></thead>
+          <tbody>
+            ${logs.map(a => {
+              const st = a.processStatus || (a.flagged ? "🚩 Flagged" : "Normal");
+              return `
+                <tr style="${st === '🚩 Flagged' ? 'background:var(--primary-soft)' : ''}">
+                  <td><code>${a.ts}</code></td>
+                  <td><strong>${a.actor}</strong><br/><span class="pill pill-gray" style="font-size:11px">${a.category || "Ops"}</span></td>
+                  <td>${a.action}${a.remark ? `<div style="margin-top:4px;font-size:12px;color:var(--primary)"><strong>Remark:</strong> ${a.remark}</div>` : ""}</td>
+                  <td>
+                    <select onchange="setAuditProcess('${a.id}', this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px">
+                      ${processOpts.map(o => `<option value="${o}" ${st === o ? "selected" : ""}>${o}</option>`).join("")}
+                    </select>
+                  </td>
+                  <td><button class="btn btn-sm" onclick="editAuditRemark('${a.id}')">${a.remark ? "Edit Remark" : "+ Remark"}</button></td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+window.setAuditFilter = (f) => { state.auditFilter = f; render(); };
+window.setAuditProcess = (id, val) => {
+  const a = state.db.auditLog.find(x => x.id === id);
+  if (a) { a.processStatus = val; a.flagged = (val === "🚩 Flagged"); }
+  toast(`Updated status to "${val}"`);
+  render();
+};
+window.editAuditRemark = (id) => {
+  const a = state.db.auditLog.find(x => x.id === id);
+  if (!a) return;
+  const r = prompt("Add / edit remark for this entry:", a.remark || "");
+  if (r !== null) { a.remark = r.trim(); render(); }
+};
+
+function viewCrmDb() {
+  return `
+    <div class="card">
+      <h2>Database Viewer (Fake Tables)</h2>
+      <p class="muted">In the real Cloudflare D1 app, you can inspect tables like this in a visual SQLite viewer without exposing raw spreadsheets to ordinary users.</p>
+      <pre style="background:#0c0c0f;color:#e2e8f0;padding:16px;border-radius:12px;overflow:auto;font-size:12.5px">${JSON.stringify({ people: state.db.people.length, leads: state.db.leads.length, invoices: state.db.invoices.length, bookings: state.db.bookings.length, auditLog: state.db.auditLog.length }, null, 2)}</pre>
+    </div>
+  `;
+}
+
+function statusPill(s) {
+  if (s === "verified_paid") return `<span class="pill pill-green">Verified Paid</span>`;
+  if (s === "proof_submitted") return `<span class="pill pill-amber">Proof Submitted</span>`;
+  return `<span class="pill pill-red">Unpaid</span>`;
+}
+
+render();
