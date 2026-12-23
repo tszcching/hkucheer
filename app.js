@@ -51,6 +51,7 @@ const ROLE_TABS = {
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
     { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
+    { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
     { id: "crm_audit", label: "ExCo History & Flags", group: "Governance" }
   ],
   p_fin: [
@@ -63,11 +64,13 @@ const ROLE_TABS = {
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
     { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
-    { id: "crm_roles", label: "Roles & Access", group: "Governance" },
+    { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
+    { id: "crm_roles", label: "Roles & Access (P Only)", group: "Governance" },
     { id: "crm_audit", label: "ExCo History & Flags", group: "Governance" }
   ],
   admin: [
     { id: "crm_ddl", label: "DDL & Ops Calendar", group: "All Ops" },
+    { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "All Ops" },
     { id: "crm_roles", label: "Roles & Access", group: "All Ops" },
     { id: "crm_audit", label: "ExCo History & Flags", group: "All Ops" },
     { id: "crm_finance", label: "Payments & Reimb.", group: "All Ops" },
@@ -89,15 +92,17 @@ function toast(msg) {
   setTimeout(() => el.classList.add("hidden"), 2800);
 }
 
-window.showModal = (html) => {
+window.showModal = (html, opts = {}) => {
   let m = document.getElementById("aceModal");
   if (!m) {
     m = document.createElement("div");
     m.id = "aceModal";
     m.className = "modal-backdrop";
-    m.onclick = (e) => { if (e.target === m) closeModal(); };
     document.body.appendChild(m);
   }
+  m.onclick = (e) => {
+    if (e.target === m && !opts.lockBackdrop) closeModal();
+  };
   m.innerHTML = `<div class="modal-box">${html}</div>`;
   m.classList.remove("hidden");
 };
@@ -238,6 +243,7 @@ function render() {
     crm_attendance: viewCrmAttendance,
     crm_shop_orders: viewCrmShopOrders,
     crm_coach: viewCrmCoach,
+    crm_ccso: viewCrmCcso,
     crm_audit: viewCrmAudit
   };
   app.innerHTML = (views[state.tab] || viewPublicHome)();
@@ -245,63 +251,113 @@ function render() {
 
 function viewPublicHome() {
   return `
-    <section class="ace-hero">
-      <div class="ace-hero-inner">
-        <h1>HKU CHEER</h1>
-        <p>Competitive coed stunting, tumbling, and school spirit at the University of Hong Kong. Beginner-friendly classes every season — no experience required.</p>
-        <div class="row-actions">
-          <button class="btn btn-primary" onclick="setTab('public_signup')">Join HKU Cheer</button>
-          <button class="btn btn-dark" onclick="setTab('login')">Member login</button>
+    <section class="hc-hero">
+      <div class="hc-hero-grid">
+        <div class="hc-hero-left">
+          <div class="hc-hero-line"></div>
+          <h1>HKU CHEER</h1>
+          <div class="hc-hero-serif">The University of Hong Kong.</div>
+          <p>Competitive coed stunting, pyramids, and championship routines (港大競技啦啦隊學會). Train with us from day one — no experience needed.</p>
+          <div class="row-actions" style="margin-top:22px">
+            <button class="btn btn-primary" style="border-radius:4px;padding:12px 24px" onclick="setTab('public_signup')">Join HKU Cheer</button>
+            <button class="btn btn-dark" style="border-radius:4px;padding:12px 22px;border:1px solid rgba(255,255,255,0.35)" onclick="setTab('login')">Member Login</button>
+          </div>
+        </div>
+        <div class="hc-hero-card">
+          <div class="hc-hero-card-eyebrow">Session 2026–27</div>
+          <h3>Start in Thursday Class</h3>
+          <p>Once a week, beginner-friendly, and manageable around HKU workload. Strong boy bases &amp; new flyers welcome every season.</p>
+          <div style="border-top:1px solid #e4e4e7;margin:14px 0;padding-top:12px;font-size:12.5px;color:#52525b">
+            <strong>Standard Membership:</strong> HK$70 / year<br/>
+            <strong>Weekly Class:</strong> Thursday Nights
+          </div>
+          <button class="btn btn-primary" style="width:100%;border-radius:4px" onclick="setTab('public_signup')">Sign Up in 30 Seconds</button>
         </div>
       </div>
     </section>
 
-    <section class="ace-strip">
-      <div class="ace-step">
-        <div class="ace-step-num">1</div>
-        <h3>Class (Beginners)</h3>
-        <p>Basic stunting, safety &amp; technique on Thursday nights. Build strength &amp; fitness — no experience needed.</p>
+    <div class="hc-break-bar">
+      KEEP THE FAITH, BE THE ACE &nbsp;·&nbsp; HKU CHEERLEADING SOCIETY &nbsp;·&nbsp; 香港大學競技啦啦隊學會
+    </div>
+
+    <section class="hc-checker-wrap">
+      <div class="hc-checker-head">
+        <h2>HOW YOU GROW WITH US</h2>
+        <div class="hc-serif-sub">From your very first stunt to Hong Kong championship mats.</div>
       </div>
-      <div class="ace-step">
-        <div class="ace-step-num">2</div>
-        <h3>Tryout</h3>
-        <p>Show what you've learned in November. Assessed on basic stunts, safety, and teamwork.</p>
+
+      <div class="hc-checker">
+        <div class="hc-checker-row">
+          <div class="hc-checker-img"><img src="training_mats.jpg" alt="HKU Cheer Beginner Class" /></div>
+          <div class="hc-checker-card">
+            <div class="hc-checker-tag"><span>01</span> CLASS</div>
+            <h3>Everyone starts here.</h3>
+            <p>Learn foundational coed stunting, spotting safety, and technique on Thursday nights. Zero gymnastics or cheer background needed — just bring energy and indoor shoes.</p>
+            <button class="hc-btn-outline" onclick="setTab('public_signup')">Join Beginner Class</button>
+          </div>
+        </div>
+
+        <div class="hc-checker-row reverse">
+          <div class="hc-checker-card">
+            <div class="hc-checker-tag"><span>02</span> TEAM</div>
+            <h3>Build height &amp; showcase routines.</h3>
+            <p>For members who have built solid safety fundamentals and are invited to step up into higher-level stunts, pyramids, and live campus or brand showcases.</p>
+            <button class="hc-btn-outline" onclick="setTab('public_partners')">See Past Showcases</button>
+          </div>
+          <div class="hc-checker-img"><img src="outdoor_pyramid.jpg" alt="HKU Cheer Team Pyramid" /></div>
+        </div>
+
+        <div class="hc-checker-row">
+          <div class="hc-checker-img"><img src="toss.jpg" alt="HKU Cheer Competition Squad" /></div>
+          <div class="hc-checker-card">
+            <div class="hc-checker-tag"><span>03</span> COMPETITION SQUAD</div>
+            <h3>Represent HKU on the podium.</h3>
+            <p>Members who submit an Expression of Interest and are selected by coaches to train full routines and compete at Hong Kong championships.</p>
+            <button class="hc-btn-outline" onclick="setTab('public_history')">View Competition History</button>
+          </div>
+        </div>
       </div>
-      <div class="ace-step">
-        <div class="ace-step-num">3</div>
-        <h3>Competition Team</h3>
-        <p>Train 2–3× per week on full routines &amp; competition stunts, and represent HKU at championships.</p>
+    </section>
+
+    <section class="hc-watermark-wall">
+      <div class="hc-watermark-bg" aria-hidden="true">
+        HKU CHEER &nbsp; 港大競啦 &nbsp; 2025 DEBUT 2×🥈 &nbsp; 2026 HK CHAMPS 🥉 &nbsp; SAI KUNG 🥈 &nbsp; GIN LEE &nbsp; TEAMHKU EIM &nbsp; CEDARS × STARBUCKS &nbsp; HKU CHEERLEADING SOCIETY &nbsp; 港大競技啦啦隊學會 &nbsp; KEEP THE FAITH BE THE ACE
+      </div>
+      <div class="hc-watermark-fg">
+        <h2>GOT BIG GOALS?</h2>
+        <p class="hc-serif-sub" style="color:#d4d4d8;margin-bottom:22px">Four years of coed stunts, overseas training, and Hong Kong championship trophies.</p>
+        <div class="row-actions" style="justify-content:center;gap:12px;flex-wrap:wrap">
+          <button class="btn" style="background:#ffffff;color:#0a0a0d;border:none;border-radius:4px;padding:12px 24px;font-weight:800" onclick="setTab('public_signup')">JOIN HKU CHEER</button>
+          <button class="btn" style="background:transparent;color:#ffffff;border:1px solid rgba(255,255,255,0.45);border-radius:4px;padding:12px 22px;font-weight:700" onclick="setTab('public_partners')">BOOK A SHOWCASE</button>
+        </div>
       </div>
     </section>
 
     <div class="ace-public-wrap">
-      <section class="ace-timeline">
-        <div class="ace-tl-item"><div class="ace-tl-month">AUG – SEP</div><div style="font-size:13.5px;margin-top:4px">Orientation &amp; RegDay</div></div>
-        <div class="ace-tl-item"><div class="ace-tl-month">OCT – NOV</div><div style="font-size:13.5px;margin-top:4px">Beginner Class Training</div></div>
-        <div class="ace-tl-item"><div class="ace-tl-month">NOV</div><div style="font-size:13.5px;margin-top:4px">Team Tryouts</div></div>
-        <div class="ace-tl-item"><div class="ace-tl-month">DEC – MAR</div><div style="font-size:13.5px;margin-top:4px">Team Comp Prep</div></div>
-        <div class="ace-tl-item"><div class="ace-tl-month">MAR</div><div style="font-size:13.5px;margin-top:4px">HK Championships</div></div>
-      </section>
-
-      <section class="ace-faq">
-        <div class="ace-faq-card">
-          <h3>Any males joining?</h3>
-          <p>Of course yes! Strong boy bases are our main recruiting position — we need you to lift everyone up.</p>
+      <section style="margin-bottom:52px">
+        <div class="ace-editorial-head" style="margin-bottom:24px">
+          <h2>VIBES, COMMITMENT &amp; COMMUNITY</h2>
         </div>
-        <div class="ace-faq-card">
-          <h3>When are the trainings?</h3>
-          <p>Beginner classes are on <strong>Thursday nights</strong>. After tryouts, Team training runs on <strong>Sundays</strong> (plus Tuesdays pre-comp).</p>
-        </div>
-        <div class="ace-faq-card">
-          <h3>What can I get in cheer?</h3>
-          <p>Strength, stunt &amp; tumbling skills, coordination, lifelong squad family, and competition glory.</p>
+        <div class="hc-vibe-grid">
+          <div class="hc-vibe-item">
+            <h3>Is it super chur?</h3>
+            <p>Not unless you want it to be! Start in <strong>Thursday Class</strong> (once a week, totally manageable around HKU workload). Only step up to Team or Competition Squad when you're ready for more.</p>
+          </div>
+          <div class="hc-vibe-item">
+            <h3>Socials &amp; squad family</h3>
+            <p>More than just training — O-Day beach games, Superpass dinners, Joint HKU–HKUST boat parties, post-practice suppers, and teammates who literally have your back.</p>
+          </div>
+          <div class="hc-vibe-item">
+            <h3>Guys &amp; complete beginners?</h3>
+            <p>Yes! Strong boy bases are our #1 recruiting position, and most of our squad started with zero cheer or gymnastics background. Come try a class and see what you can lift.</p>
+          </div>
         </div>
       </section>
 
       <section>
         <div class="ace-editorial-head">
-          <h2>HKU ACE IN ACTION</h2>
-          <button class="btn btn-primary btn-sm" onclick="setTab('public_signup')">Join next season</button>
+          <h2>HKU CHEER IN ACTION</h2>
+          <button class="btn btn-primary btn-sm" style="border-radius:4px" onclick="setTab('public_signup')">Join next season</button>
         </div>
         <div class="ace-mosaic">
           ${HOME_STORIES.slice(0, 5).map((g, idx) => `
@@ -317,12 +373,12 @@ function viewPublicHome() {
 }
 
 const HOME_STORIES = [
-  { img: "stage_toss.jpg", title: "HKU ACE Stage Showcase", date: "Nov 2024 – Oct 2026", story: "High-energy coed basket tosses and pyramids performed live on stage for HKU campus events and external showcases." },
+  { img: "stage_toss.jpg", title: "HKU Cheer Stage Showcase", date: "Nov 2024 – Oct 2026", story: "High-energy coed basket tosses and pyramids performed live on stage for HKU campus events and external showcases." },
   { img: "toss.jpg", title: "Competition Basket Toss", date: "Mar 2026", story: "From our 2026 Hong Kong Cheerleading Championships routine at Sham Shui Po Sports Centre — winning 3rd Place in the Open Group!" },
   { img: "outdoor_pyramid.jpg", title: "Outdoor Pyramid Showcase", date: "Oct 2026", story: "Performed at HKU Happy Park for TeamHKU's 10th Anniversary Exercise Is Medicine (EIM) Opening Ceremony." },
   { img: "hku_podium.jpg", title: "HKU Campus Showcase", date: "Nov 2024", story: "CEDARS × Starbucks Campus Music Tour 'MERRIER TOGETHER' right outside SU Canteen at Haking Wong Podium." },
   { img: "social_beach.jpg", title: "Squad Socials & O-Day", date: "Aug – Sep 2026", story: "Water games at Discovery Bay, Joint HKU–HKUST Boat Parties, and Superpass Dinners — cheer is family." },
-  { img: "ace_kit_squad.jpg", title: "HKU ACE Squad", date: "Est. 2023", story: "Keep The Faith, Be The Ace. Recruiting bases, flyers, and beginners every season — no experience required!" }
+  { img: "ace_kit_squad.jpg", title: "HKU Cheerleading Squad", date: "Est. 2023", story: "Keep The Faith, Be The ACE. Recruiting bases, flyers, and beginners every season — no experience required!" }
 ];
 
 window.openStoryModal = (idx) => {
@@ -330,7 +386,7 @@ window.openStoryModal = (idx) => {
   if (!g) return;
   showModal(`
     <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
-      <span class="pill pill-red">HKU ACE Story · ${g.date}</span>
+      <span class="pill pill-red">HKU Cheer Story · ${g.date}</span>
       <button class="btn btn-sm" onclick="closeModal()">✕</button>
     </div>
     <img src="${g.img}" alt="${g.title}" style="width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-bottom:12px" />
@@ -344,45 +400,59 @@ window.openStoryModal = (idx) => {
 };
 
 function viewPublicNews() {
-  const imgs = ["training_mats.jpg", "stage_toss.jpg"];
+  const imgs = ["training_mats.jpg", "stage_toss.jpg", "outdoor_pyramid.jpg", "booth.jpg"];
+  const [lead, ...rest] = state.db.publicNews;
   return `
     <div class="ace-ed-section">
-      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap">
+      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:28px;flex-wrap:wrap">
         <div>
           <h1 class="ace-ed-title">LATEST NEWS</h1>
-          <p class="ace-ed-sub" style="margin-bottom:0">Updates, showcases, and Instagram highlights from @hkucheerleading.</p>
+          <p class="ace-ed-sub" style="margin-bottom:0">Announcements, competition updates, and moments from @hkucheerleading.</p>
         </div>
         <a class="btn btn-primary btn-sm" href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener" style="text-decoration:none">Follow @hkucheerleading ↗</a>
       </div>
 
-      <div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;margin-bottom:28px;scroll-snap-type:x mandatory">
-        ${state.db.igPosts.map(p => `
-          <a href="${p.url}" target="_blank" rel="noopener" style="min-width:255px;max-width:255px;scroll-snap-align:start;text-decoration:none;color:#f4f4f5;border:1px solid rgba(255,255,255,0.12);border-radius:12px;overflow:hidden;background:#14141a;flex-shrink:0">
-            <img src="${p.img}" alt="${p.tag}" style="width:100%;height:165px;object-fit:cover;display:block" />
-            <div style="padding:14px">
-              <div class="row-actions" style="justify-content:space-between;margin-bottom:6px">
-                <span class="pill pill-red">#${p.tag}</span>
-                <span class="muted" style="font-size:12px">${p.date}</span>
+      ${lead ? `
+        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:center;padding-bottom:36px;margin-bottom:36px;border-bottom:1px solid rgba(255,255,255,0.12)">
+          <div style="aspect-ratio:16/10;overflow:hidden;border-radius:6px;background:#14141a">
+            <img src="${imgs[0]}" alt="${lead.title}" style="width:100%;height:100%;object-fit:cover;display:block" />
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--primary);font-weight:700;letter-spacing:0.06em;margin-bottom:8px">${lead.tag} · ${lead.date}</div>
+            <h2 style="font-family:var(--font-title);font-size:clamp(30px,3.6vw,44px);line-height:1.02;color:#ffffff;margin:0 0 12px">${lead.title}</h2>
+            <p class="muted" style="font-size:15.5px;line-height:1.65;margin:0 0 18px;max-width:52ch">${lead.body}</p>
+            <button class="btn btn-primary btn-sm" onclick="setTab('public_signup')">Join HKU Cheer</button>
+          </div>
+        </article>
+      ` : ""}
+
+      ${rest.length ? `
+        <div class="grid grid-2" style="gap:24px;margin-bottom:44px">
+          ${rest.map((n, idx) => `
+            <article style="border-top:1px solid rgba(255,255,255,0.14);padding-top:18px">
+              <div style="aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#14141a;margin-bottom:14px">
+                <img src="${imgs[idx + 1] || 'booth.jpg'}" alt="${n.title}" style="width:100%;height:100%;object-fit:cover;display:block" />
               </div>
-              <div style="font-size:13.5px;line-height:1.45;color:#e4e4e7">${p.caption}</div>
+              <div style="font-size:12px;color:#a1a1aa;margin-bottom:6px"><strong style="color:var(--primary)">${n.tag}</strong> · ${n.date}</div>
+              <h3 style="color:#ffffff;margin:0 0 6px;font-size:19px">${n.title}</h3>
+              <p class="muted" style="margin:0;font-size:14.5px;line-height:1.6">${n.body}</p>
+            </article>
+          `).join("")}
+        </div>
+      ` : ""}
+
+      <div class="ace-editorial-head" style="margin-bottom:18px">
+        <h2>FROM @HKUCHEERLEADING</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px">
+        ${state.db.igPosts.map(p => `
+          <a href="${p.url}" target="_blank" rel="noopener" style="position:relative;aspect-ratio:4/5;border-radius:6px;overflow:hidden;display:block;text-decoration:none;background:#14141a">
+            <img src="${p.img}" alt="${p.tag}" style="width:100%;height:100%;object-fit:cover;display:block" />
+            <div style="position:absolute;inset:auto 0 0 0;padding:40px 14px 14px;background:linear-gradient(to top,rgba(10,10,13,0.92),rgba(10,10,13,0.45) 60%,transparent);color:#fff">
+              <div style="font-size:11.5px;color:#d4d4d8;margin-bottom:4px">${p.date} · #${p.tag}</div>
+              <div style="font-size:13.5px;line-height:1.4;font-weight:500">${p.caption}</div>
             </div>
           </a>
-        `).join("")}
-      </div>
-
-      <div class="grid grid-2">
-        ${state.db.publicNews.map((n, idx) => `
-          <div class="card" style="padding:0;overflow:hidden">
-            <img src="${imgs[idx] || 'booth.jpg'}" alt="${n.title}" style="width:100%;height:200px;object-fit:cover;display:block" />
-            <div style="padding:20px">
-              <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
-                <span class="pill pill-red">${n.tag}</span>
-                <span class="muted">${n.date}</span>
-              </div>
-              <h3 style="color:#ffffff;margin:0 0 8px">${n.title}</h3>
-              <p class="muted" style="margin:0">${n.body}</p>
-            </div>
-          </div>
         `).join("")}
       </div>
     </div>
@@ -398,8 +468,8 @@ function viewPublicStore() {
     <div class="ace-ed-section">
       <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap">
         <div>
-          <h1 class="ace-ed-title">ACE STORE</h1>
-          <p class="ace-ed-sub" style="margin-bottom:0">Public merch available to everyone. Log in as a member for training kits, Taiwan shorts, and Copter cheer shoes.</p>
+          <h1 class="ace-ed-title">HKU CHEER STORE</h1>
+          <p class="ace-ed-sub" style="margin-bottom:0">Public merch available to everyone. Log in as a member for official HKU Cheer training kits and gear.</p>
         </div>
         <button class="btn btn-primary btn-sm" onclick="setTab('login')">Member login for kits</button>
       </div>
@@ -407,14 +477,14 @@ function viewPublicStore() {
       <div class="ace-shop-grid">
         <div class="ace-shop-tile" onclick="toast('Sticker Pack added (demo guest order)!')">
           <div class="ace-shop-img-wrap">
-            <img src="booth.jpg" alt="HKU ACE Sticker Pack" />
+            <img src="booth.jpg" alt="HKU Cheer Sticker Pack" />
             <span class="ace-shop-badge" style="background:var(--primary)">Public</span>
           </div>
           <div class="ace-shop-meta">
-            <h3>HKU ACE Sticker Pack (4 Designs)</h3>
+            <h3>HKU Cheer Sticker Pack (4 Designs)</h3>
             <span class="ace-shop-price">HK$20</span>
           </div>
-          <div class="muted" style="font-size:13px;margin-top:2px">Red Crown, HKU ACE, Metal 港大競啦, Est. 2023</div>
+          <div class="muted" style="font-size:13px;margin-top:2px">Red Crown, HKU Cheer, Metal 港大競啦, Est. 2023</div>
         </div>
 
         ${uniqueItems.map(item => `
@@ -435,65 +505,58 @@ function viewPublicStore() {
   `;
 }
 
+window._histFilter = "All";
 function viewPublicHistory() {
+  const filter = window._histFilter || "All";
+  const years = (state.db.historyMilestones || []).map(y => ({
+    ...y,
+    items: filter === "All" ? y.items : y.items.filter(it => it.cat === filter)
+  })).filter(y => y.items.length > 0);
+  const cats = ["All", "Competitions", "Showcases", "Milestones"];
+
   return `
     <div class="ace-ed-section">
-      <h1 class="ace-ed-title">ACE HISTORY</h1>
-      <p class="ace-ed-sub">Founded at the University of Hong Kong in April 2023. Four years of coed stunting, overseas training camps, showcases, and Hong Kong championship podiums.</p>
-
-      <div style="margin-bottom:36px">
-        <div class="ace-hist-row">
-          <div class="ace-hist-year">2023</div>
-          <div class="ace-hist-body">
-            <h3>Founding, first trials &amp; early campus shows</h3>
-            <ul>
-              <li><strong>Apr 2023:</strong> Launched <code>@hkucheerleading</code> and the <em>CRLD 1001</em> intro series.</li>
-              <li><strong>May 2023:</strong> First trial practices at Smithfield Sports Centre.</li>
-              <li><strong>Sep – Oct 2023:</strong> Early campus showcases and Halloween Waltz performance.</li>
-            </ul>
-          </div>
+      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:28px;flex-wrap:wrap;gap:14px">
+        <div>
+          <h1 class="ace-ed-title">HKU CHEER HISTORY</h1>
+          <p class="ace-ed-sub" style="margin-bottom:0">Founded at the University of Hong Kong in April 2023. Four years of coed stunting, overseas training, stage showcases, and Hong Kong championship podiums.</p>
         </div>
-        <div class="ace-hist-row">
-          <div class="ace-hist-year">2024</div>
-          <div class="ace-hist-body">
-            <h3>Guangzhou camp, Gin Lee &amp; Ocean Park</h3>
-            <ul>
-              <li><strong>Jun – Aug 2024:</strong> AGM 23–24 handover, RegDay '24 (Booth #6), and O-Day '24 at Discovery Bay.</li>
-              <li><strong>Sep 2024:</strong> <strong>Guangzhou Summer Overseas Camp</strong> at Guangzhou Sport University with <code>@legos_cheer</code>; Havaianas and s/ash 5G collabs.</li>
-              <li><strong>Nov 2024:</strong> CEDARS × Starbucks showcase and our first-ever stage showcase for <strong>Commercial Radio × Gin Lee</strong>.</li>
-            </ul>
-          </div>
-        </div>
-        <div class="ace-hist-row">
-          <div class="ace-hist-year">2025</div>
-          <div class="ace-hist-body">
-            <h3>Debut competition medals &amp; Class of 2025</h3>
-            <ul>
-              <li><strong>Mar 22, 2025:</strong> <strong>Debut Competition</strong> — won <strong>two 1st Runner-Up trophies (🥈🥈)</strong> and <strong>4th Place</strong>.</li>
-              <li><strong>Jun – Aug 2025:</strong> Lucozade HK partnership, first graduating class (Class of 2025), and Joint HKU–HKUST Boat Party.</li>
-              <li><strong>Nov 2025:</strong> Superpass Dinner and seasonal squad socials.</li>
-            </ul>
-          </div>
-        </div>
-        <div class="ace-hist-row">
-          <div class="ace-hist-year">2026</div>
-          <div class="ace-hist-body">
-            <h3>Hong Kong Championships podium, Sai Kung Comp &amp; EIM 10th</h3>
-            <ul>
-              <li><strong>Feb – Mar 2026:</strong> PHAB Comp-Prep Camp and <strong>HK Cheerleading Championships 2026</strong> — <strong>3rd Place (🥉)</strong> Open Group (25 athletes).</li>
-              <li><strong>Aug 2026:</strong> <strong>2026 Sai Kung District Happy Gymnastics &amp; Cheerleading Competition</strong> — <strong>2nd Place (🥈)</strong> with <code>@cheerjokers</code>.</li>
-              <li><strong>Oct – Nov 2026:</strong> <strong>TeamHKU 10th Anniversary EIM Showcase</strong> at Happy Park and 3A Club Festival.</li>
-            </ul>
-          </div>
+        <div class="row-actions" style="gap:6px;flex-wrap:wrap">
+          ${cats.map(c => `
+            <button class="btn btn-sm ${filter === c ? "btn-primary" : ""}" onclick="window._histFilter='${c}';render()" style="${filter === c ? "" : "background:rgba(255,255,255,0.06);color:#e4e4e7;border-color:rgba(255,255,255,0.14)"}">${c}</button>
+          `).join("")}
         </div>
       </div>
 
+      <div style="margin-bottom:44px">
+        ${years.map(y => `
+          <div class="ace-hist-row">
+            <div class="ace-hist-year">${y.year}</div>
+            <div class="ace-hist-body">
+              <h3>${y.headline}</h3>
+              <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
+                ${y.items.map(it => `
+                  <div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap">
+                    <span style="min-width:118px;font-size:13px;font-weight:700;color:#ffffff">${it.date}</span>
+                    <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:${it.cat === "Competitions" ? "rgba(243,26,26,0.22)" : "rgba(255,255,255,0.08)"};color:${it.cat === "Competitions" ? "#fca5a5" : "#d4d4d8"}">${it.cat}</span>
+                    <span style="flex:1;min-width:220px;color:#d4d4d8;font-size:14.5px;line-height:1.55">${it.text}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="ace-editorial-head" style="margin-bottom:18px">
+        <h2>MOMENTS THROUGH THE YEARS</h2>
+      </div>
       <div class="ace-mosaic">
-        <div class="ace-mosaic-item featured" onclick="openStoryModal(0)"><img src="gin_lee.jpg" alt="Gin Lee x HKU ACE" /><div class="ace-mosaic-cap">Gin Lee × HKU ACE Showcase (Nov 2024)</div></div>
-        <div class="ace-mosaic-item" onclick="openStoryModal(1)"><img src="stage_toss.jpg" alt="HKU ACE Stage" /><div class="ace-mosaic-cap">Stage Performance</div></div>
-        <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="hku_podium.jpg" alt="HKU Podium" /><div class="ace-mosaic-cap">HKU Campus Showcase</div></div>
+        <div class="ace-mosaic-item featured" onclick="openStoryModal(0)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee Showcase (Nov 2024)</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(1)"><img src="stage_toss.jpg" alt="HKU Cheer Stage Showcase" /><div class="ace-mosaic-cap">Stage Performance</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="hku_podium.jpg" alt="HKU Campus Showcase" /><div class="ace-mosaic-cap">HKU Campus Showcase</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(4)"><img src="social_beach.jpg" alt="Squad Socials" /><div class="ace-mosaic-cap">O-Day &amp; Squad Socials</div></div>
-        <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="ace_kit_squad.jpg" alt="HKU ACE Squad" /><div class="ace-mosaic-cap">HKU ACE Squad</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="ace_kit_squad.jpg" alt="HKU Cheerleading Squad" /><div class="ace-mosaic-cap">HKU Cheerleading Squad</div></div>
       </div>
     </div>
   `;
@@ -521,7 +584,6 @@ function viewPublicPartners() {
           <p class="ace-ed-sub" style="margin-bottom:0">Book HKU Cheerleading Society (港大競技啦啦隊學會) for live stunt &amp; pyramid showcases, brand collaborations, and campus or corporate events.</p>
         </div>
         <div class="row-actions" style="gap:8px">
-          <button class="btn btn-sm" onclick="navigator.clipboard?.writeText(location.origin + '/#partners-quote');toast('Copied direct quote link: #partners-quote')">Copy Quote Link</button>
           <a class="btn btn-primary btn-sm" href="#partners-quote" onclick="document.getElementById('partnerQuoteCard')?.scrollIntoView({behavior:'smooth'});return false" style="text-decoration:none">Request a Quote</a>
         </div>
       </div>
@@ -529,11 +591,11 @@ function viewPublicPartners() {
       <div class="ace-faq" style="margin-bottom:32px">
         <div class="ace-faq-card">
           <h3>⏰ 3–4 Weeks Advance Notice</h3>
-          <p>As a full-time HKU student squad, we require at least 3–4 weeks' lead time to coordinate around exam periods and training schedules.</p>
+          <p>As a full-time HKU student squad, we generally require 3–4 weeks' advance notice to coordinate around exam periods and training schedules — <strong>subject to performance structure, routine complexity, and specific event requirements</strong>.</p>
         </div>
         <div class="ace-faq-card">
           <h3>🛡️ Safe Performance Space</h3>
-          <p>Requires a flat, non-slip floor and a minimum <strong>5m ceiling height</strong> for stunts and basket tosses (or safety mats provided).</p>
+          <p>Requires a flat, non-slip floor and a minimum <strong>4–5m ceiling height</strong> for stunts and basket tosses (or safety mats provided).</p>
         </div>
         <div class="ace-faq-card">
           <h3>💬 Custom Quote Only</h3>
@@ -544,15 +606,28 @@ function viewPublicPartners() {
       <div class="ace-editorial-head">
         <h2>PAST SHOWCASES &amp; BRAND PARTNERS</h2>
       </div>
-      <div class="ace-mosaic" style="margin-bottom:20px">
+      <div class="ace-mosaic" style="margin-bottom:24px">
         <div class="ace-mosaic-item featured" onclick="openStoryModal(0)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee Stage Showcase</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="outdoor_pyramid.jpg" alt="TeamHKU 10th Anniversary EIM" /><div class="ace-mosaic-cap">TeamHKU 10th Anniversary EIM Showcase</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(3)"><img src="hku_podium.jpg" alt="CEDARS x Starbucks" /><div class="ace-mosaic-cap">CEDARS × Starbucks Campus Music Tour</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(1)"><img src="stage_toss.jpg" alt="2025新春籃球賀歲盃" /><div class="ace-mosaic-cap">2025新春籃球賀歲盃 &amp; Stage Showcases</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="regday_booth.jpg" alt="Brand Collaborations" /><div class="ace-mosaic-cap">Lucozade · Pocari Sweat · Havaianas · s/ash 5G</div></div>
       </div>
-      <div class="muted" style="font-size:13.5px;margin-bottom:36px">
-        <strong>Selected Partners &amp; Events:</strong> Commercial Radio (商台) × Gin Lee · CEDARS × Starbucks · TeamHKU 10th Anniversary · 2025新春籃球賀歲盃 · Lucozade HK · Pocari Sweat HK · Havaianas · s/ash 5G · @costs_official
+      <div style="margin-bottom:40px;padding:20px 24px;border:1px solid rgba(255,255,255,0.1);border-radius:12px;background:#111116">
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a1a1aa;margin-bottom:12px">Selected Partners &amp; Past Events</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          ${[
+            "Commercial Radio (商台) × Gin Lee",
+            "CEDARS × Starbucks",
+            "TeamHKU 10th Anniversary",
+            "2025新春籃球賀歲盃",
+            "Lucozade HK",
+            "Pocari Sweat HK",
+            "Havaianas",
+            "s/ash 5G",
+            "@costs_official"
+          ].map(p => `<span style="padding:6px 12px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:13px;color:#f4f4f5;font-weight:500">${p}</span>`).join("")}
+        </div>
       </div>
 
       <div id="partnerQuoteCard" class="card" style="max-width:680px;margin:0 auto">
@@ -564,19 +639,20 @@ function viewPublicPartners() {
             <div class="form-group"><label>Organization / Brand</label><input id="pqOrg" required placeholder="e.g. Brand / Event Agency / HKU Unit" /></div>
             <div class="form-group"><label>Contact Name &amp; Email / WhatsApp</label><input id="pqContact" required placeholder="e.g. Chris · chris@brand.com / 91234567" /></div>
           </div>
-          <div class="grid grid-2">
-            <div class="form-group">
-              <label>Inquiry Type</label>
-              <select id="pqType" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
-                <option>Live Showcase (Stunts &amp; Pyramids)</option>
-                <option>Brand / Social Media Collab</option>
-                <option>Sponsorship / Product Partnership</option>
-              </select>
-            </div>
-            <div class="form-group"><label>Target Event Date</label><input id="pqDate" type="date" required /></div>
+          <div class="form-group">
+            <label>Inquiry Type</label>
+            <select id="pqType" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+              <option>Live Showcase (Stunts &amp; Pyramids)</option>
+              <option>Brand / Social Media Collab</option>
+              <option>Sponsorship / Product Partnership</option>
+            </select>
           </div>
           <div class="grid grid-2">
-            <div class="form-group"><label>Venue &amp; Indoor/Outdoor + Ceiling Height</label><input id="pqVenue" required placeholder="e.g. Indoor hall, ~6m ceiling" /></div>
+            <div class="form-group"><label>Target Event Date</label><input id="pqDate" type="date" required /></div>
+            <div class="form-group"><label>Target Event Time / Period</label><input id="pqTime" required placeholder="e.g. 14:00–16:00 or Evening / Afternoon" /></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group"><label>Venue &amp; Indoor/Outdoor + Ceiling Height</label><input id="pqVenue" required placeholder="e.g. Indoor hall, ~4–5m ceiling" /></div>
             <div class="form-group"><label>Estimated Budget Range (Optional)</label><input id="pqBudget" placeholder="e.g. HK$5,000 – $10,000 or TBD" /></div>
           </div>
           <div class="form-group"><label>Brief Notes (Routine length, audience, theme)</label><textarea id="pqNotes" rows="3" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit" placeholder="Tell us about your event..."></textarea></div>
@@ -593,8 +669,9 @@ window.handlePartnerQuote = (e) => {
   const org = document.getElementById("pqOrg").value.trim();
   const type = document.getElementById("pqType").value;
   const date = document.getElementById("pqDate").value;
+  const time = document.getElementById("pqTime")?.value.trim() || "";
   const venue = document.getElementById("pqVenue").value.trim();
-  logAudit("Partners Form", `New ${type} inquiry from ${org} (${date} @ ${venue}) -> Notified P, Pub, Fin & Coach`, "Ops");
+  logAudit("Partners Form", `New ${type} inquiry from ${org} (${date}${time ? " " + time : ""} @ ${venue}) -> Notified P, Pub, Fin & Coach`, "Ops");
   document.getElementById("pqResult").innerHTML = `
     <div class="notice">
       <strong>Quote Request Received!</strong><br/>
@@ -632,11 +709,11 @@ function viewMemberCal() {
       <div class="row-actions" style="justify-content:space-between;margin-top:14px;flex-wrap:wrap">
         <div class="row-actions">
           <button class="btn btn-sm" onclick="shiftMonth(-1)">← Prev</button>
-          <select onchange="setCalMonth(this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-weight:600">
+          <select onchange="setCalMonth(this.value)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13.5px">
             ${months.map((m, idx) => `<option value="${idx}" ${state.calMonth === idx ? "selected" : ""}>${m}</option>`).join("")}
           </select>
-          <select onchange="setCalYear(this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-weight:600">
-            ${[2026, 2027].map(y => `<option value="${y}" ${state.calYear === y ? "selected" : ""}>${y}</option>`).join("")}
+          <select onchange="setCalYear(this.value)" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13.5px">
+            ${[2023, 2024, 2025, 2026, 2027].map(y => `<option value="${y}" ${state.calYear === y ? "selected" : ""}>${y}</option>`).join("")}
           </select>
           <button class="btn btn-sm" onclick="shiftMonth(1)">Next →</button>
         </div>
@@ -652,7 +729,12 @@ function viewMemberCal() {
             <span class="pill ${evPillClass(e.type)}">${e.type}</span>
             <span class="pill pill-gray" style="margin-left:4px">${e.sensingType || "Attendance & Training Plan"}</span>
             <div style="margin-top:6px"><strong>${e.title}</strong> · ${e.time} · ${e.location}</div>
-            <div class="muted" style="font-size:12px">RSVP DDL: ${e.rsvpDeadline}</div>
+            <div class="muted" style="font-size:12px">RSVP DDL: ${e.rsvpDeadline}${e.feeHkd ? ` · Fee: <strong>HK$${e.feeHkd}</strong> (${e.feeNote || ""})` : ""}</div>
+            ${e.pastRecap || e.feeHkd ? `
+              <div class="row-actions" style="margin-top:8px;gap:6px">
+                ${e.pastRecap ? `<button class="btn btn-sm" onclick="openEventRecapModal('${e.id}')">📖 See Last Year's Recap</button>` : ""}
+                ${e.feeHkd ? `<button class="btn btn-primary btn-sm" onclick="setTab('member_pay')">💰 Pay HK$${e.feeHkd}</button>` : ""}
+              </div>` : ""}
           </div>
         `).join("") : `<div class="muted">No events scheduled on ${state.calSelectedDate}. Click any highlighted date above!</div>`}
       </div>
@@ -667,7 +749,12 @@ function viewMemberCal() {
             <span class="pill ${evPillClass(e.type)}">${e.type}</span>
             <span class="pill pill-gray" style="margin-left:4px">${e.sensingType && e.sensingType.includes("Interest") ? "📊 Interest Sensing" : "✅ Attendance & Training Plan"}</span>
             <strong style="margin-left:8px">${e.title}</strong>
-            <div class="muted" style="margin-top:4px">${e.date} · ${e.time} · ${e.location} · <strong>RSVP DDL: ${e.rsvpDeadline}</strong></div>
+            <div class="muted" style="margin-top:4px">${e.date} · ${e.time} · ${e.location} · <strong>RSVP DDL: ${e.rsvpDeadline}</strong>${e.feeHkd ? ` · <strong>HK$${e.feeHkd}</strong>` : ""}</div>
+            ${e.pastRecap || e.feeHkd ? `
+              <div class="row-actions" style="margin-top:8px;gap:6px">
+                ${e.pastRecap ? `<button class="btn btn-sm" onclick="openEventRecapModal('${e.id}')">📖 See Last Year's Recap</button>` : ""}
+                ${e.feeHkd ? `<button class="btn btn-primary btn-sm" onclick="setTab('member_pay')">💰 Pay Event Fee (HK$${e.feeHkd})</button>` : ""}
+              </div>` : ""}
           </div>
           <div class="row-actions">
             ${["attending", "late", "early", "absent"].map(s => `<button class="btn btn-sm ${e.myStatus === s ? "btn-active" : ""}" onclick="markEventSense('${e.id}','${s}')">${s === "attending" ? "Attending" : s === "late" ? "Late" : s === "early" ? "Early Leave" : "Absent"}</button>`).join("")}
@@ -777,17 +864,111 @@ window.handleManualLogin = (e) => {
 };
 
 function viewPublicSignup() {
+  if (state.signupStep === 3 && state.signupDraft) {
+    const d = state.signupDraft;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    return `
+      <div class="card" style="max-width:580px;margin:0 auto">
+        <span class="pill pill-green">Step 3 of 3 · Indemnity &amp; Payment</span>
+        <h2 style="margin-top:8px">Indemnity, Signature &amp; Membership Fee</h2>
+        <p class="muted">Almost done, <strong>${d.name}</strong>! Your profile &amp; athletic details are saved. Sign the waiver and upload your payment proof below.</p>
+        <form onsubmit="handleSignupStep3(event)" style="margin-top:14px">
+          <div class="checkbox-row">
+            <input id="suPics" type="checkbox" required />
+            <span>
+              <strong>Indemnity &amp; T&amp;C:</strong> I have read and agree to the
+              <a href="#" onclick="openIndemnityModal();return false" style="color:var(--primary);text-decoration:underline;font-weight:700">HKU Cheerleading Society Indemnity Waiver &amp; Terms (Read Full)</a>.
+            </span>
+          </div>
+          <div class="grid grid-2" style="margin-top:12px">
+            <div class="form-group">
+              <label>Emergency Contact Person (Name &amp; Relationship) *</label>
+              <input id="suEcpName" required placeholder="e.g. Mrs. Mak (Mother)" />
+            </div>
+            <div class="form-group">
+              <label>Emergency Contact Phone *</label>
+              <input id="suEcpPhone" required placeholder="e.g. 9123 4567" />
+            </div>
+          </div>
+          <div class="grid grid-2" style="margin-top:4px">
+            <div class="form-group">
+              <label>E-Signature (Type Full Legal Name) *</label>
+              <input id="suSig" required placeholder="${d.name}" style="font-style:italic" />
+            </div>
+            <div class="form-group">
+              <label>Date Signed</label>
+              <input id="suSigDate" value="${todayStr}" readonly />
+            </div>
+          </div>
+          <div class="notice" style="margin:12px 0">
+            <strong>Membership Fee: HK$70 (Standard / Off-Season)</strong><br/>
+            <span class="muted" style="font-size:12.5px">Standard annual Full Membership is HK$70 (orientation / seasonal package rates may apply when announced).</span><br/>
+            PayMe / FPS Remark: <code>${d.name} ${d.ref}</code>
+            ${d.isU18 ? `<br/><span style="color:#fca5a5"><strong>Under-18 detected:</strong> Parental consent form will be waiting in your Teammate Hub.</span>` : ""}
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-primary" type="submit">Finish &amp; Upload Payment Proof</button>
+            <button class="btn btn-sm" type="button" onclick="state.signupStep=2;render()">← Back</button>
+          </div>
+        </form>
+      </div>
+    `;
+  }
   if (state.signupStep === 2 && state.signupDraft) {
     const d = state.signupDraft;
     return `
-      <div class="card" style="max-width:560px;margin:0 auto">
-        <span class="pill pill-green">Step 2 of 2 · Almost Done!</span>
-        <h2 style="margin-top:8px">Athlete Details &amp; Payment</h2>
-        <p class="muted">Welcome <strong>${d.name}</strong>! Your login (<code>${d.firstName}</code> / <code>${d.uid}</code>) is ready. Fill in your stunt details and settle membership below.</p>
+      <div class="card" style="max-width:600px;margin:0 auto">
+        <span class="pill pill-red">Step 2 of 3 · Athletic Profile &amp; Preferences</span>
+        <h2 style="margin-top:8px">Athletic Background &amp; Cheer Preferences</h2>
+        <p class="muted">Welcome <strong>${d.name}</strong>! Your basic info is already saved (Login: <code>${d.firstName}</code> / <code>${d.uid}</code>). Help our coaches plan safe stunt groups.</p>
         <form onsubmit="handleSignupStep2(event)" style="margin-top:14px">
           <div class="grid grid-2">
             <div class="form-group"><label>Height (cm) *For Stunts</label><input id="suHeight" type="number" required placeholder="e.g. 168" /></div>
-            <div class="form-group"><label>Weight (kg) *For Stunts</label><input id="suWeight" type="number" required placeholder="e.g. 60" /></div>
+            <div class="form-group"><label>Weight (kg) *For Stunts</label><input id="suWeight" type="number" required placeholder="e.g. 55" /></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label>How did you hear about us? *</label>
+              <select id="suSource" required style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border)">
+                <option value="">Select one...</option>
+                <option>Instagram (@hkucheerleading)</option>
+                <option>HKU Mass Email</option>
+                <option>RegDay / O-Day Booth</option>
+                <option>Friend / Teammate Referral</option>
+                <option>RedNote / Threads / Web Search</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Referral Friend / Code (Optional)</label>
+              <input id="suReferral" placeholder="e.g. Friend's name or code" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Have you done cheerleading before? *</label>
+            <select id="suCheerExp" required style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border)">
+              <option value="Beginner">No — Complete Beginner (Welcome!)</option>
+              <option value="Experienced">Yes — Cheerleading experience</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Other Sports / Dance / Gymnastics Background (Optional)</label>
+            <textarea id="suSportsBg" rows="2" placeholder="e.g. Gymnastics, Chinese dance, track &amp; field, gym lifting, or none..." style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);font-family:inherit"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Preferred Cheer Positions (Optional — select all that interest you)</label>
+            <div class="row-actions" style="flex-wrap:wrap;gap:12px;margin-top:6px">
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500"><input name="suPos" type="checkbox" value="Flyer" /> Flyer</label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500"><input name="suPos" type="checkbox" value="Main Base" /> Main Base</label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500"><input name="suPos" type="checkbox" value="Side Base" /> Side Base</label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500"><input name="suPos" type="checkbox" value="Back Spot" /> Back Spot</label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500"><input name="suPos" type="checkbox" value="Front Spot" /> Front Spot</label>
+              <label style="display:flex;align-items:center;gap:6px;font-weight:500"><input name="suPos" type="checkbox" value="Open to Coaches" checked /> Open to Coaches' Placement</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Sports / Cheer Photos (Optional — especially if you have prior cheer or gymnastics experience)</label>
+            <input id="suSportsPhotos" type="file" accept="image/*" multiple />
           </div>
           <div class="form-group">
             <label>Which training nights can you usually make?</label>
@@ -797,14 +978,8 @@ function viewPublicSignup() {
               <label style="display:flex;align-items:center;gap:6px;font-weight:500"><input id="avTue" type="checkbox" /> Tue Night (Pre-Comp)</label>
             </div>
           </div>
-          <div class="checkbox-row"><input id="suPics" type="checkbox" required /><span><strong>Indemnity &amp; T&amp;C:</strong> I sign the HKU Cheer waiver and agree to safety rules, +$10/wk late fee (max $50), and generally no-refund policy.</span></div>
-          <div class="notice" style="margin:12px 0">
-            <strong>Membership Fee: HK$100 (PayMe / FPS)</strong><br/>
-            Remark: <code>${d.name} ${d.ref}</code>
-            ${d.isU18 ? `<br/><span style="color:var(--primary)"><strong>Under-18 detected:</strong> Parental consent form will be waiting in your Teammate Hub.</span>` : ""}
-          </div>
           <div class="row-actions">
-            <button class="btn btn-primary" type="submit">Finish &amp; Upload Payment Proof</button>
+            <button class="btn btn-primary" type="submit">Continue to Step 3 (Waiver &amp; Payment) →</button>
             <button class="btn btn-sm" type="button" onclick="state.signupStep=1;render()">← Back</button>
           </div>
         </form>
@@ -813,9 +988,9 @@ function viewPublicSignup() {
   }
   return `
     <div class="card" style="max-width:520px;margin:0 auto">
-      <span class="pill pill-red">Step 1 of 2 · 30 Seconds</span>
+      <span class="pill pill-red">Step 1 of 3 · 30 Seconds</span>
       <h2 style="margin-top:8px">Join HKU Cheerleading Society</h2>
-      <p class="muted">Enter your basic info first to create your Teammate Hub login — payment &amp; stunt details come next.</p>
+      <p class="muted">Enter your basic info first to create your Teammate Hub login — athletic background, waiver &amp; payment come next.</p>
       <form onsubmit="handleSignupStep1(event)" style="margin-top:14px">
         <div class="form-group"><label>Full Name</label><input id="suName" required placeholder="e.g. Jordan Mak" /></div>
         <div class="grid grid-2">
@@ -828,6 +1003,44 @@ function viewPublicSignup() {
     </div>
   `;
 }
+
+window.openEventRecapModal = (evId) => {
+  const ev = state.db.events.find(x => x.id === evId);
+  if (!ev || !ev.pastRecap) return;
+  const r = ev.pastRecap;
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-red">Past Event Recap · ${r.date}</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <img src="${r.img}" alt="${r.title}" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-bottom:12px" />
+    <h2 style="margin:0 0 8px">${r.title}</h2>
+    <p class="muted" style="line-height:1.65">${r.body}</p>
+    <div class="row-actions" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-primary btn-sm" onclick="closeModal()">Back to Schedule</button>
+    </div>
+  `);
+};
+
+window.openIndemnityModal = () => {
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-red">HKU Cheerleading Society · Appendix E</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <h2 style="margin:0 0 8px">Health Declaration Form &amp; Waiver</h2>
+    <div style="font-size:13.5px;line-height:1.6;max-height:55vh;overflow-y:auto;padding-right:4px">
+      <p><strong>1. Student Health Declaration:</strong> Members must disclose any history of G6PD deficiency, Asthma, Epilepsy, Fits due to fever, Kidney/Heart/Blood disease, Diabetes, Hearing defect, Drug/Vaccine/Food allergies, Tuberculosis, Minor/Major operations, or any other medical conditions, medications, or special needs in their Profile (Coach-only) and keep the Society updated if any changes arise.</p>
+      <p><strong>2. Official Waiver:</strong> I understand that training and activities organized by the <strong>HKU Cheerleading Society (香港大學競技啦啦隊學會)</strong> carry a level of health and injury risk, which cannot be eliminated entirely, however small it may be. I accept taking these risks and agree to follow all safety guidelines and instructions provided by the Student Society.</p>
+      <p><strong>3. Emergency Action &amp; Belongings:</strong> I will comply with the safety instructions given by HKU Cheerleading Society and authorize them to take appropriate emergency action when necessary. I accept that HKU Cheerleading Society is not responsible for loss or damage to any personal possessions or valuables. I also understand that I reserve the right to decline to participate in any part(s) of the activity if I do not feel comfortable doing so.</p>
+      <p><strong>4. Minors (Under 18):</strong> Participants under the age of 18 must obtain written authorization from a parent/guardian before physical stunting.</p>
+      <p><strong>5. Declaration:</strong> By checking the box and signing, I declare that I have read, understood, and agreed with the statements above, and that all information provided is true, complete, and accurate.</p>
+    </div>
+    <div class="row-actions" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-primary btn-sm" onclick="closeModal()">Close &amp; Return</button>
+    </div>
+  `);
+};
 
 window.handleSignupStep1 = (e) => {
   e.preventDefault();
@@ -850,8 +1063,8 @@ window.handleSignupStep1 = (e) => {
     heightCm: 0, weightKg: 0, usualAvail: "TBD", nextRsvp: "unconfirmed"
   });
   state.db.invoices.unshift({
-    id: invId, personId: newId, personName: name, itemType: "Fee", feeType: "Annual Membership",
-    period: "2026–27", amountHkd: 100, paidAmountHkd: 0, lateFeeHkd: 0, paymentMethod: "PayMe",
+    id: invId, personId: newId, personName: name, itemType: "Fee", feeType: "Annual Membership (Standard / Off-Season)",
+    period: "2026–27", amountHkd: 70, paidAmountHkd: 0, lateFeeHkd: 0, paymentMethod: "PayMe",
     uniqueRef: ref, dueDate: "2026-12-20", status: "unpaid", proofFile: null, receiptNo: null, verifiedBy: null, note: "Step 1 saved (awaiting Step 2)"
   });
   logAudit("Public Form", `Step 1 recorded to backend: ${name} (UID ${uid}) -> ${newId}`, "Ops");
@@ -868,15 +1081,43 @@ window.handleSignupStep2 = (e) => {
   if (document.getElementById("avThu")?.checked) avails.push("Thu Night");
   if (document.getElementById("avSun")?.checked) avails.push("Sun Afternoon");
   if (document.getElementById("avTue")?.checked) avails.push("Tue Night");
+  const posList = Array.from(document.querySelectorAll('input[name="suPos"]:checked')).map(el => el.value);
+  const photoCount = document.getElementById("suSportsPhotos")?.files?.length || 0;
   const p = state.db.people.find(x => x.id === d.id);
   if (p) {
     p.heightCm = Number(document.getElementById("suHeight").value) || 170;
     p.weightKg = Number(document.getElementById("suWeight").value) || 60;
+    p.heardFrom = document.getElementById("suSource")?.value || "Other";
+    p.referral = document.getElementById("suReferral")?.value.trim() || "";
+    p.cheerExperience = document.getElementById("suCheerExp")?.value || "Beginner";
+    p.sportsBackground = document.getElementById("suSportsBg")?.value.trim() || "";
+    p.stuntRoles = posList.length ? posList : ["Open to Coaches"];
+    p.stuntRole = p.stuntRoles[0];
+    p.sportsPhotoCount = photoCount;
     p.usualAvail = avails.join(", ") || "TBD";
+    p.status = "step2_saved";
+  }
+  logAudit("Public Form", `Step 2 saved for ${d.name} (Source: ${p?.heardFrom || "—"}, Exp: ${p?.cheerExperience || "—"}, Photos: ${photoCount})`, "Ops");
+  state.signupStep = 3;
+  toast("Step 2 saved! Complete Waiver & Payment below.");
+  render();
+};
+
+window.handleSignupStep3 = (e) => {
+  e.preventDefault();
+  const d = state.signupDraft;
+  const sig = document.getElementById("suSig")?.value.trim() || d.name;
+  const sigDate = document.getElementById("suSigDate")?.value || new Date().toISOString().slice(0, 10);
+  const ecpName = document.getElementById("suEcpName")?.value.trim() || "";
+  const ecpPhone = document.getElementById("suEcpPhone")?.value.trim() || "";
+  const p = state.db.people.find(x => x.id === d.id);
+  if (p) {
+    p.emergencyContact = ecpName && ecpPhone ? `${ecpName} (${ecpPhone})` : (ecpPhone || ecpName || "TBD");
     p.waiverSigned = true;
+    p.waiverSignature = `${sig} (${sigDate})`;
     p.status = "active";
   }
-  logAudit("Public Form", `Step 2 completed for ${d.name} (Height/Weight + Waiver saved)`, "Ops");
+  logAudit("Public Form", `Step 3 completed for ${d.name} (Signed: ${sig} on ${sigDate})`, "Ops");
   state.signupStep = 1;
   state.signupDraft = null;
   render();
@@ -892,9 +1133,8 @@ function viewMemberDash() {
     <div class="card card-dark" style="margin-bottom:18px">
       <div class="row-actions" style="justify-content:space-between">
         <div>
-          <span class="pill pill-red">Member Landing Page</span>
-          <h2 style="margin-top:8px;color:#fff">Welcome back, ${m.name}</h2>
-          <div style="color:#a1a1aa;font-size:13px">${m.group} · Active Member since ${m.memberSince} · Usual availability: ${m.usualAvail}</div>
+          <h2 style="margin:0 0 6px;color:#fff">Welcome back, ${m.name}</h2>
+          <div style="color:#a1a1aa;font-size:13.5px">Session 2026–27 · ${m.group} · Member since ${m.memberSince} · Usual availability: ${m.usualAvail}</div>
         </div>
         <button class="btn btn-primary" onclick="setTab('member_pay')">Pay Fees / View Receipts (${unpaid})</button>
       </div>
@@ -902,53 +1142,89 @@ function viewMemberDash() {
 
     <div class="grid grid-2" style="margin-bottom:18px">
       <div class="card">
-        <h3>Next Confirmed Training</h3>
+        <div class="row-actions" style="justify-content:space-between;margin-bottom:6px">
+          <h3 style="margin:0">Next Confirmed Training</h3>
+          <span class="pill pill-green">Venue Booked ✓</span>
+        </div>
         <div class="kpi-val" style="font-size:20px">Thu 17 Dec · 21:00–23:00</div>
         <div class="muted" style="margin-bottom:12px">Shek Tong Tsui Sports Centre (Small Activity Room #3)</div>
-        <div class="row-actions">
+        <div class="row-actions" style="margin-bottom:14px">
           ${["yes", "late", "no"].map(s => `<button class="btn btn-sm ${m.nextRsvp === s ? "btn-active" : ""}" onclick="setRsvp('${m.id}','${s}')">${s === "yes" ? "Going" : s === "late" ? "Late" : "Can't make it"}</button>`).join("")}
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:12px">
+          <div class="row-actions" style="justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em">Next Planned Training</div>
+              <div style="font-size:14.5px;font-weight:700;margin-top:2px">Sun 20 Dec · 16:00–19:00 (Team)</div>
+            </div>
+            <span class="pill pill-gold">Venue Not Booked Yet</span>
+          </div>
+          <div class="muted" style="font-size:12.5px;margin-top:4px">Pending LCSD 7 AM court booking — check Schedule for live confirmation.</div>
         </div>
       </div>
       <div class="card">
         <span class="pill pill-gold">🏆 Comp Countdown</span>
         <h3 style="margin-top:8px">2027 HK Cheerleading Championships</h3>
         <div class="kpi-val" style="font-size:24px;color:var(--primary)">108 Days to Go</div>
-        <div class="muted">28 Mar 2027 · Sham Shui Po Sports Centre · Keep The Faith, Be The Ace!</div>
+        <div class="muted">28 Mar 2027 · Sham Shui Po Sports Centre · Keep The Faith, Be The ACE!</div>
       </div>
     </div>
 
     <div class="grid grid-2">
-      <div class="card">
-        <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
-          <h3 style="margin:0">🚨 New Skill Alert!</h3>
-          <span class="pill pill-red">Squad Shoutouts</span>
-        </div>
-        ${state.db.skillAlerts.map(s => `
-          <div class="att-row" style="padding:10px 0;border-bottom:1px solid var(--border)">
-            <div>
-              <strong>${s.name}</strong> <span class="pill pill-gray">${s.role}</span>
-              <div style="font-size:13.5px;margin-top:2px">🎯 ${s.skill}</div>
-              <div class="muted" style="font-size:12px">${s.date}</div>
-            </div>
-            <button class="btn btn-sm" onclick="cheerSkill('${s.id}')">🔥 ${s.cheers}</button>
+      <div class="card" style="padding:22px">
+        <div class="row-actions" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+          <div>
+            <h3 style="margin:0;font-size:18px">New Skill Alert</h3>
+            <div class="muted" style="font-size:12.5px;margin-top:2px">Submit a skill clip (投稿) for squad shoutouts &amp; Coach review</div>
           </div>
-        `).join("")}
+          <button class="btn btn-sm btn-primary" onclick="openSkillSubmitModal()">+ Submit Clip</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          ${state.db.skillAlerts.map(s => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:#f8f8fa;border:1px solid rgba(12,12,15,0.06)">
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <strong style="font-size:14px">${s.name}</strong>
+                  <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#e4e4e7;color:#3f3f46">${s.role}</span>
+                  ${s.pending ? `<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e">Pending Coach</span>` : ""}
+                </div>
+                <div style="font-size:14px;font-weight:600;color:#111116;margin-top:4px">${s.skill}</div>
+                <div class="muted" style="font-size:11.5px;margin-top:2px">${s.date}${s.clipName ? ` · 🎬 ${s.clipName}` : ""}</div>
+              </div>
+              <button class="btn btn-sm" style="white-space:nowrap;border-radius:999px" onclick="cheerSkill('${s.id}')">🔥 ${s.cheers}</button>
+            </div>
+          `).join("")}
+        </div>
       </div>
 
-      <div class="card">
-        <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
-          <h3 style="margin:0">🔥 Highest Attendance (Iron Squad)</h3>
+      <div class="card" style="padding:22px">
+        <div class="row-actions" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+          <div>
+            <h3 style="margin:0;font-size:18px">Highest Attendance</h3>
+            <div class="muted" style="font-size:12.5px;margin-top:2px">Auto-tallied from official training check-ins</div>
+          </div>
           <span class="pill pill-gold">Season 2</span>
         </div>
-        ${state.db.attendanceBoard.map(a => `
-          <div class="att-row" style="padding:10px 0;border-bottom:1px solid var(--border)">
-            <div>
-              <strong style="font-size:15px">${a.rank} ${a.name}</strong> <span class="pill pill-gray">${a.group}</span>
-              <div class="muted" style="font-size:12px">${a.streak}</div>
-            </div>
-            <strong style="color:var(--primary)">${a.sessions} sessions</strong>
-          </div>
-        `).join("")}
+        <div style="display:flex;flex-direction:column;gap:12px">
+          ${state.db.attendanceBoard.map((a, idx) => {
+            const pct = Math.min(100, Math.round((a.sessions / 18) * 100));
+            return `
+            <div style="padding:12px 14px;border-radius:12px;background:#f8f8fa;border:1px solid rgba(12,12,15,0.06)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span style="font-size:16px">${a.rank}</span>
+                  <strong style="font-size:14.5px">${a.name}</strong>
+                  <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#e4e4e7;color:#3f3f46">${a.group}</span>
+                </div>
+                <strong style="color:var(--primary);font-size:14px">${a.sessions} sessions</strong>
+              </div>
+              <div style="height:6px;border-radius:999px;background:#e4e4e7;overflow:hidden;margin-bottom:5px">
+                <div style="height:100%;width:${pct}%;background:${idx === 0 ? "var(--primary)" : "#18181b"};border-radius:999px"></div>
+              </div>
+              <div class="muted" style="font-size:11.5px">${a.streak}</div>
+            </div>`;
+          }).join("")}
+        </div>
       </div>
     </div>
 
@@ -972,6 +1248,62 @@ window.requestAlbumJoin = () => {
   state.db.sharedAlbum.requested = true;
   logAudit(currentMember().name, "Requested access to Shared Video Album (Owner: Char)", "Ops");
   toast("Request sent to Char (Album Owner)!");
+  render();
+};
+
+window.openSkillSubmitModal = () => {
+  const m = currentMember();
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+      <h3 style="margin:0">Submit New Skill Clip (投稿)</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <p class="muted" style="font-size:13px;margin-bottom:12px">Landed a new stunt, toss, or tumbling skill? Submit it here for Coach verification and a squad shoutout!</p>
+    <form onsubmit="submitSkillClip(event)">
+      <div class="form-group">
+        <label>Skill Unlocked *</label>
+        <input id="skTitle" required placeholder="e.g. First Clean Cupie / Standing Back Tuck" />
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select id="skRole" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+          <option ${m.stuntRole === "Flyer" ? "selected" : ""}>Flyer</option>
+          <option ${m.stuntRole === "Main Base" ? "selected" : ""}>Base</option>
+          <option ${m.stuntRole === "Back Spot" ? "selected" : ""}>Back Spot</option>
+          <option>Tumbler</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Upload Clip or Photo (Optional)</label>
+        <input id="skClip" type="file" accept="video/*,image/*" />
+      </div>
+      <div class="row-actions" style="justify-content:flex-end;margin-top:14px">
+        <button class="btn btn-sm" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Submit for Review</button>
+      </div>
+    </form>
+  `, { lockBackdrop: true });
+};
+
+window.submitSkillClip = (e) => {
+  e.preventDefault();
+  const m = currentMember();
+  const skill = document.getElementById("skTitle").value.trim();
+  const role = document.getElementById("skRole").value;
+  const clipFile = document.getElementById("skClip")?.files?.[0]?.name || "";
+  state.db.skillAlerts.unshift({
+    id: "SK-" + (state.db.skillAlerts.length + 1),
+    name: m.name,
+    role,
+    skill,
+    date: "Just now",
+    cheers: 1,
+    pending: true,
+    clipName: clipFile
+  });
+  logAudit(m.name, `Submitted New Skill Clip: ${skill} (${role})`, "Coaching");
+  closeModal();
+  toast("Skill clip submitted! Pending Coach verification.");
   render();
 };
 
@@ -1052,7 +1384,7 @@ window.openUploadProofModal = (invId) => {
       <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
       <button class="btn btn-primary btn-sm" onclick="submitProofModal('${inv.id}')">Submit Proof</button>
     </div>
-  `);
+  `, { lockBackdrop: true });
 };
 
 window._lastProofDataUrl = "booth.jpg";
@@ -1101,7 +1433,7 @@ window.viewReceiptModal = (invId) => {
       <span class="pill pill-green">✓ OFFICIAL E-RECEIPT</span>
       <button class="btn btn-sm" onclick="closeModal()">✕</button>
     </div>
-    <h2 style="margin:4px 0">HKU Cheerleading Society (HKU ACE)</h2>
+    <h2 style="margin:4px 0">HKU Cheerleading Society (港大競啦)</h2>
     <p class="muted">Receipt No: <code>${inv.receiptNo}</code> · Also emailed to member's inbox</p>
     <div style="background:var(--bg);padding:14px;border-radius:10px;margin:12px 0">
       <div><strong>Member:</strong> ${inv.personName}</div>
@@ -1113,41 +1445,86 @@ window.viewReceiptModal = (invId) => {
   `);
 };
 
+function avatarHtml(p, size = 34) {
+  if (p && p.photoUrl) {
+    return `<img src="${p.photoUrl}" alt="${p.name}" style="width:${size}px;height:${size}px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--border)" />`;
+  }
+  return `<div class="avatar" style="width:${size}px;height:${size}px">${initials(p ? p.name : "?")}</div>`;
+}
+
+window.uploadProfilePhoto = (e, personId) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const p = state.db.people.find(x => x.id === personId) || currentMember();
+  if (!p) return;
+  p.photoUrl = URL.createObjectURL(f);
+  logAudit(p.name, `Updated profile photo for ${p.name}`, "Profile");
+  toast(`Profile photo updated for ${p.name}!`);
+  render();
+};
+
+window.viewMySignedWaiver = () => {
+  const m = currentMember();
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-green">✓ SIGNED COPY · APPENDIX E</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <h2 style="margin:0 0 6px">Health Declaration &amp; Waiver</h2>
+    <div style="background:var(--bg);padding:12px 14px;border-radius:10px;margin-bottom:12px;font-size:13.5px">
+      <div><strong>Member:</strong> ${m.name} (UID: <code>${m.hkuUid}</code>)</div>
+      <div><strong>Emergency Contact:</strong> ${m.emergencyContact || "TBD"}</div>
+      <div><strong>Medical Disclosures:</strong> ${m.medicalInfo || "None declared"}</div>
+      <div><strong>Signature &amp; Date:</strong> <em>${m.waiverSignature || m.name + " (Session 2026–27)"}</em></div>
+    </div>
+    <p class="muted" style="font-size:13px;line-height:1.6">I understand that training and activities organized by HKU Cheerleading Society carry a level of health and injury risk. I accept these risks, agree to follow all safety instructions, authorize emergency action when necessary, and confirm my health declaration is true and complete.</p>
+    <div class="row-actions" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-sm" onclick="window.print()">Print / Save Copy</button>
+      <button class="btn btn-primary btn-sm" onclick="closeModal()">Close</button>
+    </div>
+  `);
+};
+
 function viewMemberRules() {
   return `
     <div class="card" style="margin-bottom:18px">
-      <span class="pill pill-red">TEAMMATE HUB · GENERAL RULES &amp; T&amp;C</span>
-      <h2 style="margin-top:8px">What Every HKU ACE Teammate Needs to Know</h2>
-      <p class="muted">Keep The Faith, Be The Ace. Please read these general rules before training.</p>
+      <div class="row-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap">
+        <span class="pill pill-red">TEAMMATE HUB · RULES &amp; PAYMENT T&amp;C (26–27)</span>
+        <button class="btn btn-sm" onclick="openIndemnityModal()">📄 Read Full Health Declaration &amp; Waiver (Appendix E)</button>
+      </div>
+      <h2 style="margin-top:8px">What Every HKU Cheer Teammate Needs to Know</h2>
+      <p class="muted">Keep The Faith, Be The ACE. Official 26–27 Teammate Rules &amp; Payment T&amp;C.</p>
       <div class="grid grid-2" style="margin-top:14px">
         <div class="card">
-          <h3>1. Training Attire &amp; Safety</h3>
-          <ul class="muted" style="padding-left:18px;margin:6px 0 0">
-            <li><strong>Thursday Class:</strong> HKU ACE Soc Tee is mandatory.</li>
-            <li><strong>Footwear:</strong> Clean indoor cheer shoes (Copter / Nike / Kaepa / Nfinity). No outdoor shoes on mats.</li>
-            <li><strong>Safety:</strong> Nails trimmed short, hair tied up, no jewelry/watches. Inform coaches immediately of any injury or hiatus.</li>
+          <h3>1. General, Safety &amp; Attire</h3>
+          <ul class="muted" style="padding-left:18px;margin:6px 0 0;line-height:1.65">
+            <li>Be respectful to teammates and coaches; teamwork, clear communication, and <strong>safety first</strong>.</li>
+            <li><strong>Thursday Class:</strong> HKU Cheer Training Tee is required; clean indoor cheer shoes only on mats (nails trimmed, hair tied up, no jewelry).</li>
+            <li><strong>Team Selection:</strong> Competition / Performance Team lineup and stunt positions are decided by the coaching core based on commitment, availability, and skill level.</li>
           </ul>
         </div>
         <div class="card">
-          <h3>2. Fees, Deadlines &amp; Late Policy</h3>
-          <ul class="muted" style="padding-left:18px;margin:6px 0 0">
-            <li><strong>Payment Methods:</strong> PayMe, FPS, or exact Cash at training. Put your <strong>Full Name</strong> in transfer remarks and upload the screenshot in <em>Easy Pay</em>.</li>
-            <li><strong>Late Payment:</strong> <strong>+HK$10 per week</strong> (or part thereof) after deadline, capped at <strong>HK$50</strong>.</li>
-            <li><strong>Refund Policy:</strong> Generally <strong>no refunds</strong>. Special cases (e.g., medical/exchange) are handled case-by-case by ExCo.</li>
+          <h3>2. Attendance, Late &amp; Ditch Policy</h3>
+          <ul class="muted" style="padding-left:18px;margin:6px 0 0;line-height:1.65">
+            <li>Time &amp; venue details are sent <strong>~5 days</strong> before training. Confirm attendance at least <strong>2 days before by 23:59</strong>.</li>
+            <li><strong>Late Fee:</strong> <strong>HK$5 per 5 minutes late</strong> (partial 5 mins counts as 5 mins; max HK$50) + <strong>whole-team fitness sets</strong> for accountability.</li>
+            <li><strong>Ditch Fee:</strong> <strong>HK$80</strong>. For emergencies or sickness, notify the group ASAP!</li>
           </ul>
         </div>
         <div class="card">
-          <h3>3. Attendance &amp; Sensing</h3>
-          <ul class="muted" style="padding-left:18px;margin:6px 0 0">
-            <li>Confirm your Thu / Sun attendance before the sensing deadline so coaches can plan safe Base–Flyer stunt groups.</li>
-            <li>Notify TeamCo / Coaches in advance if you are late, injured, or on temporary hiatus.</li>
+          <h3>3. Payment Methods &amp; Deadlines</h3>
+          <ul class="muted" style="padding-left:18px;margin:6px 0 0;line-height:1.65">
+            <li><strong>PayMe / FPS:</strong> <code>67173754</code> · <strong>BOCHK:</strong> <code>012-358-2-017438-7</code> · <strong>Cash:</strong> Text Fin Sec (Jacky) before deadline &amp; pay next training.</li>
+            <li>Put your <strong>Full Name</strong> in transfer remarks and upload proof in <em>Easy Pay &amp; Receipts</em>.</li>
+            <li>Financial difficulties, fee waiver, or exchange hiatus? Reach out to Fin Sec (Jacky) directly.</li>
           </ul>
         </div>
         <div class="card">
-          <h3>4. Gear &amp; Shoe Rentals</h3>
-          <ul class="muted" style="padding-left:18px;margin:6px 0 0">
-            <li><strong>Copter Cheer Shoes Rental:</strong> HK$100 + <strong>HK$30 refundable deposit</strong> (refunded when returned clean &amp; intact).</li>
-            <li>Items handed out at training are logged to your Teammate Hub balance — please settle via PayMe/FPS within 7 days.</li>
+          <h3>4. Refund Policy &amp; Gear</h3>
+          <ul class="muted" style="padding-left:18px;margin:6px 0 0;line-height:1.65">
+            <li><strong>Membership Fee:</strong> Non-refundable (includes year-round updates &amp; welfare package).</li>
+            <li><strong>Training Fee:</strong> Refunds considered with valid justification up to a <strong>maximum of 60%</strong>. Last-minute court/coach changes are not refunded.</li>
+            <li><strong>Uniform / Shoe Rentals:</strong> Refundable deposits returned when gear is returned clean &amp; intact.</li>
           </ul>
         </div>
       </div>
@@ -1165,7 +1542,7 @@ function viewMemberShop() {
   return `
     <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:16px">
       <div>
-        <h2 style="margin:0">ACE Store (Products)</h2>
+        <h2 style="margin:0">HKU Cheer Store (Products)</h2>
         <span class="muted">Add multiple items or bundles to your cart, then checkout in one PayMe / FPS transfer.</span>
       </div>
       <button class="btn btn-primary" onclick="openCartModal()">🛒 Cart (${state.cart.length})${cartTotal ? ` · HK$${cartTotal}` : ""}</button>
@@ -1194,7 +1571,7 @@ function viewMemberShop() {
     </div>
 
     <div class="card">
-      <h2>HKU ACE Gear (Tap Item for Photo, Size Guide &amp; Options)</h2>
+      <h2>HKU Cheer Gear (Tap Item for Photo, Size Guide &amp; Options)</h2>
       <p class="muted">Note: Shoe rentals are internal case-by-case only (ask ExCo if needed).</p>
       <div class="grid grid-3" style="margin-top:14px">
         ${uniqueByName.map(item => `
@@ -1226,7 +1603,8 @@ window.openProductModal = (itemId) => {
     <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" style="width:100%;height:200px;object-fit:cover;border-radius:10px;margin-bottom:12px" />
     <h2 style="margin:0 0 4px">${item.name}</h2>
     <div class="kpi-val" style="font-size:22px;margin-bottom:10px">HK$${item.priceHkd}</div>
-    <div class="notice" style="margin-bottom:12px"><strong>📏 Size Guide:</strong> ${item.sizeGuide || "Standard fit"}</div>
+    <div class="notice" style="margin-bottom:10px"><strong>👥 Who Can Buy:</strong> ${item.whoCanBuy || "Active HKU Cheer Members"}</div>
+    <div class="notice" style="margin-bottom:12px"><strong>📏 Size Guide &amp; Help:</strong> ${item.sizeGuide || "Standard fit — contact Team Co / ExCo for sizing help."}</div>
     <div class="form-group">
       <label>Select Your Size</label>
       <select id="prodSize" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
@@ -1253,7 +1631,7 @@ window.openBundleModal = (bundleId) => {
     <h2 style="margin:0 0 4px">${b.name}</h2>
     <p class="muted" style="margin-bottom:10px">Choose your size for each item below:</p>
     <div class="form-group">
-      <label>1. HKU ACE Soc Tee Size</label>
+      <label>1. HKU Cheer Society T-Shirt Size</label>
       <select id="bTeeSize" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
         <option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option>
       </select>
@@ -1413,8 +1791,17 @@ window.placeFakeOrder = (itemId) => {
 window.adjustStock = (itemId, delta) => {
   const item = state.db.shopItems.find(x => x.id === itemId);
   if (!item) return;
+  const reason = prompt(`Reason for ${delta > 0 ? "adding (+1)" : "deducting (-1)"} "${item.name}"?`, delta > 0 ? "Restocked / returned" : "Used at training / handed out");
+  if (reason === null) return;
   item.stock = Math.max(0, item.stock + delta);
-  logAudit(state.userName || state.role, `Stock ${delta > 0 ? "+" : ""}${delta} for ${item.name} (${item.size}, ${item.location}) -> ${item.stock}`);
+  const ts = new Date().toISOString().slice(0, 16).replace("T", " ");
+  state.db.stockHistory = state.db.stockHistory || [];
+  state.db.stockHistory.unshift({
+    ts, actor: state.userName || state.role, item: `${item.name} (${item.size})`,
+    delta: delta > 0 ? `+${delta}` : `${delta}`, reason: reason.trim() || "Manual adjustment"
+  });
+  logAudit(state.userName || state.role, `Stock ${delta > 0 ? "+" : ""}${delta} for ${item.name} (${item.location}) -> ${item.stock} · Reason: ${reason.trim() || "—"}`, "Stock");
+  toast(`Stock updated (${delta > 0 ? "+1" : "-1"}) & logged to history!`);
   render();
 };
 
@@ -1448,7 +1835,7 @@ window.openEditStoreItemModal = (itemId) => {
 };
 
 window.saveStoreItem = (itemId) => {
-  const isP = state.role === "p_fin" || state.role === "admin";
+  const editor = state.userName || state.role;
   const name = document.getElementById("edName").value.trim() || "New Item";
   const priceHkd = Number(document.getElementById("edPrice").value) || 0;
   const location = document.getElementById("edLoc").value;
@@ -1457,40 +1844,55 @@ window.saveStoreItem = (itemId) => {
     const item = state.db.shopItems.find(x => x.id === itemId);
     if (item) {
       item.name = name; item.priceHkd = priceHkd; item.location = location; item.internalOnly = internalOnly;
-      item.approvalStatus = isP ? "approved" : "pending_p";
+      item.approvalStatus = "pending_p";
+      item.editedBy = editor;
     }
   } else {
     state.db.shopItems.unshift({
-      id: "STK-" + (state.db.shopItems.length + 1), name, size: "Standard", sizes: ["Standard"],
+      id: "STK-" + (state.db.shopItems.length + 1), name, category: "Shop", size: "Standard", sizes: ["Standard"],
       sizeGuide: "Standard", img: "ace_kit_squad.jpg", location, priceHkd, stock: 10, tag: "Service / Merch",
-      isRental: false, internalOnly, depositHkd: 0, approvalStatus: isP ? "approved" : "pending_p"
+      isRental: false, internalOnly, depositHkd: 0, approvalStatus: "pending_p", editedBy: editor
     });
   }
-  logAudit(state.userName || state.role, `${itemId ? "Edited" : "Added"} store item "${name}" (HK$${priceHkd}) — ${isP ? "Published" : "Pending P Approval"}`, "Stock");
+  logAudit(editor, `${itemId ? "Edited" : "Added"} store item "${name}" (HK$${priceHkd}) — Pending 2nd Check (Dual-Control)`, "Stock");
   closeModal();
-  toast(isP ? "Store item published!" : "Submitted! Waiting for P Approval before going live.");
+  toast("Saved! Waiting for a 2nd ExCo / Fin reviewer to check & approve.");
   render();
 };
 
 window.approveStoreItem = (itemId) => {
   const item = state.db.shopItems.find(x => x.id === itemId);
   if (!item) return;
+  const reviewer = state.userName || state.role;
+  if (item.editedBy && item.editedBy === reviewer) {
+    toast("Dual-control rule: A second ExCo / Fin reviewer must check your edit!");
+    return;
+  }
   item.approvalStatus = "approved";
-  logAudit(state.userName || "P / Fin", `Approved & published store item "${item.name}"`, "Stock");
-  toast(`Approved! "${item.name}" is now live in the Member Store.`);
+  logAudit(reviewer, `Second-checked & approved store item "${item.name}"`, "Stock");
+  toast(`Second check passed! "${item.name}" is now live.`);
   render();
 };
 
 window.handOutUnpaid = (itemId) => {
   const item = state.db.shopItems.find(x => x.id === itemId);
   if (!item || item.stock <= 0) { toast("Out of stock!"); return; }
-  const m = state.db.people[0];
+  const memberName = prompt(`Hand Out (Pay Later / IOU) — Which member took "${item.name}"?`, state.db.people[0]?.name || "Alex Chan");
+  if (!memberName) return;
+  const note = prompt("Add a short note (e.g. 'Borrowed at Thu training, will PayMe by Fri'):", "Handed out at training — PayMe later") || "Pay later IOU";
+  const m = state.db.people.find(p => p.name.toLowerCase().includes(memberName.toLowerCase())) || state.db.people[0];
   const total = item.priceHkd + (item.depositHkd || 0);
   const ref = (item.isRental ? "RENT-" : "IOU-") + Math.floor(1000 + Math.random() * 9000);
   item.stock = Math.max(0, item.stock - 1);
+  state.db.stockHistory = state.db.stockHistory || [];
+  state.db.stockHistory.unshift({
+    ts: new Date().toISOString().slice(0, 16).replace("T", " "),
+    actor: state.userName || state.role, item: `${item.name} (${item.size})`,
+    delta: "-1 (IOU)", reason: `Handed out to ${m.name} · ${note}`
+  });
   state.db.orders.unshift({
     id: "ORD-" + (200 + state.db.orders.length + 1), personName: m.name,
-    item: item.name, size: item.size, location: item.location, amountHkd: total, status: "Handed Out (Unpaid IOU)"
+    item: item.name, size: item.size, location: item.location, amountHkd: total, status: `Handed Out (IOU · ${note})`
   });
   state.db.invoices.unshift({
     id: "INV-" + (100 + state.db.invoices.length + 1), personId: m.id, personName: m.name,
@@ -1504,32 +1906,49 @@ window.handOutUnpaid = (itemId) => {
   render();
 };
 
+window._invCat = "All";
+window._invLoc = "All";
 function viewCrmShopOrders() {
-  const locations = ["Locker — Top", "Locker — Middle", "Locker — Bottom", "Char's Home"];
-  const isP = state.role === "p_fin" || state.role === "admin";
+  const categories = ["All", "Shop", "Equipment", "Stationery", "Event Materials", "Documents"];
+  const locations = ["All", "Locker — Top", "Locker — Middle", "Locker — Bottom", "Char's Home", "With Mikail"];
+  const filtered = state.db.shopItems.filter(i => {
+    const cat = i.category || "Shop";
+    if (window._invCat !== "All" && cat !== window._invCat) return false;
+    if (window._invLoc !== "All" && i.location !== window._invLoc) return false;
+    return true;
+  });
   return `
     <div class="card" style="margin-bottom:18px">
       <div class="row-actions" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap">
         <div>
-          <h2 style="margin:0">Locker, Stock &amp; Store Catalog (ExCo Managed)</h2>
-          <span class="muted">Edit items/services or adjust stock (<strong>- / +</strong>). Store edits by ExCo require <strong>P Approval</strong> before going live to members.</span>
+          <h2 style="margin:0">Locker Storage, Inventory &amp; Store Catalog</h2>
+          <span class="muted">Filter by item type or storage location. Every <strong>-/+</strong> adjustment requires a reason; store/price edits require a <strong>Second Check</strong> (even when edited by P).</span>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="openEditStoreItemModal(null)">+ Add Store Item / Service</button>
+        <button class="btn btn-primary btn-sm" onclick="openEditStoreItemModal(null)">+ Add Item / Storage Entry</button>
+      </div>
+      <div class="row-actions" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <strong style="font-size:12px;color:var(--muted)">Type:</strong>
+        ${categories.map(c => `<button class="btn btn-sm ${window._invCat === c ? "btn-primary" : ""}" onclick="window._invCat='${c}';render()">${c}</button>`).join("")}
+      </div>
+      <div class="row-actions" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">
+        <strong style="font-size:12px;color:var(--muted)">Location:</strong>
+        ${locations.map(l => `<button class="btn btn-sm ${window._invLoc === l ? "btn-active" : ""}" onclick="window._invLoc='${l}';render()">${l}</button>`).join("")}
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Location</th><th>Item / Status</th><th>Size</th><th>Price</th><th>Stock (+/-)</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Location</th><th>Category &amp; Item</th><th>Size</th><th>Price</th><th>Stock (+/-)</th><th>Actions</th></tr></thead>
           <tbody>
-            ${locations.flatMap(loc => state.db.shopItems.filter(i => i.location === loc).map(i => `
+            ${filtered.map(i => `
               <tr style="${i.approvalStatus === 'pending_p' ? 'background:var(--amber-soft)' : ''}">
-                <td><span class="pill ${loc.includes("Char") ? "pill-blue" : "pill-gray"}">${i.location}</span></td>
+                <td><span class="pill ${i.location.includes("Char") || i.location.includes("Mikail") ? "pill-blue" : "pill-gray"}">${i.location}</span></td>
                 <td>
+                  <span class="pill pill-gray" style="font-size:10.5px;margin-right:4px">${i.category || "Shop"}</span>
                   <strong>${i.name}</strong>
                   ${i.internalOnly ? `<span class="pill pill-gray" style="margin-left:4px;font-size:11px">Internal Only</span>` : ""}
-                  ${i.approvalStatus === "pending_p" ? `<span class="pill pill-amber" style="margin-left:4px;font-size:11px">⏳ Pending P Approval</span>` : ""}
+                  ${i.approvalStatus === "pending_p" ? `<span class="pill pill-amber" style="margin-left:4px;font-size:11px">⏳ Pending 2nd Check</span>` : ""}
                 </td>
                 <td>${i.size}</td>
-                <td>HK$${i.priceHkd}${i.depositHkd ? ` (+$${i.depositHkd})` : ""}</td>
+                <td>${i.priceHkd ? `HK$${i.priceHkd}${i.depositHkd ? ` (+$${i.depositHkd})` : ""}` : `<span class="muted">Not for sale</span>`}</td>
                 <td>
                   <div class="row-actions" style="gap:6px">
                     <button class="btn btn-sm" onclick="adjustStock('${i.id}', -1)">−</button>
@@ -1540,32 +1959,48 @@ function viewCrmShopOrders() {
                 <td>
                   <div class="row-actions" style="gap:6px">
                     <button class="btn btn-sm" onclick="openEditStoreItemModal('${i.id}')">Edit</button>
-                    ${i.approvalStatus === "pending_p" && isP ? `<button class="btn btn-primary btn-sm" onclick="approveStoreItem('${i.id}')">Approve (P)</button>` : ""}
-                    <button class="btn btn-primary btn-sm" onclick="handOutUnpaid('${i.id}')">Hand Out (Pay Later)</button>
+                    ${i.approvalStatus === "pending_p" ? `<button class="btn btn-primary btn-sm" onclick="approveStoreItem('${i.id}')">2nd Check ✓</button>` : ""}
+                    ${i.priceHkd ? `<button class="btn btn-primary btn-sm" title="Give item now & create an unpaid IOU invoice in member's Easy Pay" onclick="handOutUnpaid('${i.id}')">Hand Out (IOU)</button>` : ""}
                   </div>
                 </td>
               </tr>
-            `)).join("")}
+            `).join("")}
           </tbody>
         </table>
       </div>
     </div>
 
-    <div class="card">
-      <h2>Recent Orders &amp; Unpaid Handouts</h2>
-      <div class="table-wrap" style="margin-top:10px">
-        <table>
-          <thead><tr><th>Order ID</th><th>Member</th><th>Item</th><th>Location</th><th>Amount</th><th>Status</th></tr></thead>
-          <tbody>
-            ${state.db.orders.map(o => `
-              <tr>
-                <td>${o.id}</td><td><strong>${o.personName}</strong></td><td>${o.item} (${o.size})</td>
-                <td>${o.location || "—"}</td><td>HK$${o.amountHkd}</td>
-                <td><span class="pill ${o.status.includes("Paid") ? "pill-green" : "pill-amber"}">${o.status}</span></td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
+    <div class="grid grid-2" style="align-items:start">
+      <div class="card">
+        <h3>Stock Adjustment History (With Reasons)</h3>
+        <div class="table-wrap" style="margin-top:8px">
+          <table>
+            <thead><tr><th>Time</th><th>Who</th><th>Item</th><th>Δ</th><th>Reason / Note</th></tr></thead>
+            <tbody>
+              ${(state.db.stockHistory || []).map(h => `
+                <tr><td><code>${h.ts}</code></td><td>${h.actor}</td><td><strong>${h.item}</strong></td><td><strong>${h.delta}</strong></td><td class="muted">${h.reason}</td></tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Recent Orders &amp; Unpaid Handouts (IOU)</h3>
+        <div class="table-wrap" style="margin-top:8px">
+          <table>
+            <thead><tr><th>Order</th><th>Member</th><th>Item</th><th>Amt</th><th>Status / Note</th></tr></thead>
+            <tbody>
+              ${state.db.orders.map(o => `
+                <tr>
+                  <td>${o.id}</td><td><strong>${o.personName}</strong></td><td>${o.item} (${o.size})</td>
+                  <td>HK$${o.amountHkd}</td>
+                  <td><span class="pill ${o.status.includes("Paid") ? "pill-green" : "pill-amber"}">${o.status}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   `;
@@ -1579,7 +2014,13 @@ function viewMemberProfile() {
         <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
           <h2 style="margin:0">My Profile, Athlete Info &amp; Forms</h2>
         </div>
-        <p><strong>Username:</strong> <code>${m.username}</code> · <strong>HKU UID:</strong> <code>${m.hkuUid}</code></p>
+        <div class="row-actions" style="gap:12px;margin-bottom:12px;align-items:center">
+          ${avatarHtml(m, 52)}
+          <div>
+            <div><strong>${m.name}</strong> · <code>${m.username}</code> · UID <code>${m.hkuUid}</code></div>
+            <div class="muted" style="font-size:12px;margin-top:2px">Official headshot managed internally by ExCo / Coach after your first practice.</div>
+          </div>
+        </div>
         <form onsubmit="saveMemberProfile(event)" style="margin-top:10px">
           <div class="form-group"><label>Emergency Contact</label><input id="mpEmerg" value="${m.emergencyContact}" required /></div>
           <div class="grid grid-2">
@@ -1596,9 +2037,11 @@ function viewMemberProfile() {
             <strong>Indemnity &amp; Health Waiver:</strong>
             <span class="pill ${m.waiverSigned ? 'pill-green' : 'pill-red'}">${m.waiverSigned ? 'Signed ✓' : 'Not Signed'}</span>
           </div>
-          ${!m.waiverSigned ? `<button class="btn btn-primary btn-sm" onclick="signWaiverNow()">Sign Waiver Now</button>` : ""}
+          ${m.waiverSigned
+            ? `<button class="btn btn-sm" onclick="viewMySignedWaiver()">📄 View My Signed Waiver</button>`
+            : `<button class="btn btn-primary btn-sm" onclick="signWaiverNow()">Sign Waiver Now</button>`}
         </div>
-        <p style="margin-top:8px"><strong>Under-18 Parent Consent:</strong> <span class="pill ${m.parentConsent === "pending" ? "pill-amber" : "pill-green"}">${m.parentConsent}</span></p>
+        ${m.isUnder18 ? `<p style="margin-top:8px"><strong>Under-18 Parent Consent:</strong> <span class="pill ${m.parentConsent === "pending" ? "pill-amber" : "pill-green"}">${m.parentConsent}</span></p>` : ""}
         <div class="checkbox-row" style="margin-top:10px">
           <input type="checkbox" ${m.optInNewsletter !== false ? "checked" : ""} onchange="toggleNewsletterOptIn()" />
           <span>Receive HKU Cheer Newsletter &amp; Marketing Broadcasts (uncheck to opt out anytime; essential training/fee notices still sent)</span>
@@ -1660,18 +2103,20 @@ function initials(name) {
 }
 
 function viewCrmPeople() {
-  const filters = ["All", "Class (Beginners)", "Team", "Under-18", "Active"];
+  const filters = ["All", "Class (Beginners)", "Team", "Competition Squad", "Under-18", "Active"];
   const q = state.peopleSearch.toLowerCase();
   const list = state.db.people.filter(p => {
-    if (q && !`${p.name} ${p.username} ${p.email} ${p.stuntRole}`.toLowerCase().includes(q)) return false;
+    const rolesStr = (p.stuntRoles || [p.stuntRole]).join(" ");
+    if (q && !`${p.name} ${p.username} ${p.email} ${rolesStr}`.toLowerCase().includes(q)) return false;
     if (state.peopleFilter === "Class (Beginners)") return p.group.includes("Class");
     if (state.peopleFilter === "Team") return p.group === "Team";
+    if (state.peopleFilter === "Competition Squad") return p.group === "Competition Squad";
     if (state.peopleFilter === "Under-18") return p.isUnder18;
     if (state.peopleFilter === "Active") return p.status === "active";
     return true;
   });
-  const canEdit = state.role === "committee" || state.role === "admin" || state.role === "coach";
-  const teamCount = state.db.people.filter(p => p.group === "Team").length;
+  const canEdit = state.role === "committee" || state.role === "admin" || state.role === "coach" || state.role === "exco" || state.role === "p_fin";
+  const teamCount = state.db.people.filter(p => p.group === "Team" || p.group === "Competition Squad").length;
   const classCount = state.db.people.filter(p => p.group.includes("Class")).length;
   const u18Pending = state.db.people.filter(p => p.isUnder18 && p.parentConsent === "pending").length;
 
@@ -1679,28 +2124,52 @@ function viewCrmPeople() {
   if (state.editPersonId) {
     const ep = state.db.people.find(x => x.id === state.editPersonId);
     if (ep) {
+      const epRoles = ep.stuntRoles && ep.stuntRoles.length ? ep.stuntRoles : [ep.stuntRole];
       modal = `
         <div class="modal-backdrop" onclick="if(event.target===this)closeEditPerson()">
           <div class="modal-box">
-            <h2 style="margin-bottom:4px">Manage ${ep.name}</h2>
-            <p class="muted">@${ep.username} · ${ep.email} · Emergency: ${ep.emergencyContact}</p>
-            <div class="form-group" style="margin-top:14px">
-              <label>Participation Level</label>
-              <select id="epGroup" class="search-input" style="width:100%">
-                ${["Soc Member", "Class (Beginners)", "Team", "Alumni"].map(g => `<option ${ep.group === g ? "selected" : ""}>${g}</option>`).join("")}
-              </select>
+            <div class="row-actions" style="gap:12px;align-items:center;margin-bottom:10px">
+              ${avatarHtml(ep, 48)}
+              <div>
+                <h2 style="margin:0">Manage ${ep.name}</h2>
+                <div class="muted" style="font-size:12.5px">@${ep.username} · ${ep.email}</div>
+                <label style="display:inline-block;margin-top:3px;font-size:12px;color:var(--primary);cursor:pointer;font-weight:700">
+                  📷 ${ep.photoUrl ? "Update Headshot (ExCo Only)" : "Upload Official Headshot (ExCo Only)"}
+                  <input type="file" accept="image/*" style="display:none" onchange="uploadProfilePhoto(event,'${ep.id}')" />
+                </label>
+              </div>
+            </div>
+            <div class="grid grid-2" style="margin-top:10px">
+              <div class="form-group">
+                <label>Participation Level</label>
+                <select id="epGroup" class="search-input" style="width:100%">
+                  ${["Soc Member", "Class (Beginners)", "Class (Invited to Team Trials)", "Team", "Competition Squad", "Alumni"].map(g => `<option ${ep.group === g ? "selected" : ""}>${g}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Account Status</label>
+                <select id="epStatus" class="search-input" style="width:100%">
+                  ${["active", "paused", "inactive", "alumni"].map(s => `<option ${ep.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                </select>
+              </div>
             </div>
             <div class="form-group">
-              <label>Account Status</label>
-              <select id="epStatus" class="search-input" style="width:100%">
-                ${["active", "paused", "inactive", "alumni"].map(s => `<option ${ep.status === s ? "selected" : ""}>${s}</option>`).join("")}
-              </select>
+              <label>Stunt Roles (Tick all that apply)</label>
+              <div class="row-actions" style="flex-wrap:wrap;gap:10px;margin-top:4px">
+                ${["Flyer", "Main Base", "Side Base", "Back Spot", "Front Spot"].map(r => `
+                  <label style="display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600">
+                    <input name="epRoles" type="checkbox" value="${r}" ${epRoles.includes(r) ? "checked" : ""} /> ${r}
+                  </label>
+                `).join("")}
+              </div>
             </div>
             <div class="form-group">
-              <label>Stunt Role</label>
-              <select id="epRole" class="search-input" style="width:100%">
-                ${["Base", "Flyer", "Back Spot", "TBC"].map(r => `<option ${ep.stuntRole === r ? "selected" : ""}>${r}</option>`).join("")}
-              </select>
+              <label>Emergency Contact (Name, Relationship &amp; Phone)</label>
+              <input id="epEmerg" class="search-input" style="width:100%" value="${ep.emergencyContact || ""}" placeholder="e.g. Mrs. Chan (Mother) · 9123 4567" />
+            </div>
+            <div class="form-group">
+              <label>Medical Notes / Allergies (Coach &amp; ExCo Safety)</label>
+              <input id="epMed" class="search-input" style="width:100%" value="${ep.medicalInfo || ""}" placeholder="e.g. Asthma, ankle sprain, none" />
             </div>
             ${ep.isUnder18 ? `
               <div class="form-group">
@@ -1751,11 +2220,11 @@ function viewCrmPeople() {
               <tr>
                 <td>
                   <div class="person-cell">
-                    <div class="avatar">${initials(p.name)}</div>
+                    ${avatarHtml(p, 34)}
                     <div><strong>${p.name}</strong><br/><span class="muted">@${p.username} · Since ${p.memberSince}</span></div>
                   </div>
                 </td>
-                <td><span class="pill ${p.group === "Team" ? "pill-red" : "pill-blue"}">${p.group}</span> <span class="muted">· ${p.stuntRole}</span></td>
+                <td><span class="pill ${p.group === "Competition Squad" || p.group === "Team" ? "pill-red" : "pill-blue"}">${p.group}</span> <span class="muted">· ${(p.stuntRoles || [p.stuntRole]).join(", ")}</span></td>
                 <td><span class="pill ${p.status === "active" ? "pill-green" : "pill-gray"}">${p.status}</span></td>
                 <td>${p.isUnder18 ? `<span class="pill ${p.parentConsent === "verified" ? "pill-green" : "pill-amber"}">U18 · ${p.parentConsent}</span>` : `<span class="muted">18+</span>`}</td>
                 <td><span class="pill ${p.nextRsvp === "yes" ? "pill-green" : p.nextRsvp === "no" ? "pill-red" : "pill-gray"}">${p.nextRsvp}</span></td>
@@ -1777,11 +2246,17 @@ window.saveEditPerson = (id) => {
   const p = state.db.people.find(x => x.id === id);
   p.group = document.getElementById("epGroup").value;
   p.status = document.getElementById("epStatus").value;
-  p.stuntRole = document.getElementById("epRole").value;
+  const checkedRoles = Array.from(document.querySelectorAll('input[name="epRoles"]:checked')).map(el => el.value);
+  p.stuntRoles = checkedRoles.length ? checkedRoles : ["Main Base"];
+  p.stuntRole = p.stuntRoles[0];
+  const emergEl = document.getElementById("epEmerg");
+  if (emergEl) p.emergencyContact = emergEl.value.trim() || "TBD";
+  const medEl = document.getElementById("epMed");
+  if (medEl) p.medicalInfo = medEl.value.trim() || "None";
   const cEl = document.getElementById("epConsent");
   if (cEl) p.parentConsent = cEl.value;
   state.editPersonId = null;
-  logAudit(state.userName || state.role, `Updated profile for ${p.name} (${p.group}, ${p.status})`);
+  logAudit(state.userName || state.role, `Updated profile for ${p.name} (${p.group}, ${p.stuntRoles.join("/")}, ${p.status})`);
   toast(`Saved changes for ${p.name}!`);
   render();
 };
@@ -1843,7 +2318,8 @@ function viewCrmFinance() {
           <span class="muted">Includes Fees, +$10/wk Late Fees (cap $50), Merch IOUs &amp; Shoe Rentals. Generally no refunds (special case-by-case).</span>
         </div>
         <div class="row-actions">
-          ${canApprove ? `<button class="btn btn-primary btn-sm" onclick="openCustomInvoiceModal()">+ Generate Custom Invoice</button>` : ""}
+          <button class="btn btn-primary btn-sm" onclick="openReimbSubmitModal()">+ Submit Reimbursement / Coach Payout</button>
+          ${canApprove ? `<button class="btn btn-sm" onclick="openCustomInvoiceModal()">+ Generate Custom Invoice</button>` : ""}
           <button class="btn btn-sm" onclick="exportCombinedOpsReport()">Export Bookings + Coach Payouts CSV</button>
           <button class="btn btn-sm" onclick="downloadSeasonCsv()">Export Season CSV</button>
         </div>
@@ -1877,33 +2353,75 @@ function viewCrmFinance() {
       <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
         <div>
           <h2 style="margin:0">Money Out — Reimbursements &amp; Coach Payroll (7-Day Month-End)</h2>
-          <span class="muted">7:00 AM LCSD court bookings, monthly coach hours, and supplies.</span>
+          <span class="muted">LCSD court bookings auto-apply configurable <strong>+${window._lcsdBonusPct ?? 5}%</strong> reimbursement rule (editable by Fin &amp; P). Upload proof, edit, or settle below.</span>
+        </div>
+        <div class="row-actions" style="gap:6px">
+          <button class="btn btn-sm" onclick="editLcsdBonusRule()">⚙️ LCSD Bonus: +${window._lcsdBonusPct ?? 5}%</button>
         </div>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Payee</th><th>Category</th><th>Description</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+          <thead><tr><th>Payee</th><th>Category</th><th>Description</th><th>Reimburse Amt</th><th>Status</th><th>Action</th></tr></thead>
           <tbody>
-            ${state.db.reimbursements.map(r => `
+            ${state.db.reimbursements.map(r => {
+              const pct = window._lcsdBonusPct ?? 5;
+              const finalAmt = r.category === "LCSD Court" ? Math.round(r.amountHkd * (1 + pct / 100) * 10) / 10 : r.amountHkd;
+              return `
               <tr>
                 <td><strong>${r.payee}</strong></td>
                 <td><span class="pill pill-gray">${r.category}</span></td>
-                <td>${r.desc} <span class="muted">(${r.month})</span></td>
-                <td><strong>HK$${r.amountHkd}</strong></td>
+                <td>${r.desc} <span class="muted">(${r.month})</span>${r.proofFile ? `<div style="font-size:11.5px;color:var(--green)">📎 ${r.proofFile}</div>` : ""}</td>
+                <td>
+                  <strong>HK$${finalAmt}</strong>
+                  ${r.category === "LCSD Court" ? `<div class="muted" style="font-size:11px">Slip HK$${r.amountHkd} + ${pct}%</div>` : ""}
+                </td>
                 <td><span class="pill ${r.status === "Paid" ? "pill-green" : "pill-amber"}">${r.status}</span></td>
                 <td>
-                  ${r.status === "Paid"
-                    ? `<span class="muted">Settled</span>`
-                    : `<button class="btn btn-sm" onclick="markReimbPaid('${r.id}')">Mark Paid</button>`}
+                  <div class="row-actions" style="gap:5px;flex-wrap:wrap">
+                    <label class="btn btn-sm" style="cursor:pointer;margin:0">📎 Proof<input type="file" accept="image/*,.pdf" style="display:none" onchange="uploadReimbProof(event,'${r.id}')" /></label>
+                    <button class="btn btn-sm" onclick="editReimbAmount('${r.id}')">✏️ Edit</button>
+                    ${r.status === "Paid"
+                      ? `<span class="muted" style="font-size:12px">Settled</span>`
+                      : `<button class="btn btn-primary btn-sm" onclick="markReimbPaid('${r.id}')">Mark Paid</button>`}
+                  </div>
                 </td>
-              </tr>
-            `).join("")}
+              </tr>`;
+            }).join("")}
           </tbody>
         </table>
       </div>
     </div>
   `;
 }
+
+window._lcsdBonusPct = 5;
+window.editLcsdBonusRule = () => {
+  const val = prompt("Set LCSD Court Reimbursement Bonus % (Fin & P setting):", String(window._lcsdBonusPct ?? 5));
+  if (val === null || isNaN(Number(val))) return;
+  window._lcsdBonusPct = Math.max(0, Number(val));
+  logAudit(state.userName || "Fin / P", `Updated LCSD court reimbursement bonus rule to +${window._lcsdBonusPct}%`, "Finance");
+  toast(`LCSD reimbursement rule updated to +${window._lcsdBonusPct}%!`);
+  render();
+};
+window.uploadReimbProof = (e, id) => {
+  const f = e.target.files && e.target.files[0];
+  const r = state.db.reimbursements.find(x => x.id === id);
+  if (!f || !r) return;
+  r.proofFile = f.name;
+  logAudit(state.userName || "Fin", `Uploaded reimbursement proof (${f.name}) for ${r.id} (${r.payee})`, "Finance");
+  toast(`Uploaded proof "${f.name}" for ${r.payee}!`);
+  render();
+};
+window.editReimbAmount = (id) => {
+  const r = state.db.reimbursements.find(x => x.id === id);
+  if (!r) return;
+  const newAmt = prompt(`Edit base slip amount (HK$) for ${r.payee} (${r.desc}):`, String(r.amountHkd));
+  if (newAmt === null || isNaN(Number(newAmt))) return;
+  r.amountHkd = Number(newAmt);
+  logAudit(state.userName || "Fin", `Edited reimbursement ${r.id} amount to HK$${r.amountHkd}`, "Finance");
+  toast(`Updated ${r.id} to HK$${r.amountHkd}!`);
+  render();
+};
 
 window.openCustomInvoiceModal = () => {
   showModal(`
@@ -2141,6 +2659,66 @@ window.approveAiPoll = (id) => {
   render();
 };
 
+window._stuntBoard = window._stuntBoard || [
+  { id: "G1", name: "Stunt Group 1 (Extension / Lib)", members: [{ pid: "P002", dup: false }, { pid: "P001", dup: false }, { pid: "P003", dup: false }] },
+  { id: "G2", name: "Stunt Group 2 (Prep / Toss)", members: [{ pid: "P004", dup: false }, { pid: "P001", dup: true }] },
+  { id: "G3", name: "Stunt Group 3 (Beginners)", members: [] }
+];
+window._dragChip = null;
+
+function roleChipStyle(role, dup) {
+  const map = {
+    "Flyer": "background:#fee2e2;color:#991b1b;border-color:#fca5a5",
+    "Main Base": "background:#dbeafe;color:#1e40af;border-color:#93c5fd",
+    "Side Base": "background:#ccfbf1;color:#115e59;border-color:#5eead4",
+    "Back Spot": "background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe"
+  };
+  const base = map[role] || "background:#f4f4f5;color:#27272a;border-color:#d4d4d8";
+  return dup ? `${base};box-shadow:0 0 0 2px #f59e0b` : base;
+}
+
+window.stuntDragStart = (pid, fromGid, idx) => { window._dragChip = { pid, fromGid, idx }; };
+window.stuntDrop = (toGid) => {
+  const c = window._dragChip;
+  if (!c) return;
+  if (c.fromGid !== "POOL") {
+    const src = window._stuntBoard.find(g => g.id === c.fromGid);
+    if (src) src.members.splice(c.idx, 1);
+  }
+  if (toGid !== "POOL") {
+    const dst = window._stuntBoard.find(g => g.id === toGid);
+    if (dst) dst.members.push({ pid: c.pid, dup: false });
+  }
+  window._dragChip = null;
+  render();
+};
+window.stuntMoveSelect = (pid, fromGid, idx, toGid) => {
+  if (!toGid) return;
+  window._dragChip = { pid, fromGid, idx };
+  window.stuntDrop(toGid);
+};
+window.stuntDuplicate = (pid, toGid) => {
+  const dst = window._stuntBoard.find(g => g.id === toGid) || window._stuntBoard[0];
+  if (!dst) return;
+  dst.members.push({ pid, dup: true });
+  toast("Duplicated athlete with ★ badge!");
+  render();
+};
+window.stuntRemoveChip = (gid, idx) => {
+  const g = window._stuntBoard.find(x => x.id === gid);
+  if (g) g.members.splice(idx, 1);
+  render();
+};
+window.addStuntGroup = () => {
+  const n = window._stuntBoard.length + 1;
+  window._stuntBoard.push({ id: "G" + n, name: `Stunt Group ${n}`, members: [] });
+  render();
+};
+window.saveStuntPlan = () => {
+  logAudit("Coach / ExCo", `Saved Stunt Group Plan (${window._stuntBoard.length} groups) linked to ${state.db.attendance.sessionDate} attendance`, "Coaching");
+  toast("Stunt group plan saved with today's attendance!");
+};
+
 function viewCrmAttendance() {
   const counts = { present: 0, late: 0, excused: 0, absent: 0 };
   state.db.people.forEach(p => {
@@ -2149,8 +2727,8 @@ function viewCrmAttendance() {
   });
   const unmarked = state.db.people.length - (counts.present + counts.late + counts.excused + counts.absent);
   const confirmed = state.db.people.filter(p => p.nextRsvp === "yes");
-  const byRole = (r) => confirmed.filter(p => (p.stuntRoles || [p.stuntRole]).includes(r));
-  const flyers = byRole("Flyer"), mainBases = byRole("Main Base"), sideBases = byRole("Side Base"), backs = byRole("Back Spot");
+  const placedPids = new Set(window._stuntBoard.flatMap(g => g.members.map(m => m.pid)));
+  const poolPeople = state.db.people.filter(p => !placedPids.has(p.id));
 
   return `
     <div class="grid grid-4" style="margin-bottom:16px">
@@ -2160,16 +2738,65 @@ function viewCrmAttendance() {
       <div class="card"><div class="muted">Not Marked</div><div class="kpi-val" style="color:var(--muted)">${unmarked}</div></div>
     </div>
 
-    <div class="card" style="margin-bottom:16px;background:var(--bg)">
-      <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
-        <strong>📋 RSVP Stunt-Role Planning (RSVP DDL: 15 Dec 23:59)</strong>
-        <span class="muted" style="font-size:12px">Multi-role athletes counted in each role they can stunt</span>
+    <div class="card" style="margin-bottom:16px">
+      <div class="row-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+        <div>
+          <h3 style="margin:0">Interactive Stunt Group Board (Drag &amp; Drop or Tap to Move)</h3>
+          <div class="muted" style="font-size:12.5px">Color-coded by role · <span style="color:#991b1b;font-weight:700">Flyer</span> · <span style="color:#1e40af;font-weight:700">Main Base</span> · <span style="color:#115e59;font-weight:700">Side Base</span> · <span style="color:#6b21a8;font-weight:700">Back Spot</span> · <span style="color:#b45309;font-weight:700">★ = Duplicated across groups</span></div>
+        </div>
+        <div class="row-actions" style="gap:6px">
+          <button class="btn btn-sm" onclick="addStuntGroup()">+ Add Group</button>
+          <button class="btn btn-primary btn-sm" onclick="saveStuntPlan()">💾 Save Stunt Plan</button>
+        </div>
       </div>
-      <div class="grid grid-4">
-        <div><strong>Flyers (${flyers.length})</strong><div class="muted" style="font-size:12px">${flyers.map(p => `${p.name} (${p.votedAt || "—"})`).join("<br/>") || "None"}</div></div>
-        <div><strong>Main Bases (${mainBases.length})</strong><div class="muted" style="font-size:12px">${mainBases.map(p => `${p.name} (${p.votedAt || "—"})`).join("<br/>") || "None"}</div></div>
-        <div><strong>Side Bases (${sideBases.length})</strong><div class="muted" style="font-size:12px">${sideBases.map(p => `${p.name} (${p.votedAt || "—"})`).join("<br/>") || "None"}</div></div>
-        <div><strong>Back Spots (${backs.length})</strong><div class="muted" style="font-size:12px">${backs.map(p => `${p.name} (${p.votedAt || "—"})`).join("<br/>") || "None"}</div></div>
+
+      <div class="notice" style="margin-bottom:12px;font-size:12.5px">
+        <strong>✨ Smart Pairing Suggestions (from Last Session · Thu 10 Dec):</strong>
+        Jamie Lam (Flyer) + Alex Chan (Main Base) + Taylor Ng (Back Spot) hit <strong>First Clean Lib</strong> together last session · Recommended to keep paired in Group 1.
+      </div>
+
+      <div ondragover="event.preventDefault()" ondrop="stuntDrop('POOL')" style="padding:10px 12px;border:1.5px dashed var(--border);border-radius:10px;background:var(--bg);margin-bottom:12px">
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:8px">UNASSIGNED POOL (${poolPeople.length}) — Drag into a stunt group below</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          ${poolPeople.map(p => `
+            <div draggable="true" ondragstart="stuntDragStart('${p.id}','POOL',0)" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid;cursor:grab;font-size:12.5px;font-weight:600;${roleChipStyle(p.stuntRole, false)}">
+              ${avatarHtml(p, 22)}
+              <span>${p.name} <small>(${p.stuntRole})</small></span>
+              <select onchange="stuntMoveSelect('${p.id}','POOL',0,this.value)" style="font-size:11px;padding:1px 4px;border-radius:6px;border:1px solid rgba(0,0,0,0.15);background:rgba(255,255,255,0.8)">
+                <option value="">Move→</option>
+                ${window._stuntBoard.map(g => `<option value="${g.id}">${g.id}</option>`).join("")}
+              </select>
+            </div>
+          `).join("") || `<span class="muted" style="font-size:12px">Everyone is assigned to a stunt group!</span>`}
+        </div>
+      </div>
+
+      <div class="grid grid-3" style="gap:12px">
+        ${window._stuntBoard.map(g => `
+          <div ondragover="event.preventDefault()" ondrop="stuntDrop('${g.id}')" style="padding:12px;border:1.5px solid var(--border);border-radius:12px;background:#fafafa;min-height:130px">
+            <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
+              <strong style="font-size:13.5px">${g.name}</strong>
+              <span class="pill pill-gray">${g.members.length}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              ${g.members.map((m, idx) => {
+                const p = state.db.people.find(x => x.id === m.pid);
+                if (!p) return "";
+                return `
+                  <div draggable="true" ondragstart="stuntDragStart('${p.id}','${g.id}',${idx})" style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 9px;border-radius:10px;border:1px solid;cursor:grab;font-size:12px;font-weight:600;${roleChipStyle(p.stuntRole, m.dup)}">
+                    <div style="display:flex;align-items:center;gap:6px">
+                      ${avatarHtml(p, 22)}
+                      <span>${m.dup ? "★ " : ""}${p.name} <small style="opacity:0.8">(${p.stuntRole})</small></span>
+                    </div>
+                    <div style="display:flex;gap:4px">
+                      <button type="button" title="Duplicate to another group" onclick="stuntDuplicate('${p.id}','${window._stuntBoard.find(x => x.id !== g.id)?.id || g.id}')" style="border:none;background:rgba(255,255,255,0.7);border-radius:6px;padding:1px 5px;font-size:11px;cursor:pointer;font-weight:700">+★</button>
+                      <button type="button" title="Remove" onclick="stuntRemoveChip('${g.id}',${idx})" style="border:none;background:rgba(255,255,255,0.7);border-radius:6px;padding:1px 5px;font-size:11px;cursor:pointer">×</button>
+                    </div>
+                  </div>`;
+              }).join("") || `<div class="muted" style="font-size:12px;padding:12px 0;text-align:center">Drop athletes here</div>`}
+            </div>
+          </div>
+        `).join("")}
       </div>
     </div>
 
@@ -2191,7 +2818,10 @@ function viewCrmAttendance() {
         return `
           <div class="att-card ${st ? "st-" + st : ""}">
             <div class="person-cell">
-              <div class="avatar">${initials(p.name)}</div>
+              <label title="Click to upload/update photo" style="cursor:pointer;display:flex">
+                ${avatarHtml(p, 38)}
+                <input type="file" accept="image/*" style="display:none" onchange="uploadProfilePhoto(event,'${p.id}')" />
+              </label>
               <div>
                 <strong>${p.name}</strong> <span class="pill pill-gray" style="margin-left:4px">${p.stuntRole}</span> ${state.role !== "coach" ? `<span class="muted" style="font-size:12px">UID: ${p.hkuUid || "—"} (${p.membershipType || "Full"})</span>` : ""}
                 <div class="muted">${p.group} · Status: <strong>${p.availabilityStatus || "Active"}</strong> · RSVP: <strong>${p.nextRsvp}</strong></div>
@@ -2206,13 +2836,17 @@ function viewCrmAttendance() {
           </div>`;
       }).join("")}
     </div>
+  `;
+}
 
-    ${state.role !== "coach" ? `
-    <div class="card" style="margin-top:18px">
-      <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+function viewCrmCcso() {
+  return `
+    <div class="card">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:14px;flex-wrap:wrap">
         <div>
-          <h3 style="margin:0">CCSO / CEDARS Funding Packet Checklist</h3>
-          <span class="muted">Bridge to <code>hkucheer@gmail.com</code> Google Drive (<code>00 | Administration and CCSO Requirements</code>)</span>
+          <span class="pill pill-red">GEN SEC &amp; GOVERNANCE</span>
+          <h2 style="margin:6px 0 4px">CCSO / CEDARS Funding Packet &amp; Compliance</h2>
+          <span class="muted">Bridge to <code>hkucheer@gmail.com</code> Google Drive (<code>00 | Administration and CCSO Requirements</code>). Moved out of Attendance for clean governance.</span>
         </div>
         <div class="row-actions" style="gap:6px">
           <button class="btn btn-sm" onclick="exportCcsoCsv()">Download CCSO Attendance CSV</button>
@@ -2220,14 +2854,60 @@ function viewCrmAttendance() {
         </div>
       </div>
       ${state.db.ccsoChecklist.map(c => `
-        <div class="checkbox-row" style="margin:6px 0">
+        <div class="checkbox-row" style="margin:8px 0">
           <input type="checkbox" ${c.done ? "checked" : ""} onchange="toggleCcso('${c.id}')" />
           <span style="${c.done ? "text-decoration:line-through;color:var(--muted)" : ""}">${c.item}</span>
         </div>
       `).join("")}
-    </div>` : ""}
+    </div>
   `;
 }
+
+window.openReimbSubmitModal = () => {
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">Submit Reimbursement / Coach Payout</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <p class="muted" style="font-size:13px;margin-bottom:12px">ExCo, Coaches, or teammates can log an expense or coach payout record with receipt for Fin Sec review.</p>
+    <form onsubmit="submitReimbursement(event)">
+      <div class="grid grid-2">
+        <div class="form-group"><label>Payee Name *</label><input id="rmPayee" required value="${state.userName || ""}" placeholder="e.g. Coach Fishball / Chris Wong" /></div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="rmCat" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+            <option>Coach Payroll</option><option>LCSD Court</option><option>Supplies / Merch</option><option>Event / Social</option><option>Teammate Reimbursement</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>Amount (HK$) *</label><input id="rmAmt" type="number" required placeholder="e.g. 500" /></div>
+        <div class="form-group"><label>Receipt / Proof (Optional)</label><input id="rmFile" type="file" accept="image/*,.pdf" /></div>
+      </div>
+      <div class="form-group"><label>Description / Purpose *</label><input id="rmDesc" required placeholder="e.g. Dec 17 Thu Training 2 hrs @ $250/hr" /></div>
+      <div class="row-actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-sm" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Submit Record</button>
+      </div>
+    </form>
+  `, { lockBackdrop: true });
+};
+
+window.submitReimbursement = (e) => {
+  e.preventDefault();
+  const payee = document.getElementById("rmPayee").value.trim();
+  const category = document.getElementById("rmCat").value;
+  const amountHkd = Number(document.getElementById("rmAmt").value) || 0;
+  const desc = document.getElementById("rmDesc").value.trim();
+  state.db.reimbursements.unshift({
+    id: "RMB-" + (state.db.reimbursements.length + 1).toString().padStart(2, "0"),
+    payee, category, desc, amountHkd, status: "Pending", month: "Dec 2026"
+  });
+  logAudit(payee, `Submitted ${category} record: ${desc} (HK$${amountHkd})`, "Finance");
+  closeModal();
+  toast("Reimbursement / payout record submitted for Fin Sec!");
+  render();
+};
 
 window.toggleCcso = (id) => {
   const c = state.db.ccsoChecklist.find(x => x.id === id);
@@ -2389,37 +3069,61 @@ window.toggleDdlFlag = (id) => {
   render();
 };
 
+window._growthDetail = "quiet";
 function viewCrmGrowth() {
-  const active = state.db.people.filter(p => p.availabilityStatus === "Active").length;
+  const activeList = state.db.people.filter(p => p.availabilityStatus === "Active");
   const quiet = state.db.people.filter(p => p.availabilityStatus !== "Active" || p.nextRsvp === "no" || p.nextRsvp === "unconfirmed");
-  const unpaidCount = state.db.invoices.filter(i => i.status !== "verified_paid").length;
+  const unpaidInvs = state.db.invoices.filter(i => i.status !== "verified_paid");
+  const detailHtml = window._growthDetail === "unpaid"
+    ? `<div class="card" style="margin-bottom:16px;border-left:4px solid var(--primary)">
+        <h3 style="margin:0 0 8px">Unpaid Sign-Ups &amp; Fees (${unpaidInvs.length}) — Owner: Fin Sec (Jacky)</h3>
+        ${unpaidInvs.map(i => `
+          <div class="att-row" style="padding:8px 0;border-bottom:1px solid var(--border)">
+            <div><strong>${i.personName}</strong> · ${i.feeType} (<strong>HK$${i.amountHkd}</strong>) · <code>${i.uniqueRef}</code></div>
+            <span class="muted" style="font-size:12px">Next step: Send PayMe reminder via WhatsApp</span>
+          </div>`).join("") || `<div class="muted">All fees settled!</div>`}
+      </div>`
+    : window._growthDetail === "active"
+    ? `<div class="card" style="margin-bottom:16px;border-left:4px solid var(--green)">
+        <h3 style="margin:0 0 8px">Active Roster (${activeList.length}) — Owner: TeamCo</h3>
+        <div class="muted" style="font-size:13px">${activeList.map(p => `${p.name} (${p.group})`).join(" · ")}</div>
+      </div>`
+    : "";
+
   return `
     <div class="grid grid-3" style="margin-bottom:16px">
-      <div class="card"><div class="muted">Active Roster</div><div class="kpi-val" style="color:var(--green)">${active} / ${state.db.people.length}</div></div>
-      <div class="card"><div class="muted">Quiet / Needs Nudge</div><div class="kpi-val" style="color:var(--amber)">${quiet.length}</div></div>
-      <div class="card"><div class="muted">Unpaid Sign-Ups / Fees</div><div class="kpi-val" style="color:var(--primary)">${unpaidCount}</div></div>
+      <div class="card" style="cursor:pointer;${window._growthDetail === 'active' ? 'outline:2px solid var(--green)' : ''}" onclick="window._growthDetail='active';render()">
+        <div class="muted">Active Roster (Click for details)</div><div class="kpi-val" style="color:var(--green)">${activeList.length} / ${state.db.people.length}</div>
+      </div>
+      <div class="card" style="cursor:pointer;${window._growthDetail === 'quiet' ? 'outline:2px solid var(--amber)' : ''}" onclick="window._growthDetail='quiet';render()">
+        <div class="muted">Quiet / Needs Nudge (Click)</div><div class="kpi-val" style="color:var(--amber)">${quiet.length}</div>
+      </div>
+      <div class="card" style="cursor:pointer;${window._growthDetail === 'unpaid' ? 'outline:2px solid var(--primary)' : ''}" onclick="window._growthDetail='unpaid';render()">
+        <div class="muted">Unpaid Sign-Ups / Fees (Click)</div><div class="kpi-val" style="color:var(--primary)">${unpaidInvs.length}</div>
+      </div>
     </div>
+    ${detailHtml}
 
     <div class="grid grid-2" style="align-items:start">
       <div class="card">
-        <h2>TeamCo — Retention &amp; Nudge Lost Teammates</h2>
-        <p class="muted">Gentle human check-ins for teammates on hiatus or who haven't RSVP'd.</p>
+        <h2>TeamCo — Retention &amp; Check-In Queue</h2>
+        <p class="muted">Owner: <strong>Team Coordinator</strong>. Text quiet/hiatus teammates on WhatsApp, then record a check-in note below so ExCo knows their status.</p>
         ${quiet.map(p => `
           <div class="att-row" style="padding:10px 0;border-bottom:1px solid var(--border)">
             <div>
               <strong>${p.name}</strong> <span class="pill pill-amber">${p.availabilityStatus}</span>
-              <div class="muted" style="font-size:12px">${p.group} · Last RSVP: ${p.nextRsvp}</div>
+              <div class="muted" style="font-size:12px">${p.group} · Last RSVP: ${p.nextRsvp}${p.lastCheckInNote ? ` · Note: <em>${p.lastCheckInNote}</em>` : ""}</div>
             </div>
-            <button class="btn btn-sm" onclick="nudgeTeammate('${p.name}')">💬 Nudge / Check-In</button>
+            <button class="btn btn-sm" onclick="nudgeTeammate('${p.name}')">📝 Record Check-In Note</button>
           </div>
         `).join("")}
       </div>
 
       <div class="card">
         <h2>TeamCo — Create New Event / Interest Sensing</h2>
-        <p class="muted">Launch a new Social, Camp, or Special Training sensing poll for members.</p>
+        <p class="muted">Include details, optional past recap link, or voting options (e.g. Party Room vs Pizza Party).</p>
         <form onsubmit="createSensingEvent(event)" style="margin-top:10px">
-          <div class="form-group"><label>Event Title</label><input id="evTitle" required placeholder="e.g. Spring Boat Party Sensing" /></div>
+          <div class="form-group"><label>Event Title</label><input id="evTitle" required placeholder="e.g. Spring Boat Party / Pizza Party Sensing" /></div>
           <div class="grid grid-2">
             <div class="form-group"><label>Date</label><input id="evDate" type="date" required value="2027-01-15" /></div>
             <div class="form-group">
@@ -2429,6 +3133,7 @@ function viewCrmGrowth() {
               </select>
             </div>
           </div>
+          <div class="form-group"><label>Sensing Options / Details (Optional)</label><input id="evOpts" placeholder="e.g. Party Room vs Pizza Party · Central / Causeway Bay" /></div>
           <button class="btn btn-primary btn-sm" type="submit">Publish Sensing Event</button>
         </form>
       </div>
@@ -2437,8 +3142,13 @@ function viewCrmGrowth() {
 }
 
 window.nudgeTeammate = (name) => {
-  logAudit(state.userName || "TeamCo", `Logged retention check-in / nudge for ${name}`, "Ops");
-  toast(`Logged friendly check-in for ${name}!`);
+  const note = prompt(`Record Check-In Note for ${name} (e.g. 'Busy with midterms, returning next Thu'):`, "Texted on WhatsApp — checking in!");
+  if (note === null) return;
+  const p = state.db.people.find(x => x.name === name);
+  if (p) p.lastCheckInNote = note.trim();
+  logAudit(state.userName || "TeamCo", `Recorded check-in note for ${name}: "${note.trim()}"`, "Ops");
+  toast(`Saved check-in note for ${name}!`);
+  render();
 };
 
 window.createSensingEvent = (e) => {
@@ -2460,8 +3170,14 @@ window.createSensingEvent = (e) => {
 function viewCrmPublicCms() {
   return `
     <div class="card" style="margin-bottom:18px">
-      <h2>Public Site &amp; News Editor (Pub / P / Admin)</h2>
-      <p class="muted">Publish new public announcements or add good photos &amp; events to the Public News / History pages. (Layout &amp; code remain with Webmaster / Admin.)</p>
+      <div class="row-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+        <h2 style="margin:0">Public Site &amp; News Editor (Pub / P / Admin)</h2>
+        <div class="row-actions" style="gap:8px">
+          <button class="btn btn-sm" type="button" onclick="navigator.clipboard?.writeText(location.origin + '/partners/#partners-quote');toast('Copied Partner Quote Link: /partners/#partners-quote')">📋 Copy Partner Quote Link</button>
+          <button class="btn btn-sm" type="button" onclick="navigator.clipboard?.writeText(location.origin + '/join/');toast('Copied Join Us Link: /join/')">📋 Copy Join Link</button>
+        </div>
+      </div>
+      <p class="muted">Publish new public announcements or grab direct share links for event organizers and new sign-ups. (Layout &amp; code remain with Webmaster / Admin.)</p>
       <form onsubmit="publishPublicNews(event)" style="margin-top:12px">
         <div class="grid grid-2">
           <div class="form-group"><label>Headline</label><input id="pnTitle" required placeholder="e.g. 2027 Spring Taster Registration Open!" /></div>
@@ -2478,15 +3194,74 @@ function viewCrmPublicCms() {
     </div>
 
     <div class="card">
-      <h3>Live Public News Posts (${state.db.publicNews.length})</h3>
+      <h3>Live Public News Posts (${state.db.publicNews.length}) — Click Any Post to Edit</h3>
       ${state.db.publicNews.map(n => `
-        <div class="att-row" style="padding:10px 0;border-bottom:1px solid var(--border)">
-          <div><span class="pill pill-red">${n.tag}</span> <strong>${n.title}</strong> <span class="muted">(${n.date})</span></div>
+        <div class="att-row" style="padding:12px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <span class="pill pill-red">${n.tag}</span> <strong>${n.title}</strong> <span class="muted">(${n.date})</span>
+            <div class="muted" style="font-size:12.5px;margin-top:3px">${(n.body || "").slice(0, 110)}...</div>
+          </div>
+          <button class="btn btn-sm" onclick="openEditNewsModal('${n.id}')">✏️ Edit Post</button>
         </div>
       `).join("")}
     </div>
   `;
 }
+
+window.openEditNewsModal = (newsId) => {
+  const n = state.db.publicNews.find(x => x.id === newsId);
+  if (!n) return;
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">Edit Live News Post</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <form onsubmit="saveEditedNews(event,'${n.id}')">
+      <div class="form-group"><label>Headline</label><input id="enTitle" required value="${n.title.replace(/"/g, "&quot;")}" /></div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label>Tag</label>
+          <select id="enTag" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+            ${["Showcase", "Recruitment", "Competition", "History Photo", "Social"].map(t => `<option ${n.tag === t ? "selected" : ""}>${t}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group"><label>Date</label><input id="enDate" required value="${n.date}" /></div>
+      </div>
+      <div class="form-group">
+        <label>Cover Photo (Upload or keep current)</label>
+        <input id="enPhoto" type="file" accept="image/*" />
+      </div>
+      <div class="form-group">
+        <label>Content &amp; Formatting</label>
+        <div class="row-actions" style="gap:4px;margin-bottom:6px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" onclick="document.execCommand('bold')"><b>B</b></button>
+          <button type="button" class="btn btn-sm" onclick="document.execCommand('italic')"><i>I</i></button>
+          <button type="button" class="btn btn-sm" onclick="document.execCommand('foreColor',false,'#f31a1a')" style="color:#f31a1a;font-weight:700">Red</button>
+          <button type="button" class="btn btn-sm" onclick="document.execCommand('insertUnorderedList')">• List</button>
+        </div>
+        <div id="enBody" contenteditable="true" style="min-height:95px;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;line-height:1.55">${n.body}</div>
+      </div>
+      <div class="row-actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-sm" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Save Changes</button>
+      </div>
+    </form>
+  `, { lockBackdrop: true });
+};
+
+window.saveEditedNews = (e, newsId) => {
+  e.preventDefault();
+  const n = state.db.publicNews.find(x => x.id === newsId);
+  if (!n) return;
+  n.title = document.getElementById("enTitle").value.trim();
+  n.tag = document.getElementById("enTag").value;
+  n.date = document.getElementById("enDate").value.trim();
+  n.body = document.getElementById("enBody").innerHTML.trim();
+  logAudit(state.userName || "Pub / P", `Edited live news post: "${n.title}"`, "Ops");
+  closeModal();
+  toast("Live news post updated!");
+  render();
+};
 
 window.publishPublicNews = (e) => {
   e.preventDefault();
@@ -2501,11 +3276,11 @@ window.publishPublicNews = (e) => {
 };
 
 function viewCrmRoles() {
-  const roles = ["Member", "Coach", "Court Helper", "ExCo — Pub", "ExCo — TeamCo", "ExCo — Gen", "P / Fin", "Admin / Webmaster"];
+  const roles = ["Member", "Coach", "Court Helper", "ExCo — Pub", "ExCo — TeamCo", "ExCo — Gen Sec", "Financial Secretary (Fin)", "President (P)", "Admin / Webmaster"];
   return `
     <div class="card" style="margin-bottom:18px">
-      <h2>Assign Roles &amp; Access (P / Admin)</h2>
-      <p class="muted">Permissions follow the assigned role automatically — makes June handover ("過莊") a 2-minute task.</p>
+      <h2>Assign Roles &amp; Access (President / Admin Only)</h2>
+      <p class="muted"><strong>President (P)</strong> manages role assignments; <strong>Financial Secretary (Fin)</strong> manages payments, fee structure, reimbursements &amp; coach payouts (cannot edit roles). Makes June handover ("過莊") a 2-minute task.</p>
       <div class="table-wrap" style="margin-top:10px">
         <table>
           <thead><tr><th>Person</th><th>HKU UID</th><th>Current Role</th><th>Change Role</th></tr></thead>
@@ -2609,32 +3384,39 @@ window.sendBroadcast = (e) => {
 
 function viewCrmAudit() {
   const filters = ["All", "Flagged", "Booking", "Stock", "Finance", "Ops"];
-  const processOpts = ["Normal", "🚩 Flagged", "In Progress", "Resolved ✓"];
+  const processOpts = [
+    "Normal",
+    "🚩 Flagged — For Checking",
+    "🚩 Flagged — Needs P/Fin Approval",
+    "🚩 Flagged — Follow-Up Needed",
+    "⏳ In Progress",
+    "✅ Resolved"
+  ];
   const logs = state.db.auditLog.filter(a => {
-    const st = a.processStatus || (a.flagged ? "🚩 Flagged" : "Normal");
+    const st = a.processStatus || (a.flagged ? "🚩 Flagged — For Checking" : "Normal");
     if (state.auditFilter === "All") return true;
-    if (state.auditFilter === "Flagged") return st === "🚩 Flagged" || st === "In Progress";
+    if (state.auditFilter === "Flagged") return st.startsWith("🚩") || st.startsWith("⏳");
     return a.category === state.auditFilter;
   });
   return `
     <div class="card">
       <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
         <div>
-          <h2 style="margin:0">ExCo History, Process Status &amp; Remarks</h2>
-          <span class="muted">Track who changed what &amp; who booked what — set a <strong>Process Status</strong> and add a <strong>Remark</strong> for follow-up.</span>
+          <h2 style="margin:0">ExCo History, Flag Status &amp; Remarks</h2>
+          <span class="muted">Track who changed what &amp; who booked what — pick a specific <strong>Flag Status</strong> (For Checking / Needs P-Fin / Follow-Up) and add a <strong>Remark</strong>.</span>
         </div>
       </div>
       <div class="row-actions" style="margin-bottom:14px;flex-wrap:wrap">
-        ${filters.map(f => `<button class="btn btn-sm ${state.auditFilter === f ? 'btn-primary' : ''}" onclick="setAuditFilter('${f}')">${f === 'Flagged' ? '🚩 Flagged / In Progress' : f}</button>`).join("")}
+        ${filters.map(f => `<button class="btn btn-sm ${state.auditFilter === f ? 'btn-primary' : ''}" onclick="setAuditFilter('${f}')">${f === 'Flagged' ? '🚩 Active Flags' : f}</button>`).join("")}
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Time</th><th>Who</th><th>What Changed / Booked</th><th>Process Status</th><th>Remark</th></tr></thead>
+          <thead><tr><th>Time</th><th>Who</th><th>What Changed / Booked</th><th>Flag / Process Status</th><th>Remark</th></tr></thead>
           <tbody>
             ${logs.map(a => {
-              const st = a.processStatus || (a.flagged ? "🚩 Flagged" : "Normal");
+              const st = a.processStatus || (a.flagged ? "🚩 Flagged — For Checking" : "Normal");
               return `
-                <tr style="${st === '🚩 Flagged' ? 'background:var(--primary-soft)' : ''}">
+                <tr style="${st.startsWith('🚩') ? 'background:var(--primary-soft)' : ''}">
                   <td><code>${a.ts}</code></td>
                   <td><strong>${a.actor}</strong><br/><span class="pill pill-gray" style="font-size:11px">${a.category || "Ops"}</span></td>
                   <td>${a.action}${a.remark ? `<div style="margin-top:4px;font-size:12px;color:var(--primary)"><strong>Remark:</strong> ${a.remark}</div>` : ""}</td>
@@ -2693,3 +3475,90 @@ render();
 if (location.hash === "#partners-quote") {
   setTimeout(() => document.getElementById("partnerQuoteCard")?.scrollIntoView({ behavior: "smooth" }), 80);
 }
+
+/* === Role-Aware Mini Chatbot (Public / Teammate / ExCo Ops) === */
+const BOT_KB = [
+  { scope: "public", keys: ["join", "beginner", "experience", "chur", "commitment", "class"], ans: "Everyone starts in Thursday Class (1×/week, totally manageable around HKU workload — not chur unless you want to step up to Team or Competition Squad!). Standard off-season membership is HK$70. Head to Join Us to sign up!" },
+  { scope: "public", keys: ["showcase", "partner", "book", "quote", "ceiling", "event"], ans: "To book HKU Cheerleading Society for a showcase or brand collab, visit For Business & Partners (/partners/). We generally need 3–4 weeks notice (subject to performance structure) and a flat floor with 4–5m ceiling height." },
+  { scope: "public", keys: ["name", "motto", "slogan", "ace", "chinese"], ans: "Our official name is HKU Cheerleading Society (香港大學競技啦啦隊學會), abbreviated HKU Cheer / HKU Cheerleading / 港大競啦. Our motto is 'Keep The Faith, Be The ACE'!" },
+  { scope: "member", keys: ["pay", "payme", "fps", "bank", "bochk", "cash", "jacky"], ans: "PayMe / FPS: 67173754 · BOCHK: 012-358-2-017438-7. Put your Full Name in remarks and upload proof in Easy Pay & Receipts. Paying cash or need financial assistance? Text Fin Sec (Jacky) before the deadline." },
+  { scope: "member", keys: ["late", "ditch", "penalty", "fine", "absent", "rsvp", "deadline"], ans: "Confirm attendance at least 2 days before training by 23:59. Late fee is HK$5 per 5 minutes late (max HK$50) + whole-team fitness sets. Ditch fee is HK$80. Notify the group ASAP for emergencies or sickness!" },
+  { scope: "member", keys: ["refund", "hiatus", "exchange", "waiver"], ans: "Membership fees are non-refundable. Training fee refunds are considered with valid justification up to max 60% (contact Fin Sec Jacky). You can view your signed Appendix E Waiver anytime under Profile & Password." },
+  { scope: "member", keys: ["shirt", "tee", "short", "shoe", "uniform", "bow", "size", "store"], ans: "26–27 Prices: Training Tee $150, Training Shorts $180 (Bundle $300), Tank Top $150, Event Skirt $100, Sports Tape $15/roll ($25/2). Basic Cheer Shoes ($180) & Comp Uniform ($800 buy / $200 rent + $300 deposit) are inside the Member Store. Ask Team Co / ExCo for sizing help!" },
+  { scope: "exco", keys: ["lcsd", "booking", "court", "7am", "7 am", "slip"], ans: "ExCo LCSD SOP: Book 7 days ahead at 7:00 AM via SmartPLAY (aim for 3 bookers). Upload the booking slip in ExCo Ops → LCSD Court Bookings to auto-draft the WhatsApp poll, then approve & publish." },
+  { scope: "exco", keys: ["ccso", "constitution", "egm", "quorum", "audit", "quote", "coach"], ans: "ExCo CCSO & Constitution SOP: EGM requires 24h notice + detailed proposal, quorum of 15 Full Members or 8% (whichever reached), 2/3 majority by show of hands, and submission to CCSO within 14 days. For CCSO funding audit, keep 3 coach quotations ($250–$350/hr), Attendance PDF with UID, and LCSD receipts." },
+  { scope: "exco", keys: ["broadcast", "blast", "newsletter", "email"], ans: "Send ExCo email/WhatsApp blasts from ExCo Ops → Broadcast & Newsletter. Members who unchecked Newsletter opt-in are skipped for marketing blasts, while essential training/fee notices always go out." }
+];
+
+window._botOpen = false;
+window._botMsgs = [];
+
+function getBotScope() {
+  if (["exco", "p_fin", "admin", "committee"].includes(state.role)) return "exco";
+  if (["member", "coach"].includes(state.role)) return "member";
+  return "public";
+}
+
+function renderBotWidget() {
+  let root = document.getElementById("cheerBotRoot");
+  if (!root) {
+    root = document.createElement("div");
+    root.id = "cheerBotRoot";
+    root.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:9999;font-family:'Plus Jakarta Sans',sans-serif";
+    document.body.appendChild(root);
+  }
+  const scope = getBotScope();
+  const scopeLabel = scope === "exco" ? "ExCo Ops Mode (Full SOPs)" : scope === "member" ? "Teammate Mode (Rules & Pay)" : "Visitor Mode (Public FAQ)";
+  const quickQs = scope === "exco"
+    ? ["LCSD 7 AM SOP", "CCSO & EGM rules", "Late & ditch fees"]
+    : scope === "member"
+    ? ["PayMe / FPS details", "Late & ditch policy", "Store prices & sizes"]
+    : ["Is it super chur?", "How to join?", "Book a showcase"];
+
+  if (!window._botOpen) {
+    root.innerHTML = `<button onclick="window._botOpen=true;renderBotWidget()" style="background:#f31a1a;color:#fff;border:none;border-radius:999px;padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.28)">💬 Ask HKU Cheer</button>`;
+    return;
+  }
+  root.innerHTML = `
+    <div style="width:330px;max-width:calc(100vw - 32px);background:#14141a;color:#f4f4f5;border:1px solid rgba(255,255,255,0.16);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,0.45);overflow:hidden">
+      <div style="padding:12px 14px;background:#0a0a0d;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:800;font-size:13.5px;color:#fff">HKU Cheer Assistant</div>
+          <div style="font-size:11px;color:#fca5a5">${scopeLabel}</div>
+        </div>
+        <button onclick="window._botOpen=false;renderBotWidget()" style="background:transparent;border:none;color:#a1a1aa;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <div id="botLog" style="max-height:240px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+        <div style="background:#1e1e26;padding:9px 11px;border-radius:10px;line-height:1.5">Hi! Ask me anything about HKU Cheer (${scope === "exco" ? "ExCo SOPs, CCSO, LCSD, or member rules" : scope === "member" ? "training rules, PayMe/FPS, store, or waivers" : "joining, classes, or booking a showcase"}).</div>
+        ${window._botMsgs.map(m => `<div style="align-self:${m.from === 'user' ? 'flex-end' : 'flex-start'};background:${m.from === 'user' ? '#f31a1a' : '#1e1e26'};color:#fff;padding:8px 11px;border-radius:10px;max-width:88%;line-height:1.45">${m.text}</div>`).join("")}
+      </div>
+      <div style="padding:0 12px 8px;display:flex;flex-wrap:wrap;gap:5px">
+        ${quickQs.map(q => `<button onclick="askCheerBot('${q}')" style="background:rgba(255,255,255,0.08);color:#e4e4e7;border:1px solid rgba(255,255,255,0.12);border-radius:999px;padding:4px 9px;font-size:11px;cursor:pointer">${q}</button>`).join("")}
+      </div>
+      <form onsubmit="event.preventDefault();const el=document.getElementById('botInput');if(el.value.trim()){askCheerBot(el.value.trim());el.value='';}" style="display:flex;gap:6px;padding:8px 10px;border-top:1px solid rgba(255,255,255,0.1);background:#0e0e13">
+        <input id="botInput" placeholder="Ask a question..." style="flex:1;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:#14141a;color:#fff;font-size:12.5px" />
+        <button type="submit" style="background:#f31a1a;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;cursor:pointer">Send</button>
+      </form>
+    </div>`;
+  const log = document.getElementById("botLog");
+  if (log) log.scrollTop = log.scrollHeight;
+}
+
+window.askCheerBot = (q) => {
+  const scope = getBotScope();
+  const allowed = scope === "exco" ? ["public", "member", "exco"] : scope === "member" ? ["public", "member"] : ["public"];
+  const ql = q.toLowerCase();
+  const match = BOT_KB.find(item => allowed.includes(item.scope) && item.keys.some(k => ql.includes(k)));
+  const blockedExco = !allowed.includes("exco") && BOT_KB.some(item => item.scope === "exco" && item.keys.some(k => ql.includes(k)));
+  const reply = match
+    ? match.ans
+    : blockedExco
+    ? "That topic is for ExCo / Committee members only — please log in with an ExCo account to view internal SOPs."
+    : "I don't have an exact answer for that yet — reach out to ExCo or email hkucheer@gmail.com and we'll help right away!";
+  window._botMsgs.push({ from: "user", text: q }, { from: "bot", text: reply });
+  renderBotWidget();
+};
+
+const _origRender = render;
+render = function () { _origRender(); renderBotWidget(); };
+renderBotWidget();

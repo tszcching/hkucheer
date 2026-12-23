@@ -138,22 +138,32 @@ window.FAKE_DB = {
     { id: "CC-5", item: "ExCo / Helper CEDARS Training Certificates", done: true }
   ],
   shopItems: [
-    { id: "STK-01", name: "HKU ACE Soc Tee (Mandatory Thu)", size: "S", sizes: ["XS", "S", "M", "L", "XL"], sizeGuide: "S: Chest 96cm · M: 102cm · L: 108cm (Unisex athletic cut)", img: "soc_tee_girl.jpg", location: "Locker — Top", priceHkd: 120, stock: 6, tag: "Apparel", isRental: false, internalOnly: false, depositHkd: 0 },
-    { id: "STK-02", name: "HKU ACE Soc Tee (Mandatory Thu)", size: "M", sizes: ["XS", "S", "M", "L", "XL"], sizeGuide: "S: Chest 96cm · M: 102cm · L: 108cm (Unisex athletic cut)", img: "soc_tee_girl.jpg", location: "Locker — Top", priceHkd: 120, stock: 9, tag: "Apparel", isRental: false, internalOnly: false, depositHkd: 0 },
-    { id: "STK-03", name: "HKU ACE Soc Tee (Mandatory Thu)", size: "L", sizes: ["XS", "S", "M", "L", "XL"], sizeGuide: "S: Chest 96cm · M: 102cm · L: 108cm (Unisex athletic cut)", img: "soc_tee_girl.jpg", location: "Locker — Top", priceHkd: 120, stock: 4, tag: "Apparel", isRental: false, internalOnly: false, depositHkd: 0 },
-    { id: "STK-04", name: "Taiwan Cheer Shorts (Red/Black)", size: "M", sizes: ["XS", "S", "M", "L"], sizeGuide: "XS: Waist 24-26\" · S: 26-28\" · M: 28-30\" · L: 30-32\"", img: "kit_crop_shorts.jpg", location: "Locker — Middle", priceHkd: 160, stock: 8, tag: "Apparel", isRental: false, internalOnly: false, depositHkd: 0 },
-    { id: "STK-05", name: "Copter Cheer Shoes (Buy)", size: "EU 38", sizes: ["EU 36", "EU 37", "EU 38", "EU 39", "EU 40", "EU 41", "EU 42"], sizeGuide: "True to EU size; size up 0.5 for wide feet.", img: "floor.jpg", location: "Locker — Bottom", priceHkd: 180, stock: 5, tag: "Shoes", isRental: false, internalOnly: false, depositHkd: 0 },
-    { id: "STK-06", name: "Copter Cheer Shoes (Internal Rental + $30 Deposit)", size: "Assorted", sizes: ["EU 36", "EU 37", "EU 38", "EU 39", "EU 40"], sizeGuide: "Internal case-by-case rental only ($100 + $30 refundable deposit).", img: "floor.jpg", location: "Locker — Bottom", priceHkd: 100, stock: 7, tag: "Internal Rental", isRental: true, internalOnly: true, depositHkd: 30 },
-    { id: "STK-07", name: "ACE Crimson Competition Bow", size: "One Size", sizes: ["One Size"], sizeGuide: "Standard 3\" grosgrain ribbon with elastic hair tie.", img: "uniform_bow.jpg", location: "Char's Home", priceHkd: 80, stock: 15, tag: "Accessories", isRental: false, internalOnly: false, depositHkd: 0 },
-    { id: "STK-08", name: "ACE Team Singlet / Tank", size: "M/L", sizes: ["S", "M", "L", "XL"], sizeGuide: "Athletic competition jersey fit.", img: "tank_boys.jpg", location: "Char's Home", priceHkd: 220, stock: 3, tag: "Team Kit", isRental: false, internalOnly: false, depositHkd: 0 },
-    { id: "STK-09", name: "Sports Tape (Roll)", size: "Standard", sizes: ["3.8cm × 13.7m"], sizeGuide: "Standard zinc-oxide wrist/ankle tape.", img: "training_camp.jpg", location: "Locker — Middle", priceHkd: 25, stock: 18, tag: "Supplies", isRental: false, internalOnly: false, depositHkd: 0 }
+    { id: "STK-01", name: "HKU Cheer Training Tee", category: "Shop", size: "S", sizes: ["XS", "S", "M", "L", "XL"], whoCanBuy: "Training Squad Members", sizeGuide: "XS: Chest 90cm · S: 96cm · M: 102cm · L: 108cm · XL: 114cm (Unisex athletic cut). Unsure? Ask Team Co / ExCo at Thursday training to try a sample.", img: "soc_tee_girl.jpg", location: "Locker — Top", priceHkd: 150, stock: 6, tag: "Training Squad", isRental: false, internalOnly: false, depositHkd: 0 },
+    { id: "STK-02", name: "HKU Cheer Training Tee", category: "Shop", size: "M", sizes: ["XS", "S", "M", "L", "XL"], whoCanBuy: "Training Squad Members", sizeGuide: "XS: Chest 90cm · S: 96cm · M: 102cm · L: 108cm · XL: 114cm (Unisex athletic cut). Unsure? Ask Team Co / ExCo at Thursday training to try a sample.", img: "soc_tee_girl.jpg", location: "Locker — Top", priceHkd: 150, stock: 9, tag: "Training Squad", isRental: false, internalOnly: false, depositHkd: 0 },
+    { id: "STK-03", name: "HKU Cheer Training Tee", category: "Shop", size: "L", sizes: ["XS", "S", "M", "L", "XL"], whoCanBuy: "Training Squad Members", sizeGuide: "XS: Chest 90cm · S: 96cm · M: 102cm · L: 108cm · XL: 114cm (Unisex athletic cut). Unsure? Ask Team Co / ExCo at Thursday training to try a sample.", img: "soc_tee_girl.jpg", location: "Locker — Top", priceHkd: 150, stock: 4, tag: "Training Squad", isRental: false, internalOnly: false, depositHkd: 0 },
+    { id: "STK-04", name: "HKU Cheer Training Shorts", category: "Shop", size: "M", sizes: ["XS", "S", "M", "L", "XL"], whoCanBuy: "Training Squad Members", sizeGuide: "XS: Waist 24-26\" · S: 26-28\" · M: 28-30\" · L: 30-32\" · XL: 32-34\". Contact Team Co if you need a size swap.", img: "kit_crop_shorts.jpg", location: "Locker — Middle", priceHkd: 180, stock: 8, tag: "Training Squad", isRental: false, internalOnly: false, depositHkd: 0 },
+    { id: "STK-08", name: "HKU Cheer Tank Top", category: "Shop", size: "M/L", sizes: ["XS", "S", "M", "L", "XL"], whoCanBuy: "Training Squad Members", sizeGuide: "Athletic fitted singlet/tank cut. Check with Team Co / ExCo if between sizes.", img: "tank_boys.jpg", location: "Char's Home", priceHkd: 150, stock: 5, tag: "Training Squad", isRental: false, internalOnly: false, depositHkd: 0 },
+    { id: "STK-08B", name: "HKU Cheer Event Skirt (Not for Regular Training)", category: "Shop", size: "S/M", sizes: ["XS", "S", "M", "L"], whoCanBuy: "Training Squad / Showcase Members", sizeGuide: "Pleated event & performance skirt (not the recommended regular training fit). Contact ExCo for sizing reference.", img: "uniform_bow.jpg", location: "Char's Home", priceHkd: 100, stock: 5, tag: "Event Kit", isRental: false, internalOnly: false, depositHkd: 0 },
+    { id: "STK-07", name: "HKU Cheer Competition Ribbon Bow", category: "Shop", size: "One Size", sizes: ["One Size"], whoCanBuy: "Comp / Performance Team (Basic Bow free for promo reps)", sizeGuide: "Standard competition ribbon bow with elastic hair tie.", img: "uniform_bow.jpg", location: "Char's Home", priceHkd: 80, stock: 15, tag: "Comp / Perf Team", isRental: false, internalOnly: false, depositHkd: 0 },
+    { id: "STK-10", name: "HKU Cheer Competition Uniform (Buy — Tailor-Made)", category: "Shop", size: "Custom", sizes: ["Tailor-Made (Measured at Training)"], whoCanBuy: "Competition / Performance Team Members Only", sizeGuide: "Custom measured by ExCo / Coach. Rent option also available: HK$200 + HK$300 refundable deposit.", img: "ace_kit_squad.jpg", location: "Char's Home", priceHkd: 800, stock: 10, tag: "Comp / Perf Team", isRental: false, internalOnly: true, depositHkd: 0 },
+    { id: "STK-05", name: "Basic Cheer Shoes", category: "Shop", size: "EU 38", sizes: ["EU 36", "EU 37", "EU 38", "EU 39", "EU 40", "EU 41", "EU 42"], whoCanBuy: "Active Training Members Only", sizeGuide: "True to EU size; size up 0.5 for wide feet. Also available via group order: Kaepa Stellarlyte ($700), Nfinity Fearless ($800), Nike Sideline IV ($800). Ask ExCo to try sizes!", img: "floor.jpg", location: "Locker — Bottom", priceHkd: 180, stock: 5, tag: "Training Equipment", isRental: false, internalOnly: true, depositHkd: 0 },
+    { id: "STK-06", name: "Basic Cheer Shoes (Internal Rental + $30 Deposit)", category: "Shop", size: "Assorted", sizes: ["EU 36", "EU 37", "EU 38", "EU 39", "EU 40"], whoCanBuy: "Active Training Members (Case-by-case)", sizeGuide: "Internal rental ($100 + $30 refundable deposit). Contact Team Co for sizing.", img: "floor.jpg", location: "Locker — Bottom", priceHkd: 100, stock: 7, tag: "Internal Rental", isRental: true, internalOnly: true, depositHkd: 30 },
+    { id: "STK-09", name: "Sports Tape (1 Roll / $25 for 2 Rolls)", category: "Shop", size: "Standard", sizes: ["1 Roll (HK$15)", "2 Rolls Bundle (HK$25)"], whoCanBuy: "All Training Members", sizeGuide: "Standard 3.8cm × 13.7m zinc-oxide wrist/ankle tape.", img: "training_camp.jpg", location: "Locker — Middle", priceHkd: 15, stock: 18, tag: "Training Equipment", isRental: false, internalOnly: false, depositHkd: 0 },
+    { id: "INT-01", name: "First Aid Kit & Instant Ice Packs", category: "Equipment", size: "Box", sizes: ["Box"], whoCanBuy: "Not for Sale (Internal)", sizeGuide: "Training safety equipment.", img: "training_mats.jpg", location: "Locker — Bottom", priceHkd: 0, stock: 2, tag: "Internal Equipment", isRental: false, internalOnly: true, depositHkd: 0 },
+    { id: "INT-02", name: "RegDay Roll-Up Banner & Booth Backdrop", category: "Event Materials", size: "Set", sizes: ["Set"], whoCanBuy: "Not for Sale (Internal)", sizeGuide: "Booth display materials.", img: "regday_booth.jpg", location: "Char's Home", priceHkd: 0, stock: 1, tag: "Event Materials", isRental: false, internalOnly: true, depositHkd: 0 },
+    { id: "INT-03", name: "Society Chop, Receipt Book & Constitution Binder", category: "Documents", size: "Folder", sizes: ["Folder"], whoCanBuy: "Not for Sale (Gen Sec / P)", sizeGuide: "Official society governance items.", img: "booth.jpg", location: "With Mikail", priceHkd: 0, stock: 1, tag: "Governance Docs", isRental: false, internalOnly: true, depositHkd: 0 },
+    { id: "INT-04", name: "Markers, Clipboards & Attendance Stationery", category: "Stationery", size: "Pouch", sizes: ["Pouch"], whoCanBuy: "Not for Sale (Internal)", sizeGuide: "ExCo stationery kit.", img: "booth.jpg", location: "Locker — Top", priceHkd: 0, stock: 3, tag: "Stationery", isRental: false, internalOnly: true, depositHkd: 0 }
+  ],
+  stockHistory: [
+    { ts: "2026-12-10 21:30", actor: "Char (ExCo)", item: "HKU Cheer Training Tee (M)", delta: "-1", reason: "Handed out to new member at Thu training" },
+    { ts: "2026-12-08 18:00", actor: "Mikail (Gen Sec)", item: "Society Chop & Constitution Binder", delta: "0", reason: "Moved to With Mikail for EGM prep" }
   ],
   bundles: [
-    { id: "BND-01", name: "Newbie Starter Bundle (Tee + Shorts + Copter Shoes)", items: "Soc Tee + Taiwan Shorts + Copter Shoes", priceHkd: 420, saveHkd: 40, img: "ace_kit_squad.jpg" },
-    { id: "BND-02", name: "Training Kit Duo (Soc Tee + Taiwan Shorts)", items: "Soc Tee + Taiwan Cheer Shorts", priceHkd: 260, saveHkd: 20, img: "training_mats.jpg" }
+    { id: "BND-02", name: "Training Kit Bundle (Training Tee + Training Shorts)", items: "HKU Cheer Training Tee + Training Shorts", priceHkd: 300, saveHkd: 30, img: "kit_crop_shorts.jpg" },
+    { id: "BND-01", name: "Newbie Starter Bundle (Tee + Shorts + Basic Cheer Shoes)", items: "Training Tee + Training Shorts + Basic Cheer Shoes", priceHkd: 470, saveHkd: 40, img: "ace_kit_squad.jpg" }
   ],
   sharedAlbum: {
-    name: "HKU ACE 2026–27 Training & Stunt Videos",
+    name: "HKU Cheer 2026–27 Training & Stunt Videos",
     owner: "Char (ExCo)",
     platform: "Apple / Google Shared Album (Future: Season Cloud)",
     url: "https://photos.app.goo.gl/",
@@ -161,14 +171,14 @@ window.FAKE_DB = {
     requested: false
   },
   orders: [
-    { id: "ORD-201", personName: "Alex Chan", item: "HKU ACE Soc Tee (Mandatory Thu)", size: "M", location: "Locker — Top", amountHkd: 120, status: "Paid · Picked Up" },
+    { id: "ORD-201", personName: "Alex Chan", item: "HKU Cheer Society T-Shirt (Mandatory Thu)", size: "M", location: "Locker — Top", amountHkd: 120, status: "Paid · Picked Up" },
     { id: "ORD-202", personName: "Alex Chan", item: "Copter Cheer Shoes (Rental + $30 Deposit)", size: "Assorted", location: "Locker — Bottom", amountHkd: 130, status: "Handed Out (Unpaid IOU)" }
   ],
   events: [
     { id: "CT-101", title: "Regular Class Training (Thu)", date: "2026-12-10", time: "19:00 – 22:00", location: "Shek Tong Tsui Sports Centre", type: "Regular", sensingType: "Attendance & Training Plan", rsvpDeadline: "2026-12-08 23:59", myStatus: "attending", myTime: "" },
     { id: "CT-102", title: "Team Training (Sun)", date: "2026-12-13", time: "15:30 – 18:30", location: "West Island School (WIS)", type: "Regular", sensingType: "Attendance & Training Plan", rsvpDeadline: "2026-12-11 23:59", myStatus: "", myTime: "" },
     { id: "CT-103", title: "Regular Class Training (Thu)", date: "2026-12-17", time: "21:00 – 23:00", location: "Shek Tong Tsui Sports Centre (Room #3)", type: "Regular", sensingType: "Attendance & Training Plan", rsvpDeadline: "2026-12-15 23:59", myStatus: "attending", myTime: "" },
-    { id: "EV-201", title: "Superpass Dinner / Winter Social", date: "2026-12-19", time: "18:30 – 21:30", location: "Fong Shu Chuen Amenities Centre", type: "Social", sensingType: "Interest Sensing (See if event happens)", rsvpDeadline: "2026-12-16 23:59", myStatus: "", myTime: "" },
+    { id: "EV-201", title: "Superpass Dinner / Winter Social", date: "2026-12-19", time: "18:30 – 21:30", location: "Fong Shu Chuen Amenities Centre", type: "Social", sensingType: "Interest Sensing (See if event happens)", rsvpDeadline: "2026-12-16 23:59", feeHkd: 180, feeNote: "Includes dinner, games & lucky draw (PayMe/FPS)", pastRecap: { title: "Superpass Dinner 2025 Recap", date: "Nov 2025", img: "social_beach.jpg", body: "Over 35 HKU Cheer teammates gathered for hotpot, roast pork cutting for GPA blessings, squad awards, and late-night games! A must-go annual tradition before exam season." }, myStatus: "", myTime: "" },
     { id: "ST-301", title: "Pre-Comp Stunt Clinic (Tue)", date: "2026-12-22", time: "19:00 – 22:00", location: "Smithfield Sports Centre", type: "Special Training", sensingType: "Attendance & Training Plan", rsvpDeadline: "2026-12-20 23:59", myStatus: "", myTime: "" },
     { id: "CC-401", title: "2027 HK Cheerleading Championships", date: "2027-03-28", time: "10:00 – 19:00", location: "Sham Shui Po Sports Centre", type: "Competition", sensingType: "Attendance & Training Plan", rsvpDeadline: "2027-02-15 23:59", myStatus: "", myTime: "" }
   ],
@@ -182,6 +192,45 @@ window.FAKE_DB = {
     { id: "IG3", date: "Aug 30, 2026", tag: "Competition", img: "stage_toss.jpg", caption: "Hang Hau Sports Centre Comp 🥈 w/ @cheerjokers — proud of the squad!", url: "https://www.instagram.com/hkucheerleading/" },
     { id: "IG4", date: "Mar 29, 2026", tag: "Championship", img: "ace_kit_squad.jpg", caption: "2026 Cheerleading Championship Hong Kong — 3rd Place Open Group 🥉🔥", url: "https://www.instagram.com/hkucheerleading/" },
     { id: "IG5", date: "Nov 29, 2024", tag: "Throwback", img: "gin_lee.jpg", caption: "Our first-ever stage showcase: 廣東歌關注組 × Gin Lee《尋找跟我不一樣》🎤", url: "https://www.instagram.com/hkucheerleading/" }
+  ],
+  historyMilestones: [
+    {
+      year: "2026",
+      headline: "Hong Kong Championships podium, Sai Kung Comp & EIM 10th",
+      items: [
+        { date: "Oct – Nov 2026", cat: "Showcases", text: "TeamHKU 10th Anniversary EIM Showcase at Happy Park and 3A Club Festival." },
+        { date: "Aug 2026", cat: "Competitions", text: "2026 Sai Kung District Happy Gymnastics & Cheerleading Competition — 2nd Place (🥈) with @cheerjokers." },
+        { date: "Feb – Mar 2026", cat: "Competitions", text: "PHAB Comp-Prep Camp and HK Cheerleading Championships 2026 — 3rd Place (🥉) Open Group (25 athletes)." }
+      ]
+    },
+    {
+      year: "2025",
+      headline: "Debut competition medals & Class of 2025",
+      items: [
+        { date: "Nov 2025", cat: "Milestones", text: "Superpass Dinner and seasonal squad socials." },
+        { date: "Jun – Aug 2025", cat: "Milestones", text: "Lucozade HK partnership, first graduating class (Class of 2025), and Joint HKU–HKUST Boat Party." },
+        { date: "Mar 22, 2025", cat: "Competitions", text: "Debut Competition — won two 1st Runner-Up trophies (🥈🥈) and 4th Place." },
+        { date: "Feb 2025", cat: "Showcases", text: "2025新春籃球賀歲盃 live halftime cheer showcase." }
+      ]
+    },
+    {
+      year: "2024",
+      headline: "Guangzhou camp, Gin Lee & CEDARS × Starbucks",
+      items: [
+        { date: "Nov 2024", cat: "Showcases", text: "CEDARS × Starbucks Campus Music Tour and our first-ever stage showcase for Commercial Radio × Gin Lee." },
+        { date: "Sep 2024", cat: "Milestones", text: "Guangzhou Summer Overseas Camp at Guangzhou Sport University with @legos_cheer; Havaianas and s/ash 5G collabs." },
+        { date: "Jun – Aug 2024", cat: "Milestones", text: "AGM 23–24 handover, RegDay '24 (Booth #6), and O-Day '24 at Discovery Bay." }
+      ]
+    },
+    {
+      year: "2023",
+      headline: "Founding, first trials & early campus shows",
+      items: [
+        { date: "Sep – Oct 2023", cat: "Showcases", text: "Early campus showcases and Halloween Waltz performance." },
+        { date: "May 2023", cat: "Milestones", text: "First trial practices at Smithfield Sports Centre." },
+        { date: "Apr 2023", cat: "Milestones", text: "Founded HKU Cheerleading Society (港大競技啦啦隊學會), launched @hkucheerleading and the CRLD 1001 intro series." }
+      ]
+    }
   ],
   ddlItems: [
     { id: "DDL-1", date: "2026-12-11", title: "7:00 AM LCSD Court Booking (Thu 17 Dec slot)", category: "LCSD Booking", owner: "Chris Wong", done: false, flagged: false },
