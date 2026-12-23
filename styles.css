@@ -1,20 +1,20 @@
 @font-face {
   font-family: "ROYALS";
-  src: url("fonts/Royals-Regular.ttf") format("truetype");
+  src: url("/fonts/Royals-Regular.ttf") format("truetype");
   font-weight: 400 800;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "ROYALS";
-  src: url("fonts/Royals-Italic.ttf") format("truetype");
+  src: url("/fonts/Royals-Italic.ttf") format("truetype");
   font-weight: 400 800;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
   font-family: "ROYALS Rush";
-  src: url("fonts/Royals-Rush.ttf") format("truetype");
+  src: url("/fonts/Royals-Rush.ttf") format("truetype");
   font-weight: 400 800;
   font-style: normal;
   font-display: swap;
@@ -826,7 +826,7 @@ body.is-public .card {
 /* === Fierce HKU ACE Typography (ROYALS Rush) + Sleek Dark-Sidebar App Polish === */
 @font-face {
   font-family: "ROYALS RushItalic";
-  src: url("fonts/Royals-RushItalic.ttf") format("truetype");
+  src: url("/fonts/Royals-RushItalic.ttf") format("truetype");
   font-weight: 400 800;
   font-style: italic;
   font-display: swap;
@@ -958,7 +958,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 .hc-hero-bg {
   position: absolute;
   inset: 0;
-  background: url("hero.jpg") center 25% / cover no-repeat;
+  background: url("/hero.jpg") center 25% / cover no-repeat;
   transform: scale(calc(1 + var(--p) * 0.05));
   transition: transform 0.08s linear;
 }
@@ -1243,14 +1243,15 @@ html, body { max-width: 100%; overflow-x: clip; }
   margin: 0;
 }
 @media (max-width: 860px) {
-  .hc-hero-stage { height: 140vh; }
-  .hc-hero-sticky { height: 88vh; }
-  .hc-hero-content { padding: 0 5vw 28px; }
-  .hc-hero-grid { grid-template-columns: 1fr; gap: 18px; }
+  .hc-hero-stage { height: 155vh; }
+  .hc-hero-sticky { height: 90vh; }
+  .hc-hero-content { padding: 0 5vw 24px; }
+  .hc-hero-grid { grid-template-columns: 1fr; gap: 16px; }
   .hc-hero-line { display: none; }
-  .hc-hero-left { padding-left: 0; transform: translateY(calc((1 - var(--p)) * 105px)); }
-  .hc-hero-left p { font-size: 14.5px; }
-  .hc-hero-card { display: none; }
+  .hc-hero-left { padding-left: 0; transform: translateY(calc((1 - var(--p)) * 165px)); }
+  .hc-hero-left p { font-size: 14px; }
+  .hc-hero-card { padding: 18px 18px; }
+  .hc-hero-card h3 { font-size: 24px; }
   .hc-checker-wrap { padding: 48px 5vw; }
   .hc-checker-row { grid-template-columns: 1fr; min-height: auto; }
   .hc-checker-row.reverse .hc-checker-img { order: -1; }

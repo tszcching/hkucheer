@@ -466,14 +466,29 @@ function viewPublicNews() {
   const imgs = ["training_mats.jpg", "stage_toss.jpg", "outdoor_pyramid.jpg", "booth.jpg"];
   const [lead, ...rest] = state.db.publicNews;
   return `
-    <div class="ace-ed-section">
-      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:28px;flex-wrap:wrap">
-        <div>
-          <h1 class="ace-ed-title">LATEST NEWS</h1>
-          <p class="ace-ed-sub" style="margin-bottom:0">Announcements, competition updates, and moments from @hkucheerleading.</p>
+    <section class="hc-hero-stage" id="hcHeroStage" style="height:135vh">
+      <div class="hc-hero-sticky">
+        <div class="hc-hero-bg" style="background-image:url('/stage_toss.jpg')"></div>
+        <div class="hc-hero-scrim"></div>
+        <div class="hc-hero-content">
+          <div class="hc-hero-grid" style="grid-template-columns:1fr">
+            <div class="hc-hero-left">
+              <div class="hc-hero-line"></div>
+              <h1>LATEST NEWS</h1>
+              <div class="hc-hero-serif">Showcases, competitions &amp; squad stories.</div>
+              <div class="hc-hero-details">
+                <p>Announcements, event recaps, and highlights straight from <strong>@hkucheerleading</strong>.</p>
+                <div class="row-actions" style="margin-top:18px">
+                  <a class="btn btn-primary" href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener" style="border-radius:4px;text-decoration:none">Follow @hkucheerleading ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <a class="btn btn-primary btn-sm" href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener" style="text-decoration:none">Follow @hkucheerleading ↗</a>
       </div>
+    </section>
+
+    <div class="ace-ed-section">
 
       ${lead ? `
         <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:center;padding-bottom:36px;margin-bottom:36px;border-bottom:1px solid rgba(255,255,255,0.12)">
@@ -578,12 +593,28 @@ function viewPublicHistory() {
   const cats = ["All", "Competitions", "Showcases", "Milestones"];
 
   return `
-    <div class="ace-ed-section">
-      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:28px;flex-wrap:wrap;gap:14px">
-        <div>
-          <h1 class="ace-ed-title">HKU CHEER HISTORY</h1>
-          <p class="ace-ed-sub" style="margin-bottom:0">Founded at the University of Hong Kong in April 2023. Four years of coed stunting, overseas training, stage showcases, and Hong Kong championship podiums.</p>
+    <section class="hc-hero-stage" id="hcHeroStage" style="height:135vh">
+      <div class="hc-hero-sticky">
+        <div class="hc-hero-bg" style="background-image:url('/gin_lee.jpg')"></div>
+        <div class="hc-hero-scrim"></div>
+        <div class="hc-hero-content">
+          <div class="hc-hero-grid" style="grid-template-columns:1fr">
+            <div class="hc-hero-left">
+              <div class="hc-hero-line"></div>
+              <h1>HKU CHEER HISTORY</h1>
+              <div class="hc-hero-serif">Est. April 2023 · The University of Hong Kong.</div>
+              <div class="hc-hero-details">
+                <p>Four years of coed stunting, overseas training, stage showcases, and Hong Kong championship podiums.</p>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <div class="ace-ed-section">
+      <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:14px">
+        <div class="muted" style="font-size:13.5px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase">Filter Milestones</div>
         <div class="row-actions" style="gap:6px;flex-wrap:wrap">
           ${cats.map(c => `
             <button class="btn btn-sm ${filter === c ? "btn-primary" : ""}" onclick="window._histFilter='${c}';render()" style="${filter === c ? "" : "background:rgba(255,255,255,0.06);color:#e4e4e7;border-color:rgba(255,255,255,0.14)"}">${c}</button>
