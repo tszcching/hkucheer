@@ -120,7 +120,22 @@ window.goHome = () => {
   if (state.role === "public") { state.tab = "public_home"; render(); }
 };
 
-window.setTab = (id) => { state.tab = id; render(); };
+const PUBLIC_ROUTES = {
+  public_home: "/",
+  public_news: "/news/",
+  public_store: "/store/",
+  public_history: "/history/",
+  public_partners: "/partners/",
+  public_signup: "/join/"
+};
+
+window.setTab = (id) => {
+  state.tab = id;
+  if (state.role === "public" && PUBLIC_ROUTES[id] && history.pushState) {
+    history.pushState({ tab: id }, "", PUBLIC_ROUTES[id]);
+  }
+  render();
+};
 
 window.setExcoMode = (mode) => {
   state.excoMode = mode;
@@ -156,6 +171,7 @@ function renderChrome() {
       <button class="nav-link ${state.tab==='public_news'?'active':''}" onclick="setTab('public_news')">News</button>
       <button class="nav-link ${state.tab==='public_store'?'active':''}" onclick="setTab('public_store')">Store</button>
       <button class="nav-link ${state.tab==='public_history'?'active':''}" onclick="setTab('public_history')">History</button>
+      <button class="nav-link ${state.tab==='public_partners'?'active':''}" onclick="setTab('public_partners')">Partners</button>
       <button class="nav-link ${state.tab==='public_signup'?'active':''}" onclick="setTab('public_signup')">Join</button>
       <button class="btn btn-primary btn-sm" style="border-radius:999px;padding:6px 16px;margin-left:6px" onclick="setTab('login')">Login</button>
     `;
@@ -202,6 +218,7 @@ function render() {
     public_news: viewPublicNews,
     public_store: viewPublicStore,
     public_history: viewPublicHistory,
+    public_partners: viewPublicPartners,
     public_signup: viewPublicSignup,
     login: viewLogin,
     member_dash: viewMemberDash,
@@ -329,44 +346,45 @@ window.openStoryModal = (idx) => {
 function viewPublicNews() {
   const imgs = ["training_mats.jpg", "stage_toss.jpg"];
   return `
-    <div class="card" style="margin-bottom:18px">
-      <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+    <div class="ace-ed-section">
+      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap">
         <div>
-          <h2 style="margin:0">Latest from @hkucheerleading</h2>
-          <span class="muted">Scrollable Instagram highlights &amp; tagged updates</span>
+          <h1 class="ace-ed-title">LATEST NEWS</h1>
+          <p class="ace-ed-sub" style="margin-bottom:0">Updates, showcases, and Instagram highlights from @hkucheerleading.</p>
         </div>
         <a class="btn btn-primary btn-sm" href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener" style="text-decoration:none">Follow @hkucheerleading ↗</a>
       </div>
-      <div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory">
+
+      <div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;margin-bottom:28px;scroll-snap-type:x mandatory">
         ${state.db.igPosts.map(p => `
-          <a href="${p.url}" target="_blank" rel="noopener" style="min-width:250px;max-width:250px;scroll-snap-align:start;text-decoration:none;color:inherit;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface);flex-shrink:0">
-            <img src="${p.img}" alt="${p.tag}" style="width:100%;height:160px;object-fit:cover;display:block" />
-            <div style="padding:12px">
+          <a href="${p.url}" target="_blank" rel="noopener" style="min-width:255px;max-width:255px;scroll-snap-align:start;text-decoration:none;color:#f4f4f5;border:1px solid rgba(255,255,255,0.12);border-radius:12px;overflow:hidden;background:#14141a;flex-shrink:0">
+            <img src="${p.img}" alt="${p.tag}" style="width:100%;height:165px;object-fit:cover;display:block" />
+            <div style="padding:14px">
               <div class="row-actions" style="justify-content:space-between;margin-bottom:6px">
                 <span class="pill pill-red">#${p.tag}</span>
                 <span class="muted" style="font-size:12px">${p.date}</span>
               </div>
-              <div style="font-size:13px;line-height:1.4">${p.caption}</div>
+              <div style="font-size:13.5px;line-height:1.45;color:#e4e4e7">${p.caption}</div>
             </div>
           </a>
         `).join("")}
       </div>
-    </div>
 
-    <div class="grid grid-2">
-      ${state.db.publicNews.map((n, idx) => `
-        <div class="card" style="padding:0;overflow:hidden">
-          <img src="${imgs[idx] || 'booth.jpg'}" alt="${n.title}" style="width:100%;height:190px;object-fit:cover;display:block" />
-          <div style="padding:18px">
-            <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
-              <span class="pill pill-red">${n.tag}</span>
-              <span class="muted">${n.date}</span>
+      <div class="grid grid-2">
+        ${state.db.publicNews.map((n, idx) => `
+          <div class="card" style="padding:0;overflow:hidden">
+            <img src="${imgs[idx] || 'booth.jpg'}" alt="${n.title}" style="width:100%;height:200px;object-fit:cover;display:block" />
+            <div style="padding:20px">
+              <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
+                <span class="pill pill-red">${n.tag}</span>
+                <span class="muted">${n.date}</span>
+              </div>
+              <h3 style="color:#ffffff;margin:0 0 8px">${n.title}</h3>
+              <p class="muted" style="margin:0">${n.body}</p>
             </div>
-            <h3>${n.title}</h3>
-            <p class="muted">${n.body}</p>
           </div>
-        </div>
-      `).join("")}
+        `).join("")}
+      </div>
     </div>
   `;
 }
@@ -442,7 +460,7 @@ function viewPublicHistory() {
             <ul>
               <li><strong>Jun – Aug 2024:</strong> AGM 23–24 handover, RegDay '24 (Booth #6), and O-Day '24 at Discovery Bay.</li>
               <li><strong>Sep 2024:</strong> <strong>Guangzhou Summer Overseas Camp</strong> at Guangzhou Sport University with <code>@legos_cheer</code>; Havaianas and s/ash 5G collabs.</li>
-              <li><strong>Nov 2024:</strong> CEDARS × Starbucks showcase, <strong>Ocean Park performance</strong>, and our first-ever stage showcase for <strong>Commercial Radio × Gin Lee</strong>.</li>
+              <li><strong>Nov 2024:</strong> CEDARS × Starbucks showcase and our first-ever stage showcase for <strong>Commercial Radio × Gin Lee</strong>.</li>
             </ul>
           </div>
         </div>
@@ -451,19 +469,19 @@ function viewPublicHistory() {
           <div class="ace-hist-body">
             <h3>Debut competition medals &amp; Class of 2025</h3>
             <ul>
-              <li><strong>Mar 22, 2025:</strong> <strong>Debut Competition</strong> — won <strong>two 1st Runner-Up trophies (🥈🥈)</strong>.</li>
+              <li><strong>Mar 22, 2025:</strong> <strong>Debut Competition</strong> — won <strong>two 1st Runner-Up trophies (🥈🥈)</strong> and <strong>4th Place</strong>.</li>
               <li><strong>Jun – Aug 2025:</strong> Lucozade HK partnership, first graduating class (Class of 2025), and Joint HKU–HKUST Boat Party.</li>
-              <li><strong>Oct – Nov 2025:</strong> <strong>HKU Info Day 2025 Showcase</strong> (115th Anniversary kick-off) and Superpass Dinner.</li>
+              <li><strong>Nov 2025:</strong> Superpass Dinner and seasonal squad socials.</li>
             </ul>
           </div>
         </div>
         <div class="ace-hist-row">
           <div class="ace-hist-year">2026</div>
           <div class="ace-hist-body">
-            <h3>Hong Kong Championships podium, Japan camp &amp; EIM 10th</h3>
+            <h3>Hong Kong Championships podium, Sai Kung Comp &amp; EIM 10th</h3>
             <ul>
               <li><strong>Feb – Mar 2026:</strong> PHAB Comp-Prep Camp and <strong>HK Cheerleading Championships 2026</strong> — <strong>3rd Place (🥉)</strong> Open Group (25 athletes).</li>
-              <li><strong>Aug 2026:</strong> <strong>Japan Summer Overseas Camp</strong> and Hang Hau Competition (🥈) with <code>@cheerjokers</code>.</li>
+              <li><strong>Aug 2026:</strong> <strong>2026 Sai Kung District Happy Gymnastics &amp; Cheerleading Competition</strong> — <strong>2nd Place (🥈)</strong> with <code>@cheerjokers</code>.</li>
               <li><strong>Oct – Nov 2026:</strong> <strong>TeamHKU 10th Anniversary EIM Showcase</strong> at Happy Park and 3A Club Festival.</li>
             </ul>
           </div>
@@ -493,6 +511,98 @@ function evPillClass(type) {
   if (type === "Competition") return "pill-red";
   return "pill-green";
 }
+
+function viewPublicPartners() {
+  return `
+    <div class="ace-ed-section">
+      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap">
+        <div>
+          <h1 class="ace-ed-title">FOR BUSINESS &amp; PARTNERS</h1>
+          <p class="ace-ed-sub" style="margin-bottom:0">Book HKU Cheerleading Society (港大競技啦啦隊學會) for live stunt &amp; pyramid showcases, brand collaborations, and campus or corporate events.</p>
+        </div>
+        <div class="row-actions" style="gap:8px">
+          <button class="btn btn-sm" onclick="navigator.clipboard?.writeText(location.origin + '/#partners-quote');toast('Copied direct quote link: #partners-quote')">Copy Quote Link</button>
+          <a class="btn btn-primary btn-sm" href="#partners-quote" onclick="document.getElementById('partnerQuoteCard')?.scrollIntoView({behavior:'smooth'});return false" style="text-decoration:none">Request a Quote</a>
+        </div>
+      </div>
+
+      <div class="ace-faq" style="margin-bottom:32px">
+        <div class="ace-faq-card">
+          <h3>⏰ 3–4 Weeks Advance Notice</h3>
+          <p>As a full-time HKU student squad, we require at least 3–4 weeks' lead time to coordinate around exam periods and training schedules.</p>
+        </div>
+        <div class="ace-faq-card">
+          <h3>🛡️ Safe Performance Space</h3>
+          <p>Requires a flat, non-slip floor and a minimum <strong>5m ceiling height</strong> for stunts and basket tosses (or safety mats provided).</p>
+        </div>
+        <div class="ace-faq-card">
+          <h3>💬 Custom Quote Only</h3>
+          <p>Every showcase and collab is quoted individually based on squad size, routine length, venue requirements, and transport.</p>
+        </div>
+      </div>
+
+      <div class="ace-editorial-head">
+        <h2>PAST SHOWCASES &amp; BRAND PARTNERS</h2>
+      </div>
+      <div class="ace-mosaic" style="margin-bottom:20px">
+        <div class="ace-mosaic-item featured" onclick="openStoryModal(0)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee Stage Showcase</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="outdoor_pyramid.jpg" alt="TeamHKU 10th Anniversary EIM" /><div class="ace-mosaic-cap">TeamHKU 10th Anniversary EIM Showcase</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(3)"><img src="hku_podium.jpg" alt="CEDARS x Starbucks" /><div class="ace-mosaic-cap">CEDARS × Starbucks Campus Music Tour</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(1)"><img src="stage_toss.jpg" alt="2025新春籃球賀歲盃" /><div class="ace-mosaic-cap">2025新春籃球賀歲盃 &amp; Stage Showcases</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="regday_booth.jpg" alt="Brand Collaborations" /><div class="ace-mosaic-cap">Lucozade · Pocari Sweat · Havaianas · s/ash 5G</div></div>
+      </div>
+      <div class="muted" style="font-size:13.5px;margin-bottom:36px">
+        <strong>Selected Partners &amp; Events:</strong> Commercial Radio (商台) × Gin Lee · CEDARS × Starbucks · TeamHKU 10th Anniversary · 2025新春籃球賀歲盃 · Lucozade HK · Pocari Sweat HK · Havaianas · s/ash 5G · @costs_official
+      </div>
+
+      <div id="partnerQuoteCard" class="card" style="max-width:680px;margin:0 auto">
+        <span class="pill pill-red">Direct Quote Request</span>
+        <h2 style="margin:8px 0 4px">Request a Showcase or Collab Quote</h2>
+        <p class="muted" style="margin-bottom:14px">Submitting notifies our <strong>President, Publicity, Finance &amp; Coach</strong> (for venue safety &amp; squad readiness check) so we can reply with a tailored quote.</p>
+        <form onsubmit="handlePartnerQuote(event)">
+          <div class="grid grid-2">
+            <div class="form-group"><label>Organization / Brand</label><input id="pqOrg" required placeholder="e.g. Brand / Event Agency / HKU Unit" /></div>
+            <div class="form-group"><label>Contact Name &amp; Email / WhatsApp</label><input id="pqContact" required placeholder="e.g. Chris · chris@brand.com / 91234567" /></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group">
+              <label>Inquiry Type</label>
+              <select id="pqType" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+                <option>Live Showcase (Stunts &amp; Pyramids)</option>
+                <option>Brand / Social Media Collab</option>
+                <option>Sponsorship / Product Partnership</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Target Event Date</label><input id="pqDate" type="date" required /></div>
+          </div>
+          <div class="grid grid-2">
+            <div class="form-group"><label>Venue &amp; Indoor/Outdoor + Ceiling Height</label><input id="pqVenue" required placeholder="e.g. Indoor hall, ~6m ceiling" /></div>
+            <div class="form-group"><label>Estimated Budget Range (Optional)</label><input id="pqBudget" placeholder="e.g. HK$5,000 – $10,000 or TBD" /></div>
+          </div>
+          <div class="form-group"><label>Brief Notes (Routine length, audience, theme)</label><textarea id="pqNotes" rows="3" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit" placeholder="Tell us about your event..."></textarea></div>
+          <button class="btn btn-primary" type="submit">Submit Quote Request</button>
+        </form>
+        <div id="pqResult" style="margin-top:14px"></div>
+      </div>
+    </div>
+  `;
+}
+
+window.handlePartnerQuote = (e) => {
+  e.preventDefault();
+  const org = document.getElementById("pqOrg").value.trim();
+  const type = document.getElementById("pqType").value;
+  const date = document.getElementById("pqDate").value;
+  const venue = document.getElementById("pqVenue").value.trim();
+  logAudit("Partners Form", `New ${type} inquiry from ${org} (${date} @ ${venue}) -> Notified P, Pub, Fin & Coach`, "Ops");
+  document.getElementById("pqResult").innerHTML = `
+    <div class="notice">
+      <strong>Quote Request Received!</strong><br/>
+      Thank you, <strong>${org}</strong>. Our <strong>President, Pub, Finance &amp; Coach</strong> have been notified (WhatsApp + <code>hkucheer@gmail.com</code>) and will review venue safety and reply with a custom quote shortly.
+    </div>`;
+  toast("Quote request submitted & routed to P, Pub, Fin & Coach!");
+  e.target.reset();
+};
 
 function viewMemberCal() {
   const m = currentMember();
@@ -2574,4 +2684,12 @@ function statusPill(s) {
   return `<span class="pill pill-red">Unpaid</span>`;
 }
 
+if (window.INITIAL_TAB) {
+  state.tab = window.INITIAL_TAB;
+} else if (location.hash === "#partners" || location.hash === "#partners-quote") {
+  state.tab = "public_partners";
+}
 render();
+if (location.hash === "#partners-quote") {
+  setTimeout(() => document.getElementById("partnerQuoteCard")?.scrollIntoView({ behavior: "smooth" }), 80);
+}
