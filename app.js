@@ -135,20 +135,51 @@ window.goHome = () => {
   }
 };
 
-const PUBLIC_ROUTES = {
+const ALL_ROUTES = {
   public_home: "/",
   public_news: "/news/",
   public_store: "/store/",
   public_history: "/history/",
   public_partners: "/partners/",
-  public_signup: "/join/"
+  public_signup: "/join/",
+  login: "/login/",
+  member_dash: "/hub/",
+  member_rules: "/hub/rules/",
+  member_cal: "/hub/schedule/",
+  member_pay: "/hub/pay/",
+  member_shop: "/hub/store/",
+  member_profile: "/hub/profile/",
+  crm_ddl: "/crm/ddl/",
+  crm_bookings: "/crm/bookings/",
+  crm_attendance: "/crm/attendance/",
+  crm_shop_orders: "/crm/locker/",
+  crm_people: "/crm/people/",
+  crm_growth: "/crm/growth/",
+  crm_public_cms: "/crm/news/",
+  crm_broadcast: "/crm/broadcast/",
+  crm_ccso: "/crm/ccso/",
+  crm_finance: "/crm/finance/",
+  crm_roles: "/crm/roles/",
+  crm_audit: "/crm/flags/",
+  crm_coach: "/crm/coach/"
 };
+
+function syncUrlForTab(id) {
+  const path = ALL_ROUTES[id];
+  if (path && history.pushState && location.pathname !== path) {
+    history.pushState({ tab: id }, "", path);
+  }
+}
+
+function persistSession() {
+  try {
+    sessionStorage.setItem("hkucheer_session", JSON.stringify({ role: state.role, userName: state.userName, excoMode: state.excoMode }));
+  } catch (e) {}
+}
 
 window.setTab = (id) => {
   state.tab = id;
-  if (state.role === "public" && PUBLIC_ROUTES[id] && history.pushState) {
-    history.pushState({ tab: id }, "", PUBLIC_ROUTES[id]);
-  }
+  syncUrlForTab(id);
   window.scrollTo({ top: 0, behavior: "instant" });
   render();
 };
@@ -157,6 +188,8 @@ window.setExcoMode = (mode) => {
   state.excoMode = mode;
   const tabs = mode === "member" ? ROLE_TABS.member : ROLE_TABS[state.role];
   state.tab = tabs[0].id;
+  persistSession();
+  syncUrlForTab(state.tab);
   window.scrollTo({ top: 0, behavior: "instant" });
   render();
 };
@@ -164,9 +197,13 @@ window.setExcoMode = (mode) => {
 window.loginAs = (role, name) => {
   state.role = role;
   state.userName = name;
-  state.excoMode = "ops";
-  state.tab = ROLE_TABS[role][0].id;
-  if (history.pushState) history.pushState({ tab: state.tab }, "", "/");
+  state.excoMode = role === "member" ? "member" : "ops";
+  const target = state.pendingTab || ROLE_TABS[role][0].id;
+  state.pendingTab = null;
+  if (target.startsWith("member_") && role !== "member") state.excoMode = "member";
+  state.tab = target;
+  persistSession();
+  syncUrlForTab(state.tab);
   window.scrollTo({ top: 0, behavior: "instant" });
   toast(`Logged in as ${name}`);
   render();
@@ -176,7 +213,8 @@ window.logout = () => {
   state.role = "public";
   state.userName = null;
   state.tab = "public_home";
-  if (history.pushState) history.pushState({ tab: "public_home" }, "", "/");
+  try { sessionStorage.removeItem("hkucheer_session"); } catch (e) {}
+  syncUrlForTab("public_home");
   window.scrollTo({ top: 0, behavior: "instant" });
   toast("Logged out");
   render();
@@ -3552,11 +3590,33 @@ function statusPill(s) {
   return `<span class="pill pill-red">Unpaid</span>`;
 }
 
+try {
+  const saved = JSON.parse(sessionStorage.getItem("hkucheer_session") || "null");
+  if (saved && saved.role && saved.role !== "public") {
+    state.role = saved.role;
+    state.userName = saved.userName;
+    state.excoMode = saved.excoMode || "ops";
+  }
+} catch (e) {}
+
 if (window.INITIAL_TAB) {
-  state.tab = window.INITIAL_TAB;
+  const isProtected = window.INITIAL_TAB.startsWith("member_") || window.INITIAL_TAB.startsWith("crm_");
+  if (isProtected && state.role === "public") {
+    state.pendingTab = window.INITIAL_TAB;
+    state.tab = "login";
+  } else {
+    if (window.INITIAL_TAB.startsWith("member_") && state.role !== "member") state.excoMode = "member";
+    if (window.INITIAL_TAB.startsWith("crm_")) state.excoMode = "ops";
+    state.tab = window.INITIAL_TAB;
+  }
 } else if (location.hash === "#partners" || location.hash === "#partners-quote") {
   state.tab = "public_partners";
 }
+
+window.addEventListener("popstate", () => {
+  const found = Object.entries(ALL_ROUTES).find(([, p]) => p === location.pathname);
+  if (found) { state.tab = found[0]; render(); }
+});
 render();
 if (location.hash === "#partners-quote") {
   setTimeout(() => document.getElementById("partnerQuoteCard")?.scrollIntoView({ behavior: "smooth" }), 80);
