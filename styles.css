@@ -939,10 +939,11 @@ input, select, textarea { box-sizing: border-box; max-width: 100%; }
 
 
 /* === Hybrid Cheer Inspired Architectural Editorial Layer === */
+html, body { max-width: 100%; overflow-x: clip; }
 .hc-hero-stage {
   --p: 0;
   position: relative;
-  height: 175vh;
+  height: 155vh;
   background: #000000;
 }
 .hc-hero-sticky {
@@ -952,61 +953,32 @@ input, select, textarea { box-sizing: border-box; max-width: 100%; }
   width: 100%;
   overflow: hidden;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-end;
 }
 .hc-hero-bg {
   position: absolute;
   inset: 0;
   background: url("hero.jpg") center 25% / cover no-repeat;
-  transform: scale(calc(1 + var(--p) * 0.06));
+  transform: scale(calc(1 + var(--p) * 0.05));
   transition: transform 0.08s linear;
 }
 .hc-hero-scrim {
   position: absolute;
   inset: 0;
-  background: #050507;
-  opacity: calc(0.24 + var(--p) * 0.62);
+  background: linear-gradient(to top, rgba(5,5,7,0.78) 0%, rgba(5,5,7,0.18) 55%, rgba(5,5,7,0.35) 100%);
 }
-.hc-hero-opening {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding: 0 6vw;
-  opacity: calc(1 - var(--p) * 2.4);
-  transform: translateY(calc(var(--p) * -36px));
-  pointer-events: none;
-}
-.hc-hero-opening h1 {
-  font-family: "ROYALS", var(--font-title) !important;
-  font-size: clamp(68px, 12vw, 152px);
-  line-height: 0.9;
-  letter-spacing: 0.03em;
-  color: #ffffff;
-  margin: 0;
-  text-shadow: 0 8px 34px rgba(0,0,0,0.65);
-}
-.hc-scroll-cue {
-  margin-top: 22px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.78);
-}
-.hc-hero-reveal {
+.hc-hero-scrim::after {
+  content: "";
   position: absolute;
   inset: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  padding: 32px 6vw;
-  opacity: clamp(0, (var(--p) - 0.25) * 1.9, 1);
-  transform: translateY(calc((1 - clamp(0, (var(--p) - 0.25) * 1.9, 1)) * 34px));
-  pointer-events: none;
+  background: #050507;
+  opacity: calc(var(--p) * 0.72);
 }
-.hc-hero-stage.is-revealed .hc-hero-reveal {
-  pointer-events: auto;
+.hc-hero-content {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: 0 6vw 48px;
 }
 .hc-hero-grid {
   width: 100%;
@@ -1017,32 +989,48 @@ input, select, textarea { box-sizing: border-box; max-width: 100%; }
   gap: 40px;
   align-items: end;
 }
-.hc-hero-left { position: relative; padding-left: 22px; }
+.hc-hero-left {
+  position: relative;
+  padding-left: 22px;
+  transform: translateY(calc((1 - var(--p)) * 124px));
+  transition: transform 0.06s linear;
+}
 .hc-hero-line {
   position: absolute; left: 0; top: 8px; bottom: -20px;
   width: 1px; background: rgba(255,255,255,0.45);
+  opacity: calc(0.35 + var(--p) * 0.65);
 }
-.hc-hero-left h2 {
+.hc-hero-left h1 {
   font-family: "ROYALS", var(--font-title) !important;
-  font-size: clamp(46px, 6.5vw, 84px);
-  line-height: 0.94;
-  letter-spacing: 0.02em;
+  font-size: clamp(56px, 9.5vw, 128px);
+  line-height: 0.9;
+  letter-spacing: 0.025em;
   color: #ffffff;
   margin: 0;
+  text-shadow: 0 8px 32px rgba(0,0,0,0.6);
 }
 .hc-hero-serif {
   font-family: "Playfair Display", Georgia, serif;
   font-style: italic;
-  font-size: clamp(20px, 2.4vw, 32px);
+  font-size: clamp(19px, 2.3vw, 30px);
   color: #f4f4f5;
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   text-shadow: 0 4px 18px rgba(0,0,0,0.55);
+}
+.hc-hero-details {
+  margin-top: 16px;
+  opacity: clamp(0, (var(--p) - 0.18) * 1.8, 1);
+  pointer-events: none;
+}
+.hc-hero-stage.is-revealed .hc-hero-details,
+.hc-hero-stage.is-revealed .hc-hero-card {
+  pointer-events: auto;
 }
 .hc-hero-left p {
   color: #d4d4d8;
   font-size: 16px;
   line-height: 1.6;
-  max-width: 52ch;
+  max-width: 50ch;
   margin: 0;
 }
 .hc-hero-card {
@@ -1052,6 +1040,9 @@ input, select, textarea { box-sizing: border-box; max-width: 100%; }
   border-radius: 0;
   box-shadow: 0 22px 48px rgba(0,0,0,0.5);
   border-top: 4px solid var(--primary);
+  opacity: clamp(0, (var(--p) - 0.22) * 1.9, 1);
+  transform: translateY(calc((1 - clamp(0, (var(--p) - 0.22) * 1.9, 1)) * 36px));
+  pointer-events: none;
 }
 .hc-hero-card-eyebrow {
   font-size: 11px;
@@ -1252,14 +1243,38 @@ input, select, textarea { box-sizing: border-box; max-width: 100%; }
   margin: 0;
 }
 @media (max-width: 860px) {
-  .hc-hero { min-height: auto; padding: 48px 5vw 40px; }
-  .hc-hero-grid { grid-template-columns: 1fr; gap: 28px; }
+  .hc-hero-stage { height: 140vh; }
+  .hc-hero-sticky { height: 88vh; }
+  .hc-hero-content { padding: 0 5vw 28px; }
+  .hc-hero-grid { grid-template-columns: 1fr; gap: 18px; }
   .hc-hero-line { display: none; }
-  .hc-hero-left { padding-left: 0; }
-  .hc-checker-row { grid-template-columns: 1fr; }
+  .hc-hero-left { padding-left: 0; transform: translateY(calc((1 - var(--p)) * 105px)); }
+  .hc-hero-left p { font-size: 14.5px; }
+  .hc-hero-card { display: none; }
+  .hc-checker-wrap { padding: 48px 5vw; }
+  .hc-checker-row { grid-template-columns: 1fr; min-height: auto; }
   .hc-checker-row.reverse .hc-checker-img { order: -1; }
-  .hc-checker-card { padding: 30px 24px; }
+  .hc-checker-img img { min-height: 240px; max-height: 280px; }
+  .hc-checker-card { padding: 28px 20px; }
+  .hc-watermark-wall { padding: 64px 5vw; }
   .hc-vibe-grid { grid-template-columns: 1fr; }
-  .hc-vibe-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.14); padding: 22px 0; }
+  .hc-vibe-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.14); padding: 20px 0; }
   .hc-vibe-item:last-child { border-bottom: none; }
+}
+@media (max-width: 640px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr !important; }
+  .grid-4 { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
+  .card { padding: 16px; }
+  body.is-public .ace-ed-section,
+  body.is-public .ace-public-wrap { padding: 36px 5vw; }
+  .ace-topbar img { height: 38px !important; }
+  .ace-topbar .top-actions { gap: 8px; scrollbar-width: none; }
+  .ace-topbar .top-actions::-webkit-scrollbar { display: none; }
+  input, select, textarea { font-size: 16px !important; }
+  .btn { min-height: 38px; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table-wrap table { min-width: 560px; }
+  .ace-footer-inner { grid-template-columns: 1fr; gap: 24px; padding: 36px 5vw; }
+  #cheerBotRoot { right: 12px !important; bottom: 12px !important; }
+  #cheerBotRoot > button { padding: 9px 13px !important; font-size: 12px !important; }
 }

@@ -310,22 +310,18 @@ function viewPublicHome() {
         <div class="hc-hero-bg"></div>
         <div class="hc-hero-scrim"></div>
 
-        <div class="hc-hero-opening">
-          <h1>HKU CHEER</h1>
-          <div class="hc-hero-serif">The University of Hong Kong</div>
-          <div class="hc-scroll-cue">↓ Scroll</div>
-        </div>
-
-        <div class="hc-hero-reveal">
+        <div class="hc-hero-content">
           <div class="hc-hero-grid">
             <div class="hc-hero-left">
               <div class="hc-hero-line"></div>
-              <h2>HKU CHEER</h2>
-              <div class="hc-hero-serif" style="margin-bottom:12px">港大競技啦啦隊學會 · Est. 2023</div>
-              <p>The University of Hong Kong's competitive coed cheerleading squad. High-flying stunts, pyramids, and championship routines — train with us from day one, no experience needed.</p>
-              <div class="row-actions" style="margin-top:22px">
-                <button class="btn btn-primary" style="border-radius:4px;padding:12px 24px" onclick="setTab('public_signup')">Join HKU Cheer</button>
-                <button class="btn btn-dark" style="border-radius:4px;padding:12px 22px;border:1px solid rgba(255,255,255,0.35)" onclick="setTab('login')">Member Login</button>
+              <h1>HKU CHEER</h1>
+              <div class="hc-hero-serif">The University of Hong Kong</div>
+              <div class="hc-hero-details">
+                <p>Competitive coed stunting, pyramids, and championship routines (港大競技啦啦隊學會). Train with us from day one — no experience needed.</p>
+                <div class="row-actions" style="margin-top:20px">
+                  <button class="btn btn-primary" style="border-radius:4px;padding:12px 24px" onclick="setTab('public_signup')">Join HKU Cheer</button>
+                  <button class="btn btn-dark" style="border-radius:4px;padding:12px 22px;border:1px solid rgba(255,255,255,0.35)" onclick="setTab('login')">Member Login</button>
+                </div>
               </div>
             </div>
             <div class="hc-hero-card">
@@ -3712,7 +3708,7 @@ function updateHeroScroll() {
   const maxScroll = Math.max(1, stage.offsetHeight - window.innerHeight * 0.92);
   const p = Math.min(1, Math.max(0, -rect.top / maxScroll));
   stage.style.setProperty("--p", p.toFixed(3));
-  stage.classList.toggle("is-revealed", p > 0.35);
+  stage.classList.toggle("is-revealed", p > 0.28);
 }
 window.addEventListener("scroll", updateHeroScroll, { passive: true });
 
