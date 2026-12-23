@@ -118,11 +118,21 @@ function logAudit(actor, action, category = "Ops") {
 }
 
 function currentMember() {
-  return state.role === "member_u18" ? state.db.people[1] : state.db.people[0];
+  if (state.role === "member_u18") return state.db.people.find(p => p.id === "P002") || state.db.people[1];
+  if (state.userName) {
+    const byName = state.db.people.find(p => p.name.toLowerCase() === state.userName.toLowerCase());
+    if (byName) return byName;
+  }
+  return state.db.people.find(p => p.id === "P001") || state.db.people[0];
 }
 
 window.goHome = () => {
-  if (state.role === "public") { state.tab = "public_home"; render(); }
+  if (state.role === "public") {
+    state.tab = "public_home";
+    if (history.pushState) history.pushState({ tab: "public_home" }, "", "/");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    render();
+  }
 };
 
 const PUBLIC_ROUTES = {
@@ -139,6 +149,7 @@ window.setTab = (id) => {
   if (state.role === "public" && PUBLIC_ROUTES[id] && history.pushState) {
     history.pushState({ tab: id }, "", PUBLIC_ROUTES[id]);
   }
+  window.scrollTo({ top: 0, behavior: "instant" });
   render();
 };
 
@@ -146,6 +157,7 @@ window.setExcoMode = (mode) => {
   state.excoMode = mode;
   const tabs = mode === "member" ? ROLE_TABS.member : ROLE_TABS[state.role];
   state.tab = tabs[0].id;
+  window.scrollTo({ top: 0, behavior: "instant" });
   render();
 };
 
@@ -154,6 +166,8 @@ window.loginAs = (role, name) => {
   state.userName = name;
   state.excoMode = "ops";
   state.tab = ROLE_TABS[role][0].id;
+  if (history.pushState) history.pushState({ tab: state.tab }, "", "/");
+  window.scrollTo({ top: 0, behavior: "instant" });
   toast(`Logged in as ${name}`);
   render();
 };
@@ -162,6 +176,8 @@ window.logout = () => {
   state.role = "public";
   state.userName = null;
   state.tab = "public_home";
+  if (history.pushState) history.pushState({ tab: "public_home" }, "", "/");
+  window.scrollTo({ top: 0, behavior: "instant" });
   toast("Logged out");
   render();
 };
@@ -251,27 +267,40 @@ function render() {
 
 function viewPublicHome() {
   return `
-    <section class="hc-hero">
-      <div class="hc-hero-grid">
-        <div class="hc-hero-left">
-          <div class="hc-hero-line"></div>
+    <section class="hc-hero-stage" id="hcHeroStage">
+      <div class="hc-hero-sticky">
+        <div class="hc-hero-bg"></div>
+        <div class="hc-hero-scrim"></div>
+
+        <div class="hc-hero-opening">
           <h1>HKU CHEER</h1>
-          <div class="hc-hero-serif">The University of Hong Kong.</div>
-          <p>Competitive coed stunting, pyramids, and championship routines (港大競技啦啦隊學會). Train with us from day one — no experience needed.</p>
-          <div class="row-actions" style="margin-top:22px">
-            <button class="btn btn-primary" style="border-radius:4px;padding:12px 24px" onclick="setTab('public_signup')">Join HKU Cheer</button>
-            <button class="btn btn-dark" style="border-radius:4px;padding:12px 22px;border:1px solid rgba(255,255,255,0.35)" onclick="setTab('login')">Member Login</button>
-          </div>
+          <div class="hc-hero-serif">The University of Hong Kong</div>
+          <div class="hc-scroll-cue">↓ Scroll</div>
         </div>
-        <div class="hc-hero-card">
-          <div class="hc-hero-card-eyebrow">Session 2026–27</div>
-          <h3>Start in Thursday Class</h3>
-          <p>Once a week, beginner-friendly, and manageable around HKU workload. Strong boy bases &amp; new flyers welcome every season.</p>
-          <div style="border-top:1px solid #e4e4e7;margin:14px 0;padding-top:12px;font-size:12.5px;color:#52525b">
-            <strong>Standard Membership:</strong> HK$70 / year<br/>
-            <strong>Weekly Class:</strong> Thursday Nights
+
+        <div class="hc-hero-reveal">
+          <div class="hc-hero-grid">
+            <div class="hc-hero-left">
+              <div class="hc-hero-line"></div>
+              <h2>HKU CHEER</h2>
+              <div class="hc-hero-serif" style="margin-bottom:12px">港大競技啦啦隊學會 · Est. 2023</div>
+              <p>The University of Hong Kong's competitive coed cheerleading squad. High-flying stunts, pyramids, and championship routines — train with us from day one, no experience needed.</p>
+              <div class="row-actions" style="margin-top:22px">
+                <button class="btn btn-primary" style="border-radius:4px;padding:12px 24px" onclick="setTab('public_signup')">Join HKU Cheer</button>
+                <button class="btn btn-dark" style="border-radius:4px;padding:12px 22px;border:1px solid rgba(255,255,255,0.35)" onclick="setTab('login')">Member Login</button>
+              </div>
+            </div>
+            <div class="hc-hero-card">
+              <div class="hc-hero-card-eyebrow">Session 2026–27</div>
+              <h3>Start in Thursday Class</h3>
+              <p>Once a week, beginner-friendly, and manageable around HKU workload. Strong boy bases &amp; new flyers welcome every season.</p>
+              <div style="border-top:1px solid #e4e4e7;margin:14px 0;padding-top:12px;font-size:12.5px;color:#52525b">
+                <strong>Standard Membership:</strong> HK$70 / year<br/>
+                <strong>Weekly Class:</strong> Thursday Nights
+              </div>
+              <button class="btn btn-primary" style="width:100%;border-radius:4px" onclick="setTab('public_signup')">Sign Up in 30 Seconds</button>
+            </div>
           </div>
-          <button class="btn btn-primary" style="width:100%;border-radius:4px" onclick="setTab('public_signup')">Sign Up in 30 Seconds</button>
         </div>
       </div>
     </section>
@@ -1128,6 +1157,7 @@ function viewMemberDash() {
   const m = currentMember();
   const myInvs = state.db.invoices.filter(i => i.personId === m.id);
   const unpaid = myInvs.filter(i => i.status !== "verified_paid").length;
+  const hasPaidSeason = myInvs.some(i => i.itemType === "Fee" && i.status === "verified_paid");
   return `
     ${m.isUnder18 && m.parentConsent === "pending" ? `<div class="warn"><strong>Action Needed (Under-18):</strong> Your parent consent form is <strong>Pending</strong>. Please submit it to the committee before training.</div>` : ""}
     <div class="card card-dark" style="margin-bottom:18px">
@@ -1142,25 +1172,34 @@ function viewMemberDash() {
 
     <div class="grid grid-2" style="margin-bottom:18px">
       <div class="card">
-        <div class="row-actions" style="justify-content:space-between;margin-bottom:6px">
-          <h3 style="margin:0">Next Confirmed Training</h3>
-          <span class="pill pill-green">Venue Booked ✓</span>
-        </div>
-        <div class="kpi-val" style="font-size:20px">Thu 17 Dec · 21:00–23:00</div>
-        <div class="muted" style="margin-bottom:12px">Shek Tong Tsui Sports Centre (Small Activity Room #3)</div>
-        <div class="row-actions" style="margin-bottom:14px">
-          ${["yes", "late", "no"].map(s => `<button class="btn btn-sm ${m.nextRsvp === s ? "btn-active" : ""}" onclick="setRsvp('${m.id}','${s}')">${s === "yes" ? "Going" : s === "late" ? "Late" : "Can't make it"}</button>`).join("")}
-        </div>
-        <div style="border-top:1px solid var(--border);padding-top:12px">
-          <div class="row-actions" style="justify-content:space-between;align-items:center">
-            <div>
-              <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em">Next Planned Training</div>
-              <div style="font-size:14.5px;font-weight:700;margin-top:2px">Sun 20 Dec · 16:00–19:00 (Team)</div>
-            </div>
-            <span class="pill pill-gold">Venue Not Booked Yet</span>
+        ${hasPaidSeason ? `
+          <div class="row-actions" style="justify-content:space-between;margin-bottom:6px">
+            <h3 style="margin:0">Next Confirmed Training</h3>
+            <span class="pill pill-green">Venue Booked ✓</span>
           </div>
-          <div class="muted" style="font-size:12.5px;margin-top:4px">Pending LCSD 7 AM court booking — check Schedule for live confirmation.</div>
-        </div>
+          <div class="kpi-val" style="font-size:20px">Thu 17 Dec · 21:00–23:00</div>
+          <div class="muted" style="margin-bottom:12px">Shek Tong Tsui Sports Centre (Small Activity Room #3)</div>
+          <div class="row-actions" style="margin-bottom:14px">
+            ${["yes", "late", "no"].map(s => `<button class="btn btn-sm ${m.nextRsvp === s ? "btn-active" : ""}" onclick="setRsvp('${m.id}','${s}')">${s === "yes" ? "Going" : s === "late" ? "Late" : "Can't make it"}</button>`).join("")}
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:12px">
+            <div class="row-actions" style="justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em">Next Planned Training</div>
+                <div style="font-size:14.5px;font-weight:700;margin-top:2px">Sun 20 Dec · 16:00–19:00 (Team)</div>
+              </div>
+              <span class="pill pill-gold">Venue Not Booked Yet</span>
+            </div>
+            <div class="muted" style="font-size:12.5px;margin-top:4px">Pending LCSD 7 AM court booking — check Schedule for live confirmation.</div>
+          </div>
+        ` : `
+          <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
+            <h3 style="margin:0">Training Venues Locked 🔒</h3>
+            <span class="pill pill-amber">Season Fee Unpaid</span>
+          </div>
+          <p class="muted" style="font-size:13.5px;margin:0 0 12px">Exact LCSD training venues &amp; rooms unlock automatically once your Season Fee is verified paid. Socials &amp; public events remain visible in Schedule.</p>
+          <button class="btn btn-primary btn-sm" onclick="setTab('member_pay')">Settle Season Fee in Easy Pay →</button>
+        `}
       </div>
       <div class="card">
         <span class="pill pill-gold">🏆 Comp Countdown</span>
@@ -1339,7 +1378,7 @@ function viewMemberPay() {
                 <td><strong>${i.feeType}</strong><br/><span class="muted">${i.period}</span></td>
                 <td>
                   <code>${i.uniqueRef}</code><br/>
-                  <button class="btn btn-sm" style="margin-top:4px;font-size:11px;padding:3px 8px" onclick="toast('Copied direct pay link: #pay/${i.id}')">Copy Direct Link</button>
+                  <button class="btn btn-sm" style="margin-top:4px;font-size:11px;padding:3px 8px" onclick="navigator.clipboard?.writeText(location.origin + '/#pay/${i.id}');toast('Copied direct pay link: ' + location.origin + '/#pay/${i.id}')">Copy Direct Link</button>
                 </td>
                 <td><strong>HK$${i.amountHkd + (i.lateFeeHkd || 0)}</strong></td>
                 <td>${statusPill(i.status)}</td>
@@ -1399,13 +1438,19 @@ window.previewProofFile = (e) => {
 window.submitProofModal = (invId) => {
   const inv = state.db.invoices.find(x => x.id === invId);
   const method = document.getElementById("upMethod")?.value || "PayMe";
+  const fileInput = document.getElementById("upFile");
+  const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+  if (method !== "Cash (at training)" && !hasFile) {
+    toast("Please select your PayMe / FPS screenshot image first!");
+    return;
+  }
   inv.paymentMethod = method;
   inv.status = "proof_submitted";
-  inv.proofFile = `${method.toLowerCase()}_${inv.id.toLowerCase()}.jpg`;
-  inv.proofUrl = window._lastProofDataUrl || "booth.jpg";
-  logAudit(inv.personName, `Uploaded ${method} proof for ${inv.id}`, "Finance");
+  inv.proofFile = hasFile ? fileInput.files[0].name : `cash_pledge_${inv.id.toLowerCase()}.txt`;
+  inv.proofUrl = hasFile ? window._lastProofDataUrl : "booth.jpg";
+  logAudit(inv.personName, `Uploaded ${method} proof (${inv.proofFile}) for ${inv.id}`, "Finance");
   closeModal();
-  toast("Proof uploaded! You can view it anytime while awaiting P/Fin approval.");
+  toast(method === "Cash (at training)" ? "Cash payment noted! Settle with Fin Sec at next training." : "Proof uploaded! You can view it anytime while awaiting Fin approval.");
   render();
 };
 
@@ -1608,7 +1653,11 @@ window.openProductModal = (itemId) => {
     <div class="form-group">
       <label>Select Your Size</label>
       <select id="prodSize" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
-        ${(item.sizes || [item.size]).map(s => `<option value="${s}">${s}</option>`).join("")}
+        ${(item.sizes || [item.size]).map(s => {
+          const match = state.db.shopItems.find(x => x.name === item.name && x.size === s);
+          const stockLabel = match && match.stock > 0 ? `${s} (${match.stock} in locker)` : `${s} (Pre-order — next batch)`;
+          return `<option value="${s}">${stockLabel}</option>`;
+        }).join("")}
       </select>
     </div>
     <div class="row-actions" style="justify-content:flex-end;margin-top:14px">
@@ -2066,7 +2115,9 @@ window.saveMemberProfile = (e) => {
   const m = currentMember();
   m.emergencyContact = document.getElementById("mpEmerg").value.trim();
   m.heightCm = Number(document.getElementById("mpH").value) || m.heightCm;
-  m.weightKg = Number(document.getElementById("mpW").value) || m.weightKg;
+  const newW = Number(document.getElementById("mpW").value) || m.weightKg;
+  if (newW !== m.weightKg || !m.weightUpdatedAt) m.weightUpdatedAt = new Date().toISOString().slice(0, 10);
+  m.weightKg = newW;
   m.medicalInfo = document.getElementById("mpMed").value.trim();
   m.usualAvail = document.getElementById("mpAvail").value.trim();
   logAudit(m.name, "Updated personal profile / medical info", "Ops");
@@ -2474,11 +2525,43 @@ window.markReimbPaid = (id) => {
 
 window.approveInvoice = (id) => {
   const inv = state.db.invoices.find(x => x.id === id);
+  if (!inv) return;
+  const total = inv.amountHkd + (inv.lateFeeHkd || 0);
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-red">FIN SEC · VISUAL PROOF REVIEW</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <h2 style="margin:0 0 10px">Verify Payment — ${inv.id}</h2>
+    <div class="grid grid-2" style="gap:14px;align-items:start">
+      <div style="background:var(--bg);padding:10px;border-radius:10px;text-align:center">
+        <img src="${inv.proofUrl || 'booth.jpg'}" alt="Payment proof" style="max-width:100%;max-height:220px;border-radius:8px" />
+        <div class="muted" style="font-size:11.5px;margin-top:6px">📎 ${inv.proofFile || "No file uploaded"}</div>
+      </div>
+      <div style="font-size:13.5px;line-height:1.7">
+        <div><strong>Member:</strong> ${inv.personName}</div>
+        <div><strong>Item:</strong> ${inv.feeType}</div>
+        <div><strong>Expected Amount:</strong> <span style="color:var(--primary);font-weight:800">HK$${total}</span></div>
+        <div><strong>Method:</strong> ${inv.paymentMethod}</div>
+        <div><strong>PayMe / FPS Ref:</strong> <code>${inv.uniqueRef}</code></div>
+      </div>
+    </div>
+    <div class="row-actions" style="justify-content:flex-end;margin-top:16px">
+      <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="confirmApproveInvoice('${inv.id}')">✓ Matches Screenshot — Issue Receipt</button>
+    </div>
+  `, { lockBackdrop: true });
+};
+
+window.confirmApproveInvoice = (id) => {
+  const inv = state.db.invoices.find(x => x.id === id);
+  if (!inv) return;
   inv.status = "verified_paid";
   inv.paidAmountHkd = inv.amountHkd + (inv.lateFeeHkd || 0);
   inv.verifiedBy = state.userName || "Pat Lee";
   inv.receiptNo = "RCPT-2026-" + Math.floor(1000 + Math.random() * 9000);
-  logAudit(inv.verifiedBy, `Visually approved ${inv.id} (${inv.personName}) -> Issued ${inv.receiptNo}`);
+  logAudit(inv.verifiedBy, `Visually verified screenshot & approved ${inv.id} (${inv.personName}) -> Issued ${inv.receiptNo}`, "Finance");
+  closeModal();
   toast(`Visually approved! Issued ${inv.receiptNo}.`);
   render();
 };
@@ -2975,7 +3058,10 @@ function viewCrmCoach() {
                 <td><strong>${p.name}</strong></td>
                 <td><span class="pill ${p.group === 'Team' ? 'pill-green' : 'pill-gray'}">${p.group}</span></td>
                 <td>${(p.stuntRoles || [p.stuntRole]).map(r => `<span class="pill pill-blue" style="margin:2px">${r}</span>`).join("")}</td>
-                <td>${p.heightCm} cm / ${p.weightKg} kg</td>
+                <td>
+                  ${p.heightCm} cm / <strong>${p.weightKg} kg</strong>
+                  <div class="muted" style="font-size:11px">Weight updated: ${p.weightUpdatedAt || "2026-09-15"}</div>
+                </td>
                 <td><span class="muted" style="font-size:12.5px">${p.medicalInfo || "None"}</span></td>
                 <td>
                   ${p.group.includes("Class")
@@ -3478,7 +3564,7 @@ if (location.hash === "#partners-quote") {
 
 /* === Role-Aware Mini Chatbot (Public / Teammate / ExCo Ops) === */
 const BOT_KB = [
-  { scope: "public", keys: ["join", "beginner", "experience", "chur", "commitment", "class"], ans: "Everyone starts in Thursday Class (1×/week, totally manageable around HKU workload — not chur unless you want to step up to Team or Competition Squad!). Standard off-season membership is HK$70. Head to Join Us to sign up!" },
+  { scope: "public", keys: ["join", "beginner", "experience", "chur", "commitment", "class", "membership", "fee", "training", "when", "thursday", "cost", "much"], ans: "Standard annual membership is HK$70 (off-season). Beginner Class runs Thursday nights (1×/week, totally manageable — not chur unless you step up to Team or Competition Squad!). No experience needed — click Join Us to sign up!" },
   { scope: "public", keys: ["showcase", "partner", "book", "quote", "ceiling", "event"], ans: "To book HKU Cheerleading Society for a showcase or brand collab, visit For Business & Partners (/partners/). We generally need 3–4 weeks notice (subject to performance structure) and a flat floor with 4–5m ceiling height." },
   { scope: "public", keys: ["name", "motto", "slogan", "ace", "chinese"], ans: "Our official name is HKU Cheerleading Society (香港大學競技啦啦隊學會), abbreviated HKU Cheer / HKU Cheerleading / 港大競啦. Our motto is 'Keep The Faith, Be The ACE'!" },
   { scope: "member", keys: ["pay", "payme", "fps", "bank", "bochk", "cash", "jacky"], ans: "PayMe / FPS: 67173754 · BOCHK: 012-358-2-017438-7. Put your Full Name in remarks and upload proof in Easy Pay & Receipts. Paying cash or need financial assistance? Text Fin Sec (Jacky) before the deadline." },
@@ -3559,6 +3645,18 @@ window.askCheerBot = (q) => {
   renderBotWidget();
 };
 
+function updateHeroScroll() {
+  const stage = document.getElementById("hcHeroStage");
+  if (!stage) return;
+  const rect = stage.getBoundingClientRect();
+  const maxScroll = Math.max(1, stage.offsetHeight - window.innerHeight * 0.92);
+  const p = Math.min(1, Math.max(0, -rect.top / maxScroll));
+  stage.style.setProperty("--p", p.toFixed(3));
+  stage.classList.toggle("is-revealed", p > 0.35);
+}
+window.addEventListener("scroll", updateHeroScroll, { passive: true });
+
 const _origRender = render;
-render = function () { _origRender(); renderBotWidget(); };
+render = function () { _origRender(); renderBotWidget(); updateHeroScroll(); };
 renderBotWidget();
+updateHeroScroll();

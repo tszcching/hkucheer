@@ -68,7 +68,7 @@ window.FAKE_DB = {
     },
     {
       id: "INV-104", personId: "P001", personName: "Alex Chan",
-      itemType: "Shoe Rental", feeType: "Copter Cheer Shoes Rental (+$30 deposit)", period: "2026–27",
+      itemType: "Shoe Rental", feeType: "Basic Cheer Shoes Rental (+$30 deposit)", period: "2026–27",
       amountHkd: 130, paidAmountHkd: 0, lateFeeHkd: 0, paymentMethod: "Cash",
       uniqueRef: "RENT-26-0004", dueDate: "2026-12-20",
       status: "unpaid", proofFile: null,
@@ -171,8 +171,8 @@ window.FAKE_DB = {
     requested: false
   },
   orders: [
-    { id: "ORD-201", personName: "Alex Chan", item: "HKU Cheer Society T-Shirt (Mandatory Thu)", size: "M", location: "Locker — Top", amountHkd: 120, status: "Paid · Picked Up" },
-    { id: "ORD-202", personName: "Alex Chan", item: "Copter Cheer Shoes (Rental + $30 Deposit)", size: "Assorted", location: "Locker — Bottom", amountHkd: 130, status: "Handed Out (Unpaid IOU)" }
+    { id: "ORD-201", personName: "Alex Chan", item: "HKU Cheer Training Tee", size: "M", location: "Locker — Top", amountHkd: 150, status: "Paid · Picked Up" },
+    { id: "ORD-202", personName: "Alex Chan", item: "Basic Cheer Shoes (Internal Rental + $30 Deposit)", size: "Assorted", location: "Locker — Bottom", amountHkd: 130, status: "Handed Out (Unpaid IOU)" }
   ],
   events: [
     { id: "CT-101", title: "Regular Class Training (Thu)", date: "2026-12-10", time: "19:00 – 22:00", location: "Shek Tong Tsui Sports Centre", type: "Regular", sensingType: "Attendance & Training Plan", rsvpDeadline: "2026-12-08 23:59", myStatus: "attending", myTime: "" },
