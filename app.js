@@ -44,6 +44,7 @@ const ROLE_TABS = {
     { id: "crm_coach", label: "Coach-Only Roster", group: "Coaching" }
   ],
   exco: [
+    { id: "crm_dash", label: "ExCo Dashboard", group: "ExCo Ops" },
     { id: "crm_ddl", label: "DDL & Ops Calendar", group: "ExCo Ops" },
     { id: "crm_bookings", label: "LCSD Court Bookings", group: "ExCo Ops" },
     { id: "crm_attendance", label: "Attendance", group: "ExCo Ops" },
@@ -56,6 +57,7 @@ const ROLE_TABS = {
     { id: "crm_audit", label: "ExCo History & Flags", group: "Governance" }
   ],
   p_fin: [
+    { id: "crm_dash", label: "ExCo Dashboard", group: "P / Finance" },
     { id: "crm_finance", label: "Payments & Reimb.", group: "P / Finance" },
     { id: "crm_ddl", label: "DDL & Ops Calendar", group: "ExCo Ops" },
     { id: "crm_bookings", label: "LCSD Court Bookings", group: "ExCo Ops" },
@@ -70,6 +72,7 @@ const ROLE_TABS = {
     { id: "crm_audit", label: "ExCo History & Flags", group: "Governance" }
   ],
   admin: [
+    { id: "crm_dash", label: "ExCo Dashboard", group: "All Ops" },
     { id: "crm_ddl", label: "DDL & Ops Calendar", group: "All Ops" },
     { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "All Ops" },
     { id: "crm_roles", label: "Roles & Access", group: "All Ops" },
@@ -151,6 +154,7 @@ const ALL_ROUTES = {
   member_shop: "/hub/store/",
   member_media: "/hub/media/",
   member_profile: "/hub/profile/",
+  crm_dash: "/crm/",
   crm_ddl: "/crm/ddl/",
   crm_bookings: "/crm/bookings/",
   crm_attendance: "/crm/attendance/",
@@ -248,18 +252,16 @@ function renderChrome() {
 
   const aboutMenu = `
     <div class="nav-dd-wrap ${window._openNavDd === 'about' ? 'open' : ''}">
-      <button class="nav-link ${['public_news','public_history','public_team','public_partners'].includes(state.tab)?'active':''}" onclick="toggleNavDd('about',event)">About ▾</button>
+      <button class="nav-link ${['public_team','public_history'].includes(state.tab)?'active':''}" onclick="toggleNavDd('about',event)">About ▾</button>
       <div class="nav-dd-menu" onclick="event.stopPropagation()">
         <button class="nav-dd-item ${state.tab==='public_team'?'active':''}" onclick="window._openNavDd=null;setTab('public_team')">Our Team &amp; Leadership</button>
-        <button class="nav-dd-item ${state.tab==='public_news'?'active':''}" onclick="window._openNavDd=null;setTab('public_news')">Latest News</button>
         <button class="nav-dd-item ${state.tab==='public_history'?'active':''}" onclick="window._openNavDd=null;setTab('public_history')">History (2023–2026)</button>
-        <button class="nav-dd-item ${state.tab==='public_partners'?'active':''}" onclick="window._openNavDd=null;setTab('public_partners')">For Business &amp; Partners</button>
       </div>
     </div>`;
 
   const hubMenu = isLoggedIn ? `
     <div class="nav-dd-wrap ${window._openNavDd === 'hub' ? 'open' : ''}">
-      <button class="btn btn-dark btn-sm" style="border-radius:6px" onclick="toggleNavDd('hub',event)">My Hub ▾</button>
+      <button class="nav-link ${state.tab.startsWith('member_')?'active':''}" onclick="toggleNavDd('hub',event)">My Hub ▾</button>
       <div class="nav-dd-menu" onclick="event.stopPropagation()">
         <div class="nav-dd-cat">${state.userName}</div>
         ${hubTabs.map(t => `<button class="nav-dd-item ${state.tab===t.id?'active':''}" onclick="window._openNavDd=null;state.excoMode='member';persistSession();setTab('${t.id}')">${t.label}</button>`).join("")}
@@ -271,7 +273,7 @@ function renderChrome() {
   let lastOpsGrp = "";
   const opsMenu = opsTabs.length ? `
     <div class="nav-dd-wrap ${window._openNavDd === 'ops' ? 'open' : ''}">
-      <button class="btn btn-primary btn-sm" style="border-radius:6px" onclick="toggleNavDd('ops',event)">${state.role === 'coach' ? 'Coach Ops ▾' : 'ExCo Ops ▾'}</button>
+      <button class="nav-link ${state.tab.startsWith('crm_')?'active':''}" style="color:#fca5a5" onclick="toggleNavDd('ops',event)">${state.role === 'coach' ? 'Coach Ops ▾' : 'ExCo Ops ▾'}</button>
       <div class="nav-dd-menu" style="max-height:72vh;overflow-y:auto" onclick="event.stopPropagation()">
         ${opsTabs.map(t => {
           const g = t.group !== lastOpsGrp ? `<div class="nav-dd-cat">${t.group}</div>` : "";
@@ -281,15 +283,29 @@ function renderChrome() {
       </div>
     </div>` : "";
 
-  topActions.innerHTML = `
-    <div class="desk-nav" style="display:flex;align-items:center;gap:16px">
-      ${aboutMenu}
-      <button class="nav-link ${state.tab==='public_store'||state.tab==='member_shop'?'active':''}" onclick="setTab('public_store')">Store</button>
-      ${!isLoggedIn ? `<button class="nav-link ${state.tab==='public_signup'?'active':''}" onclick="setTab('public_signup')">Join</button>` : ""}
-      ${isLoggedIn ? `${hubMenu}${opsMenu}` : `<button class="btn btn-primary btn-sm" style="border-radius:4px;padding:6px 16px" onclick="setTab('login')">Login</button>`}
-    </div>
-    <button class="mob-menu-btn" onclick="toggleMobDrawer(true)">☰ Menu</button>
-  `;
+  const headerEl = document.querySelector(".ace-topbar");
+  if (headerEl) {
+    headerEl.innerHTML = `
+      <div class="hc-nav-left">
+        ${aboutMenu}
+        <button class="nav-link" onclick="setTab('public_news')">News</button>
+        <button class="nav-link ${state.tab==='public_store'||state.tab==='member_shop'?'active':''}" onclick="setTab('public_store')">Store</button>
+      </div>
+      <div class="brand hc-nav-logo" onclick="goHome()" style="cursor:pointer">
+        <img src="logo_crown.png" alt="HKU Cheerleading Society" style="height:46px;width:auto;object-fit:contain" />
+      </div>
+      <div id="topActions" class="hc-nav-right">
+        <button class="nav-link hc-hide-sm ${state.tab==='public_partners'?'active':''}" onclick="setTab('public_partners')">Partners</button>
+        ${!isLoggedIn ? `<button class="nav-link hc-hide-sm ${state.tab==='public_signup'?'active':''}" onclick="setTab('public_signup')">Join</button>` : ""}
+        <div class="hc-mob-inline">
+          ${aboutMenu}
+          <button class="nav-link ${state.tab==='public_store'||state.tab==='member_shop'?'active':''}" onclick="setTab('public_store')">Store</button>
+        </div>
+        ${isLoggedIn ? `${hubMenu}${opsMenu}` : `<button class="btn btn-primary btn-sm" style="border-radius:4px;padding:6px 14px" onclick="setTab('login')">Login</button>`}
+        <button class="mob-menu-btn" onclick="toggleMobDrawer(true)">☰</button>
+      </div>
+    `;
+  }
 
   // Mobile slide-out accordion drawer
   let drawerEl = document.getElementById("aceMobDrawer");
@@ -375,6 +391,7 @@ function render() {
     member_shop: viewMemberShop,
     member_media: viewMemberMedia,
     member_profile: viewMemberProfile,
+    crm_dash: viewCrmDash,
     crm_people: viewCrmPeople,
     crm_ddl: viewCrmDdl,
     crm_roles: viewCrmRoles,
@@ -2544,6 +2561,91 @@ window.handleChangePassword = (e) => {
 
 function initials(name) {
   return String(name || "?").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+}
+
+function viewCrmDash() {
+  const pendingProofs = state.db.invoices.filter(i => i.status === "proof_submitted");
+  const unpaidCount = state.db.invoices.filter(i => i.status !== "verified_paid").length;
+  const needBookers = state.db.bookings.filter(b => b.status === "Needs Bookers" || b.status === "Slip Uploaded (AI Draft)");
+  const openDdls = state.db.ddlItems.filter(d => !d.done);
+  const activeFlags = state.db.auditLog.filter(a => (a.processStatus || "").startsWith("🚩") || a.flagged);
+  const u18Pending = state.db.people.filter(p => p.isUnder18 && p.parentConsent === "pending").length;
+
+  const queue = [
+    ...pendingProofs.map(i => ({ badge: "Fin Sec", color: "pill-red", title: `Verify ${i.paymentMethod} proof — ${i.personName} (HK$${i.amountHkd})`, sub: `${i.feeType} · Ref ${i.uniqueRef}`, action: `setTab('crm_finance')`, cta: "Review Proof →" })),
+    ...needBookers.map(b => ({ badge: "LCSD Ops", color: "pill-blue", title: `${b.status}: ${b.slot}`, sub: b.venue, action: `setTab('crm_bookings')`, cta: "Open Bookings →" })),
+    ...openDdls.slice(0, 3).map(d => ({ badge: d.owner, color: "pill-amber", title: d.title, sub: `Due ${d.date} · ${d.category}`, action: `setTab('crm_ddl')`, cta: "View DDL →" })),
+    ...activeFlags.slice(0, 2).map(a => ({ badge: "Flagged", color: "pill-red", title: a.action, sub: `${a.ts} · ${a.processStatus || "🚩 Flagged"}`, action: `setTab('crm_audit')`, cta: "Inspect Flag →" }))
+  ];
+
+  return `
+    <div class="card card-dark" style="margin-bottom:18px">
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <h2 style="margin:0 0 4px;color:#fff">ExCo Ops Dashboard</h2>
+          <div style="color:#a1a1aa;font-size:13.5px">Session 2026–27 · Action-first overview for <strong>${state.userName || state.role}</strong></div>
+        </div>
+        <div class="row-actions" style="gap:8px">
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border:none" onclick="navigator.clipboard?.writeText(location.origin + '/partners/#partners-quote');toast('Copied Partner Quote Link!')">📋 Copy Quote Link</button>
+          <button class="btn btn-primary btn-sm" onclick="setTab('crm_attendance')">Take Attendance →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-4" style="margin-bottom:18px">
+      <div class="card" style="cursor:pointer" onclick="setTab('crm_finance')">
+        <div class="muted">Proofs to Verify</div>
+        <div class="kpi-val" style="color:var(--primary)">${pendingProofs.length}</div>
+        <div class="muted" style="font-size:12px">${unpaidCount} total unpaid</div>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="setTab('crm_bookings')">
+        <div class="muted">LCSD Slots Pending</div>
+        <div class="kpi-val" style="color:var(--blue)">${needBookers.length}</div>
+        <div class="muted" style="font-size:12px">7 AM SmartPLAY queue</div>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="setTab('crm_ddl')">
+        <div class="muted">Open DDLs &amp; Flags</div>
+        <div class="kpi-val" style="color:var(--amber)">${openDdls.length + activeFlags.length}</div>
+        <div class="muted" style="font-size:12px">${activeFlags.length} flagged items</div>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="setTab('crm_people')">
+        <div class="muted">Active Roster</div>
+        <div class="kpi-val" style="color:var(--green)">${state.db.people.length}</div>
+        <div class="muted" style="font-size:12px">${u18Pending} U18 consent pending</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+        <div>
+          <h3 style="margin:0">Action Queue — Needs Attention Now (${queue.length})</h3>
+          <div class="muted" style="font-size:12.5px">Live tasks pulled across Finance, LCSD Bookings, DDLs, and Flags.</div>
+        </div>
+      </div>
+      ${queue.length ? queue.map(q => `
+        <div class="att-row" style="padding:11px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <span class="pill ${q.color}" style="margin-right:6px">${q.badge}</span>
+            <strong>${q.title}</strong>
+            <div class="muted" style="font-size:12px;margin-top:2px">${q.sub}</div>
+          </div>
+          <button class="btn btn-sm" onclick="${q.action}">${q.cta}</button>
+        </div>
+      `).join("") : `<div class="muted">All clear — nothing urgent right now!</div>`}
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 12px">Quick Ops Jump</h3>
+      <div class="grid grid-3" style="gap:10px">
+        <button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_bookings')"><strong>🏟️ LCSD Court Bookings</strong><div class="muted" style="font-size:12px">3-booker commit &amp; slip upload</div></button>
+        <button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_attendance')"><strong>🤸 Attendance &amp; Stunt Board</strong><div class="muted" style="font-size:12px">Drag-and-drop groups &amp; check-in</div></button>
+        <button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_shop_orders')"><strong>📦 Locker &amp; Stock</strong><div class="muted" style="font-size:12px">Locations, reasons &amp; IOUs</div></button>
+        <button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_finance')"><strong>💰 Payments &amp; Reimb.</strong><div class="muted" style="font-size:12px">Visual approve &amp; +5% LCSD</div></button>
+        <button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_ccso')"><strong>🏛️ CCSO &amp; Governance</strong><div class="muted" style="font-size:12px">Gen Sec checklist &amp; CSVs</div></button>
+        <button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_public_cms')"><strong>📰 Public Site &amp; News</strong><div class="muted" style="font-size:12px">Edit live posts &amp; share links</div></button>
+      </div>
+    </div>
+  `;
 }
 
 function viewCrmPeople() {
