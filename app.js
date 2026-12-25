@@ -128,12 +128,11 @@ function currentMember() {
 }
 
 window.goHome = () => {
-  if (state.role === "public") {
-    state.tab = "public_home";
-    if (history.pushState) history.pushState({ tab: "public_home" }, "", "/");
-    window.scrollTo({ top: 0, behavior: "instant" });
-    render();
-  }
+  state.tab = "public_home";
+  window._openNavDd = null;
+  syncUrlForTab("public_home");
+  window.scrollTo({ top: 0, behavior: "instant" });
+  render();
 };
 
 const ALL_ROUTES = {
@@ -141,6 +140,7 @@ const ALL_ROUTES = {
   public_news: "/news/",
   public_store: "/store/",
   public_history: "/history/",
+  public_team: "/team/",
   public_partners: "/partners/",
   public_signup: "/join/",
   login: "/login/",
@@ -222,39 +222,126 @@ window.logout = () => {
   render();
 };
 
+window._openNavDd = null;
+window._mobDrawerOpen = false;
+window.toggleNavDd = (key, e) => {
+  if (e) e.stopPropagation();
+  window._openNavDd = window._openNavDd === key ? null : key;
+  renderChrome();
+};
+window.toggleMobDrawer = (open) => {
+  window._mobDrawerOpen = open;
+  renderChrome();
+};
+document.addEventListener("click", () => {
+  if (window._openNavDd) { window._openNavDd = null; renderChrome(); }
+});
+
 function renderChrome() {
   const topActions = document.getElementById("topActions");
   const sidebar = document.getElementById("sidebar");
+  const isLoggedIn = state.role !== "public";
+  const isStaff = state.role === "exco" || state.role === "p_fin" || state.role === "admin";
+  const isPublicPage = state.tab.startsWith("public_") || state.tab === "login";
+  const hubTabs = ROLE_TABS.member.filter(t => t.id !== "member_shop");
+  const opsTabs = isStaff ? ROLE_TABS[state.role] : (state.role === "coach" ? ROLE_TABS.coach : []);
 
-  if (state.role === "public") {
-    topActions.innerHTML = `
-      <button class="nav-link ${state.tab==='public_home'?'active':''}" onclick="setTab('public_home')">Home</button>
-      <button class="nav-link ${state.tab==='public_news'?'active':''}" onclick="setTab('public_news')">News</button>
-      <button class="nav-link ${state.tab==='public_store'?'active':''}" onclick="setTab('public_store')">Store</button>
-      <button class="nav-link ${state.tab==='public_history'?'active':''}" onclick="setTab('public_history')">History</button>
-      <button class="nav-link ${state.tab==='public_partners'?'active':''}" onclick="setTab('public_partners')">Partners</button>
-      <button class="nav-link ${state.tab==='public_signup'?'active':''}" onclick="setTab('public_signup')">Join</button>
-      <button class="btn btn-primary btn-sm" style="border-radius:999px;padding:6px 16px;margin-left:6px" onclick="setTab('login')">Login</button>
-    `;
+  const aboutMenu = `
+    <div class="nav-dd-wrap ${window._openNavDd === 'about' ? 'open' : ''}">
+      <button class="nav-link ${['public_news','public_history','public_team','public_partners'].includes(state.tab)?'active':''}" onclick="toggleNavDd('about',event)">About ▾</button>
+      <div class="nav-dd-menu" onclick="event.stopPropagation()">
+        <button class="nav-dd-item ${state.tab==='public_team'?'active':''}" onclick="window._openNavDd=null;setTab('public_team')">Our Team &amp; Leadership</button>
+        <button class="nav-dd-item ${state.tab==='public_news'?'active':''}" onclick="window._openNavDd=null;setTab('public_news')">Latest News</button>
+        <button class="nav-dd-item ${state.tab==='public_history'?'active':''}" onclick="window._openNavDd=null;setTab('public_history')">History (2023–2026)</button>
+        <button class="nav-dd-item ${state.tab==='public_partners'?'active':''}" onclick="window._openNavDd=null;setTab('public_partners')">For Business &amp; Partners</button>
+      </div>
+    </div>`;
+
+  const hubMenu = isLoggedIn ? `
+    <div class="nav-dd-wrap ${window._openNavDd === 'hub' ? 'open' : ''}">
+      <button class="btn btn-dark btn-sm" style="border-radius:6px" onclick="toggleNavDd('hub',event)">My Hub ▾</button>
+      <div class="nav-dd-menu" onclick="event.stopPropagation()">
+        <div class="nav-dd-cat">${state.userName}</div>
+        ${hubTabs.map(t => `<button class="nav-dd-item ${state.tab===t.id?'active':''}" onclick="window._openNavDd=null;state.excoMode='member';persistSession();setTab('${t.id}')">${t.label}</button>`).join("")}
+        <button class="nav-dd-item" onclick="window._openNavDd=null;setTab('login')">Switch Account</button>
+        <button class="nav-dd-item" style="color:#fca5a5" onclick="window._openNavDd=null;logout()">Log Out</button>
+      </div>
+    </div>` : "";
+
+  let lastOpsGrp = "";
+  const opsMenu = opsTabs.length ? `
+    <div class="nav-dd-wrap ${window._openNavDd === 'ops' ? 'open' : ''}">
+      <button class="btn btn-primary btn-sm" style="border-radius:6px" onclick="toggleNavDd('ops',event)">${state.role === 'coach' ? 'Coach Ops ▾' : 'ExCo Ops ▾'}</button>
+      <div class="nav-dd-menu" style="max-height:72vh;overflow-y:auto" onclick="event.stopPropagation()">
+        ${opsTabs.map(t => {
+          const g = t.group !== lastOpsGrp ? `<div class="nav-dd-cat">${t.group}</div>` : "";
+          lastOpsGrp = t.group;
+          return `${g}<button class="nav-dd-item ${state.tab===t.id?'active':''}" onclick="window._openNavDd=null;state.excoMode='ops';persistSession();setTab('${t.id}')">${t.label}</button>`;
+        }).join("")}
+      </div>
+    </div>` : "";
+
+  topActions.innerHTML = `
+    <div class="desk-nav" style="display:flex;align-items:center;gap:16px">
+      ${aboutMenu}
+      <button class="nav-link ${state.tab==='public_store'||state.tab==='member_shop'?'active':''}" onclick="setTab('public_store')">Store</button>
+      ${!isLoggedIn ? `<button class="nav-link ${state.tab==='public_signup'?'active':''}" onclick="setTab('public_signup')">Join</button>` : ""}
+      ${isLoggedIn ? `${hubMenu}${opsMenu}` : `<button class="btn btn-primary btn-sm" style="border-radius:4px;padding:6px 16px" onclick="setTab('login')">Login</button>`}
+    </div>
+    <button class="mob-menu-btn" onclick="toggleMobDrawer(true)">☰ Menu</button>
+  `;
+
+  // Mobile slide-out accordion drawer
+  let drawerEl = document.getElementById("aceMobDrawer");
+  if (!drawerEl) {
+    drawerEl = document.createElement("div");
+    drawerEl.id = "aceMobDrawer";
+    document.body.appendChild(drawerEl);
+  }
+  if (window._mobDrawerOpen) {
+    drawerEl.innerHTML = `
+      <div class="mob-drawer-bg" onclick="if(event.target===this)toggleMobDrawer(false)">
+        <div class="mob-drawer">
+          <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+            <strong style="font-size:15px">HKU Cheerleading Society</strong>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.1);color:#fff;border:none" onclick="toggleMobDrawer(false)">✕</button>
+          </div>
+          <div class="mob-acc-head" onclick="toggleMobDrawer(false);goHome()">Home</div>
+          <div class="mob-acc-head">About</div>
+          <div class="mob-acc-body">
+            <button class="nav-dd-item" onclick="toggleMobDrawer(false);setTab('public_team')">Our Team &amp; Leadership</button>
+            <button class="nav-dd-item" onclick="toggleMobDrawer(false);setTab('public_news')">Latest News</button>
+            <button class="nav-dd-item" onclick="toggleMobDrawer(false);setTab('public_history')">History (2023–2026)</button>
+            <button class="nav-dd-item" onclick="toggleMobDrawer(false);setTab('public_partners')">For Business &amp; Partners</button>
+          </div>
+          <div class="mob-acc-head" onclick="toggleMobDrawer(false);setTab('public_store')">Store ${isLoggedIn ? '(Member Kits Unlocked)' : ''}</div>
+          ${!isLoggedIn ? `<div class="mob-acc-head" onclick="toggleMobDrawer(false);setTab('public_signup')">Join HKU Cheer</div>` : ""}
+          ${isLoggedIn ? `
+            <div class="mob-acc-head" style="color:#fca5a5">My Hub (${state.userName})</div>
+            <div class="mob-acc-body">
+              ${hubTabs.map(t => `<button class="nav-dd-item ${state.tab===t.id?'active':''}" onclick="toggleMobDrawer(false);state.excoMode='member';persistSession();setTab('${t.id}')">${t.label}</button>`).join("")}
+            </div>
+            ${opsTabs.length ? `
+              <div class="mob-acc-head" style="color:var(--primary)">${state.role === 'coach' ? 'Coach Ops' : 'ExCo Ops'}</div>
+              <div class="mob-acc-body">
+                ${opsTabs.map(t => `<button class="nav-dd-item ${state.tab===t.id?'active':''}" onclick="toggleMobDrawer(false);state.excoMode='ops';persistSession();setTab('${t.id}')">${t.label}</button>`).join("")}
+              </div>` : ""}
+            <div class="row-actions" style="margin-top:16px;gap:8px">
+              <button class="btn btn-sm" style="flex:1;background:rgba(255,255,255,0.1);color:#fff;border:none" onclick="toggleMobDrawer(false);setTab('login')">Switch Account</button>
+              <button class="btn btn-primary btn-sm" style="flex:1" onclick="toggleMobDrawer(false);logout()">Log Out</button>
+            </div>
+          ` : `<button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="toggleMobDrawer(false);setTab('login')">Member / ExCo Login</button>`}
+        </div>
+      </div>`;
+  } else {
+    drawerEl.innerHTML = "";
+  }
+
+  // Sidebar only shown on internal Hub / Ops pages (never on public pages!)
+  if (isPublicPage || !isLoggedIn) {
     sidebar.classList.add("hidden");
   } else {
-    const isStaff = state.role === "exco" || state.role === "p_fin" || state.role === "admin";
-    const topSwitch = isStaff ? `
-      <div class="glass-switch">
-        <button class="btn btn-sm ${state.excoMode === 'member' ? 'btn-primary' : 'btn-dark'}" style="border-radius:999px;padding:4px 12px;font-size:12px;background:${state.excoMode === 'member' ? 'var(--primary)' : 'transparent'};border:none" onclick="setExcoMode('member')">Teammate</button>
-        <button class="btn btn-sm ${state.excoMode === 'ops' ? 'btn-primary' : 'btn-dark'}" style="border-radius:999px;padding:4px 12px;font-size:12px;background:${state.excoMode === 'ops' ? 'var(--primary)' : 'transparent'};border:none" onclick="setExcoMode('ops')">ExCo Ops</button>
-      </div>` : "";
-    topActions.innerHTML = `
-      ${topSwitch}
-      <div class="user-chip">
-        <span>${state.userName}</span>
-        <span class="role-tag">${state.role.replace("_", " ")}</span>
-      </div>
-      <button class="btn btn-dark btn-sm" onclick="setTab('login')">Switch Account</button>
-      <button class="btn btn-dark btn-sm" onclick="logout()">Log Out</button>
-    `;
-    const tabs = (isStaff && state.excoMode === "member") ? ROLE_TABS.member : ROLE_TABS[state.role];
-    if (state.tab !== "login" && !tabs.some(t => t.id === state.tab)) state.tab = tabs[0].id;
+    const tabs = state.tab.startsWith("member_") ? hubTabs : opsTabs;
     let lastGroup = "";
     sidebar.innerHTML = tabs.map(t => {
       const hdr = t.group !== lastGroup ? `<div class="sidebar-section">${t.group}</div>` : "";
@@ -266,7 +353,10 @@ function renderChrome() {
 }
 
 function render() {
-  document.body.classList.toggle("is-public", state.role === "public");
+  const isPublicPage = state.tab.startsWith("public_") || state.tab === "login";
+  const isHubPage = state.tab.startsWith("member_");
+  document.body.classList.toggle("is-public", isPublicPage);
+  document.body.classList.toggle("is-hub", isHubPage);
   renderChrome();
   const app = document.getElementById("app");
   const views = {
@@ -274,6 +364,7 @@ function render() {
     public_news: viewPublicNews,
     public_store: viewPublicStore,
     public_history: viewPublicHistory,
+    public_team: viewPublicTeam,
     public_partners: viewPublicPartners,
     public_signup: viewPublicSignup,
     login: viewLogin,
@@ -306,6 +397,9 @@ function viewPublicHome() {
     <section class="hc-hero-stage" id="hcHeroStage">
       <div class="hc-hero-sticky">
         <div class="hc-hero-bg"></div>
+        <video class="hc-hero-video" autoplay loop muted playsinline poster="/hero.jpg" onerror="this.remove()">
+          <source src="/hero_loop.mp4" type="video/mp4" />
+        </video>
         <div class="hc-hero-scrim"></div>
 
         <div class="hc-hero-content">
@@ -330,7 +424,7 @@ function viewPublicHome() {
                 <strong>Standard Membership:</strong> HK$70 / year<br/>
                 <strong>Weekly Class:</strong> Thursday Nights
               </div>
-              <button class="btn btn-primary" style="width:100%;border-radius:4px" onclick="setTab('public_signup')">Sign Up in 30 Seconds</button>
+              <button class="btn btn-primary" style="width:100%;border-radius:4px" onclick="setTab('public_signup')">Register for Class</button>
             </div>
           </div>
         </div>
@@ -537,6 +631,9 @@ function viewPublicNews() {
 }
 
 function viewPublicStore() {
+  if (state.role !== "public") {
+    return `<div class="ace-ed-section">${viewMemberShop()}</div>`;
+  }
   const uniqueItems = [];
   state.db.shopItems.filter(i => !i.internalOnly && i.approvalStatus !== "pending_p").forEach(item => {
     if (!uniqueItems.some(x => x.name === item.name)) uniqueItems.push(item);
@@ -612,13 +709,10 @@ function viewPublicHistory() {
     </section>
 
     <div class="ace-ed-section">
-      <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:14px">
-        <div class="muted" style="font-size:13.5px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase">Filter Milestones</div>
-        <div class="row-actions" style="gap:6px;flex-wrap:wrap">
-          ${cats.map(c => `
-            <button class="btn btn-sm ${filter === c ? "btn-primary" : ""}" onclick="window._histFilter='${c}';render()" style="${filter === c ? "" : "background:rgba(255,255,255,0.06);color:#e4e4e7;border-color:rgba(255,255,255,0.14)"}">${c}</button>
-          `).join("")}
-        </div>
+      <div class="flat-tabs">
+        ${cats.map(c => `
+          <button class="flat-tab ${filter === c ? "active" : ""}" onclick="window._histFilter='${c}';render()">${c}</button>
+        `).join("")}
       </div>
 
       <div style="margin-bottom:44px">
@@ -666,6 +760,83 @@ function evPillClass(type) {
   if (type === "Special Training") return "pill-purple";
   if (type === "Competition") return "pill-red";
   return "pill-green";
+}
+
+function viewPublicTeam() {
+  const coaches = [
+    { role: "Coaching Core", name: "Head Coach & Stunt Coaches", img: "training_mats.jpg", bio: "Experienced Hong Kong competitive cheerleading coaches leading coed stunting, safety progression, and championship choreography." },
+    { role: "Strength & Conditioning", name: "S&C & Athlete Prep", img: "squad_mat.jpg", bio: "Role-specific strength, flyer stability, and injury-prevention programming built for university student-athletes." }
+  ];
+  const exco = [
+    { role: "President (P)", name: "Liu Long Kiu", img: "ace_kit_squad.jpg", bio: "Chief executive representing HKU Cheerleading Society across HKU, CCSO, and external partners." },
+    { role: "General Secretary (Gen Sec)", name: "Muzambli Mikail Muzafar Bin", img: "outdoor_pyramid.jpg", bio: "Oversees governance, CCSO compliance, AGM/EGM records, and regular training logistics." },
+    { role: "Financial Secretary (Fin Sec)", name: "Executive Committee — Finance", img: "regday_booth.jpg", bio: "Manages society budgeting, sponsorships, transparent fee records, and annual financial auditing." },
+    { role: "Team Coordinator & Publicity", name: "Executive Committee — Ops & Pub", img: "social_beach.jpg", bio: "Leads squad welfare, socials, recruitment campaigns, and @hkucheerleading media." }
+  ];
+  return `
+    <section class="hc-hero-stage" id="hcHeroStage" style="height:135vh">
+      <div class="hc-hero-sticky">
+        <div class="hc-hero-bg" style="background-image:url('/ace_kit_squad.jpg')"></div>
+        <div class="hc-hero-scrim"></div>
+        <div class="hc-hero-content">
+          <div class="hc-hero-grid" style="grid-template-columns:1fr">
+            <div class="hc-hero-left">
+              <div class="hc-hero-line"></div>
+              <h1>OUR TEAM</h1>
+              <div class="hc-hero-serif">Coaches, Executive Committee &amp; Founding Heritage.</div>
+              <div class="hc-hero-details">
+                <p>Meet the student leaders, coaches, and founders behind <strong>HKU Cheerleading Society (香港大學競技啦啦隊學會)</strong>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ace-ed-section">
+      <div class="ace-editorial-head" style="margin-bottom:20px">
+        <h2>COACHING CORE</h2>
+      </div>
+      <div class="team-grid" style="margin-bottom:48px">
+        ${coaches.map(c => `
+          <div class="team-card">
+            <div class="team-card-img"><img src="${c.img}" alt="${c.name}" /></div>
+            <div class="team-card-body">
+              <div class="team-card-role">${c.role}</div>
+              <h3>${c.name}</h3>
+              <p>${c.bio}</p>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="ace-editorial-head" style="margin-bottom:20px">
+        <h2>EXECUTIVE COMMITTEE (SESSION 2026–27)</h2>
+      </div>
+      <div class="team-grid" style="margin-bottom:48px">
+        ${exco.map(e => `
+          <div class="team-card">
+            <div class="team-card-img"><img src="${e.img}" alt="${e.name}" /></div>
+            <div class="team-card-body">
+              <div class="team-card-role">${e.role}</div>
+              <h3>${e.name}</h3>
+              <p>${e.bio}</p>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="ace-editorial-head" style="margin-bottom:16px">
+        <h2>FOUNDING GENERATION (EST. APRIL 2023)</h2>
+      </div>
+      <div style="border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:24px;background:#14141a;margin-bottom:40px">
+        <p style="margin:0 0 12px;color:#e4e4e7;font-size:15px;line-height:1.65">
+          Founded at the University of Hong Kong in <strong>April 2023</strong> and officially recognised on <strong>7 September 2023</strong>, HKU Cheerleading Society was built from the ground up by students determined to bring competitive coed cheerleading to HKU.
+        </p>
+        <p class="muted" style="margin:0;font-size:13.5px">Founding ExCo names &amp; portraits ready to be added here whenever you drop them in!</p>
+      </div>
+    </div>
+  `;
 }
 
 function viewPublicPartners() {
@@ -1081,16 +1252,19 @@ function viewPublicSignup() {
   }
   return `
     <div class="card" style="max-width:520px;margin:0 auto">
-      <span class="pill pill-red">Step 1 of 3 · 30 Seconds</span>
+      <span class="pill pill-red">Step 1 of 3 · Basic Registration</span>
       <h2 style="margin-top:8px">Join HKU Cheerleading Society</h2>
-      <p class="muted">Enter your basic info first to create your Teammate Hub login — athletic background, waiver &amp; payment come next.</p>
+      <p class="muted">Create your member profile first — athletic details &amp; membership come next. (Your Appendix E Health Declaration &amp; Emergency Contact can be signed before your first taster or paid training.)</p>
       <form onsubmit="handleSignupStep1(event)" style="margin-top:14px">
-        <div class="form-group"><label>Full Name</label><input id="suName" required placeholder="e.g. Jordan Mak" /></div>
+        <div class="form-group"><label>Full Name *</label><input id="suName" required placeholder="e.g. Jordan Mak" /></div>
         <div class="grid grid-2">
-          <div class="form-group"><label>HKU UID</label><input id="suUid" required placeholder="e.g. 3036123456" /></div>
-          <div class="form-group"><label>Date of Birth</label><input id="suDob" type="date" required value="2006-05-15" /></div>
+          <div class="form-group"><label>HKU UID *</label><input id="suUid" required placeholder="e.g. 3036123456" /></div>
+          <div class="form-group"><label>Date of Birth *</label><input id="suDob" type="date" required value="2006-05-15" /></div>
         </div>
-        <div class="form-group"><label>Email</label><input id="suEmail" type="email" required placeholder="jordan@connect.hku.hk" /></div>
+        <div class="grid grid-2">
+          <div class="form-group"><label>Email *</label><input id="suEmail" type="email" required placeholder="jordan@connect.hku.hk" /></div>
+          <div class="form-group"><label>WhatsApp Phone *</label><input id="suPhone" required placeholder="e.g. 9123 4567" /></div>
+        </div>
         <button class="btn btn-primary" type="submit" style="width:100%">Continue to Step 2 →</button>
       </form>
     </div>
@@ -1577,22 +1751,35 @@ window.uploadProfilePhoto = (e, personId) => {
 
 window.viewMySignedWaiver = () => {
   const m = currentMember();
+  const conds = m.healthDeclarations || ["G6PD deficiency", "Asthma", "Epilepsy", "Heart / Kidney / Blood disease", "Diabetes", "Drug / Food Allergies", "Recent Operations"];
+  const declared = m.declaredConditions || [];
   showModal(`
     <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
-      <span class="pill pill-green">✓ SIGNED COPY · APPENDIX E</span>
+      <span class="pill pill-green">✓ OFFICIAL SIGNED RECORD · APPENDIX E</span>
       <button class="btn btn-sm" onclick="closeModal()">✕</button>
     </div>
-    <h2 style="margin:0 0 6px">Health Declaration &amp; Waiver</h2>
-    <div style="background:var(--bg);padding:12px 14px;border-radius:10px;margin-bottom:12px;font-size:13.5px">
-      <div><strong>Member:</strong> ${m.name} (UID: <code>${m.hkuUid}</code>)</div>
-      <div><strong>Emergency Contact:</strong> ${m.emergencyContact || "TBD"}</div>
-      <div><strong>Medical Disclosures:</strong> ${m.medicalInfo || "None declared"}</div>
-      <div><strong>Signature &amp; Date:</strong> <em>${m.waiverSignature || m.name + " (Session 2026–27)"}</em></div>
+    <h2 style="margin:0 0 4px">HKU Cheerleading Society — Health Declaration &amp; Waiver</h2>
+    <p class="muted" style="font-size:12px;margin:0 0 12px">Auto-generated official record (Session 2026–27) · Required before first taster or paid training</p>
+    <div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--bg);font-size:13px;line-height:1.65;margin-bottom:12px">
+      <div class="grid grid-2" style="gap:6px">
+        <div><strong>Student Name:</strong> ${m.name}</div>
+        <div><strong>HKU UID:</strong> <code>${m.hkuUid}</code></div>
+        <div><strong>Emergency Contact:</strong> ${m.emergencyContact || "TBD"}</div>
+        <div><strong>Signed On:</strong> ${m.waiverSignedAt || "2026-09-15"}</div>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:8px 0" />
+      <div><strong>1. Health Declaration:</strong> ${declared.length ? declared.join(", ") : "None declared (All N)"}</div>
+      <div><strong>Additional Medical Notes / Medication:</strong> ${m.medicalInfo || "N/A"}</div>
     </div>
-    <p class="muted" style="font-size:13px;line-height:1.6">I understand that training and activities organized by HKU Cheerleading Society carry a level of health and injury risk. I accept these risks, agree to follow all safety instructions, authorize emergency action when necessary, and confirm my health declaration is true and complete.</p>
-    <div class="row-actions" style="justify-content:flex-end;margin-top:14px">
-      <button class="btn btn-sm" onclick="window.print()">Print / Save Copy</button>
-      <button class="btn btn-primary btn-sm" onclick="closeModal()">Close</button>
+    <div style="font-size:12px;line-height:1.55;color:var(--muted);max-height:140px;overflow-y:auto;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px">
+      <strong>2. Waiver:</strong> I understand that training and activities organized by the HKU Cheerleading Society carry a level of health and injury risk, which cannot be eliminated entirely. I accept these risks, agree to follow all safety instructions, authorize emergency action when necessary, accept that HKU Cheerleading Society is not responsible for personal belongings, and confirm all information provided is true, complete, and accurate.
+    </div>
+    <div class="row-actions" style="justify-content:space-between;align-items:center">
+      <div style="font-size:13px"><strong>E-Signature:</strong> <em style="font-family:'Playfair Display',Georgia,serif;font-size:16px">${m.waiverSignature || m.name}</em></div>
+      <div class="row-actions" style="gap:6px">
+        <button class="btn btn-sm" onclick="signWaiverNow()">✏️ Update / Re-Sign</button>
+        <button class="btn btn-primary btn-sm" onclick="window.print()">🖨 Print / Save PDF</button>
+      </div>
     </div>
   `);
 };
@@ -2142,8 +2329,8 @@ function viewMemberMedia() {
         </div>
         <button class="btn btn-primary btn-sm" onclick="openMediaUploadModal()">+ Upload / Tag Highlight</button>
       </div>
-      <div class="row-actions" style="gap:6px;flex-wrap:wrap;margin-bottom:16px">
-        ${cats.map(c => `<button class="btn btn-sm ${window._mediaFilter === c.id ? "btn-primary" : ""}" onclick="window._mediaFilter='${c.id}';render()">${c.label}</button>`).join("")}
+      <div class="flat-tabs">
+        ${cats.map(c => `<button class="flat-tab ${window._mediaFilter === c.id ? "active" : ""}" onclick="window._mediaFilter='${c.id}';render()">${c.label}</button>`).join("")}
       </div>
       <div class="grid grid-3" style="gap:14px">
         ${list.map(item => `
@@ -2298,9 +2485,51 @@ window.toggleNewsletterOptIn = () => {
 
 window.signWaiverNow = () => {
   const m = currentMember();
+  const conditions = [
+    "G6PD deficiency", "Asthma", "Epilepsy", "Fits due to fever",
+    "Kidney / Heart / Blood disease", "Diabetes", "Hearing defect",
+    "Drug / Vaccine / Food Allergies", "Tuberculosis", "Minor / Major Operation"
+  ];
+  const prev = m.declaredConditions || [];
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
+      <span class="pill pill-red">PRE-TRAINING SAFETY GATE · APPENDIX E</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <h2 style="margin:0 0 4px">Auto-Generated Health Declaration &amp; Waiver</h2>
+    <p class="muted" style="font-size:12.5px;margin:0 0 10px">Required once per session before your first taster or paid training. Info is Coach-only.</p>
+    <form onsubmit="submitAppendixEWaiver(event)" style="max-height:62vh;overflow-y:auto;padding-right:4px">
+      <div class="form-group">
+        <label>1. Tick ANY medical condition you have ever had (leave unticked if none)</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;font-size:12.5px">
+          ${conditions.map(c => `<label style="display:flex;align-items:center;gap:6px"><input name="aeCond" type="checkbox" value="${c}" ${prev.includes(c) ? "checked" : ""} /> ${c}</label>`).join("")}
+        </div>
+      </div>
+      <div class="form-group"><label>Details / Medication / Special Needs (if any)</label><input id="aeMed" value="${m.medicalInfo || ""}" placeholder="e.g. Asthma inhaler, ankle sprain, or N/A" /></div>
+      <div class="form-group"><label>Emergency Contact Person (Name, Relationship &amp; Phone) *</label><input id="aeEcp" required value="${m.emergencyContact || ""}" placeholder="e.g. Mrs. Chan (Mother) · 9123 4567" /></div>
+      <div class="checkbox-row"><input type="checkbox" required /><span>I have read, understood, and agreed to the HKU Cheerleading Society Appendix E Waiver.</span></div>
+      <div class="checkbox-row"><input type="checkbox" required /><span>I declare that all health &amp; contact information provided above is true, complete, and accurate.</span></div>
+      <div class="form-group" style="margin-top:8px"><label>E-Signature (Type Full Legal Name) *</label><input id="aeSig" required value="${m.name}" style="font-style:italic" /></div>
+      <div class="row-actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-sm" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Generate &amp; Sign Appendix E</button>
+      </div>
+    </form>
+  `, { lockBackdrop: true });
+};
+
+window.submitAppendixEWaiver = (e) => {
+  e.preventDefault();
+  const m = currentMember();
+  m.declaredConditions = Array.from(document.querySelectorAll('input[name="aeCond"]:checked')).map(el => el.value);
+  m.medicalInfo = document.getElementById("aeMed").value.trim() || "N/A";
+  m.emergencyContact = document.getElementById("aeEcp").value.trim();
+  m.waiverSignature = document.getElementById("aeSig").value.trim() || m.name;
+  m.waiverSignedAt = new Date().toISOString().slice(0, 10);
   m.waiverSigned = true;
-  logAudit(m.name, "Signed Indemnity & Health Waiver", "Ops");
-  toast("Indemnity & Health Waiver signed ✓");
+  logAudit(m.name, `Signed Auto-Generated Appendix E Health Declaration & Waiver (${m.waiverSignedAt})`, "Ops");
+  closeModal();
+  toast("Official Appendix E Health Declaration & Waiver signed ✓");
   render();
 };
 
