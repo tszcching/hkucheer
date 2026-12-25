@@ -246,8 +246,25 @@ window.FAKE_DB = {
   ],
   attendanceBoard: [
     { rank: "🥇", name: "Taylor Ng", group: "Team", sessions: 16, streak: "8-session streak 🔥" },
-    { rank: "🥈", name: "Alex Chan", group: "Class", sessions: 14, streak: "5-session streak 🔥" },
-    { rank: "🥉", name: "Jamie Lam", group: "Class", sessions: 12, streak: "4-session streak" }
+    { rank: "🥈", name: "Alex Chan", group: "Team", sessions: 14, streak: "5-session streak 🔥" },
+    { rank: "🥉", name: "Chris Wong", group: "Team", sessions: 13, streak: "4-session streak" }
+  ],
+  attendanceBoardClass: [
+    { rank: "🥇", name: "Jamie Lam", group: "Class", sessions: 12, streak: "6-session streak 🔥" },
+    { rank: "🥈", name: "Sophia Chung", group: "Class", sessions: 10, streak: "4-session streak 🔥" },
+    { rank: "🥉", name: "Morgan Ho", group: "Class", sessions: 9, streak: "3-session streak" }
+  ],
+  mediaLibrary: [
+    { id: "MED-001", eventId: "EV-201", title: "Superpass Dinner 2025 Recap", type: "photo", category: "social", visibility: "public", year: 2025, src: "social_beach.jpg", poster: null, storage: "pages", placements: ["recap:EV-201", "vault"], tags: ["Superpass", "Social"], placeholder: true },
+    { id: "MED-002", eventId: null, title: "Commercial Radio × Gin Lee Stage Showcase", type: "photo", category: "showcase", visibility: "public", year: 2024, src: "gin_lee.jpg", poster: null, storage: "pages", placements: ["partners", "history:2024", "vault"], tags: ["Gin Lee", "Showcase"], placeholder: false },
+    { id: "MED-003", eventId: "CC-401", title: "2026 HK Cheerleading Championships — Basket Toss", type: "photo", category: "competition", visibility: "public", year: 2026, src: "toss.jpg", poster: null, storage: "pages", placements: ["home_checker", "home_action", "history:2026", "vault"], tags: ["HK Champs", "Bronze"], placeholder: false },
+    { id: "MED-004", eventId: null, title: "TeamHKU 10th Anniversary EIM Pyramid", type: "photo", category: "showcase", visibility: "public", year: 2026, src: "outdoor_pyramid.jpg", poster: null, storage: "pages", placements: ["home_checker", "partners", "vault"], tags: ["TeamHKU", "Pyramid"], placeholder: false },
+    { id: "MED-005", eventId: null, title: "CEDARS × Starbucks Campus Music Tour", type: "photo", category: "showcase", visibility: "public", year: 2024, src: "hku_podium.jpg", poster: null, storage: "pages", placements: ["home_action", "partners", "vault"], tags: ["CEDARS", "Campus"], placeholder: false },
+    { id: "MED-006", eventId: null, title: "2026 Sai Kung Comp 🥈 w/ @cheerjokers", type: "photo", category: "competition", visibility: "public", year: 2026, src: "stage_toss.jpg", poster: null, storage: "pages", placements: ["news_ig", "history:2026", "vault"], tags: ["Sai Kung", "Silver"], placeholder: true },
+    { id: "MED-007", eventId: "CT-101", title: "Thursday Beginner Class — First Prep Stunts (Clip)", type: "video", category: "training", visibility: "member", year: 2026, src: "training_mats.jpg", poster: "training_mats.jpg", storage: "r2", placements: ["vault"], tags: ["Thu Class", "First Rep"], placeholder: false },
+    { id: "MED-008", eventId: "CT-102", title: "Sunday Team — Extension Pop-Off & Lib Drills (Clip)", type: "video", category: "training", visibility: "member", year: 2026, src: "squad_mat.jpg", poster: "squad_mat.jpg", storage: "r2", placements: ["vault"], tags: ["Sun Team", "Stunt Rep"], placeholder: false },
+    { id: "MED-009", eventId: null, title: "O-Day '26 Discovery Bay Beach Games", type: "photo", category: "social", visibility: "public", year: 2026, src: "social_beach.jpg", poster: null, storage: "pages", placements: ["home_action", "vault"], tags: ["O-Day", "Social"], placeholder: false },
+    { id: "MED-010", eventId: null, title: "HKU Cheer 2026 Full Squad Shot", type: "photo", category: "competition", visibility: "public", year: 2026, src: "ace_kit_squad.jpg", poster: null, storage: "pages", placements: ["history:2026", "vault"], tags: ["Squad", "Championship"], placeholder: false }
   ],
   auditLog: [
     { id: "AUD-1", ts: "2026-12-09 07:02", actor: "Chris Wong (ExCo)", category: "Booking", action: "Booked STT Sports Centre (Thu 17 Dec · 19:00–22:00, HK$171)", flagged: false },

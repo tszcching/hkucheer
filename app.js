@@ -35,6 +35,7 @@ const ROLE_TABS = {
     { id: "member_cal", label: "Schedule & Sensing", group: "Teammate Hub" },
     { id: "member_pay", label: "Easy Pay & Receipts", group: "Teammate Hub" },
     { id: "member_shop", label: "Buy / Rent Gear", group: "Teammate Hub" },
+    { id: "member_media", label: "Media Vault (Photos & Vids)", group: "Teammate Hub" },
     { id: "member_profile", label: "Profile & Password", group: "Teammate Hub" }
   ],
   coach: [
@@ -148,6 +149,7 @@ const ALL_ROUTES = {
   member_cal: "/hub/schedule/",
   member_pay: "/hub/pay/",
   member_shop: "/hub/store/",
+  member_media: "/hub/media/",
   member_profile: "/hub/profile/",
   crm_ddl: "/crm/ddl/",
   crm_bookings: "/crm/bookings/",
@@ -238,9 +240,9 @@ function renderChrome() {
   } else {
     const isStaff = state.role === "exco" || state.role === "p_fin" || state.role === "admin";
     const topSwitch = isStaff ? `
-      <div style="display:inline-flex;gap:3px;background:rgba(255,255,255,0.1);padding:3px;border-radius:999px;margin-right:6px">
-        <button class="btn btn-sm ${state.excoMode === 'member' ? 'btn-primary' : 'btn-dark'}" style="border-radius:999px;padding:4px 12px;font-size:12px" onclick="setExcoMode('member')">Teammate</button>
-        <button class="btn btn-sm ${state.excoMode === 'ops' ? 'btn-primary' : 'btn-dark'}" style="border-radius:999px;padding:4px 12px;font-size:12px" onclick="setExcoMode('ops')">ExCo Ops</button>
+      <div class="glass-switch">
+        <button class="btn btn-sm ${state.excoMode === 'member' ? 'btn-primary' : 'btn-dark'}" style="border-radius:999px;padding:4px 12px;font-size:12px;background:${state.excoMode === 'member' ? 'var(--primary)' : 'transparent'};border:none" onclick="setExcoMode('member')">Teammate</button>
+        <button class="btn btn-sm ${state.excoMode === 'ops' ? 'btn-primary' : 'btn-dark'}" style="border-radius:999px;padding:4px 12px;font-size:12px;background:${state.excoMode === 'ops' ? 'var(--primary)' : 'transparent'};border:none" onclick="setExcoMode('ops')">ExCo Ops</button>
       </div>` : "";
     topActions.innerHTML = `
       ${topSwitch}
@@ -254,12 +256,7 @@ function renderChrome() {
     const tabs = (isStaff && state.excoMode === "member") ? ROLE_TABS.member : ROLE_TABS[state.role];
     if (state.tab !== "login" && !tabs.some(t => t.id === state.tab)) state.tab = tabs[0].id;
     let lastGroup = "";
-    const switcher = isStaff ? `
-      <div style="display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:10px;margin-bottom:12px">
-        <button class="btn btn-sm ${state.excoMode === 'member' ? 'btn-primary' : ''}" style="flex:1;font-size:12px;padding:6px" onclick="setExcoMode('member')">Teammate</button>
-        <button class="btn btn-sm ${state.excoMode === 'ops' ? 'btn-primary' : ''}" style="flex:1;font-size:12px;padding:6px" onclick="setExcoMode('ops')">ExCo Ops</button>
-      </div>` : "";
-    sidebar.innerHTML = switcher + tabs.map(t => {
+    sidebar.innerHTML = tabs.map(t => {
       const hdr = t.group !== lastGroup ? `<div class="sidebar-section">${t.group}</div>` : "";
       lastGroup = t.group;
       return `${hdr}<button class="side-btn ${t.id === state.tab ? "active" : ""}" onclick="setTab('${t.id}')">${t.label}</button>`;
@@ -285,6 +282,7 @@ function render() {
     member_cal: viewMemberCal,
     member_pay: viewMemberPay,
     member_shop: viewMemberShop,
+    member_media: viewMemberMedia,
     member_profile: viewMemberProfile,
     crm_people: viewCrmPeople,
     crm_ddl: viewCrmDdl,
@@ -441,7 +439,8 @@ const HOME_STORIES = [
   { img: "outdoor_pyramid.jpg", title: "Outdoor Pyramid Showcase", date: "Oct 2026", story: "Performed at HKU Happy Park for TeamHKU's 10th Anniversary Exercise Is Medicine (EIM) Opening Ceremony." },
   { img: "hku_podium.jpg", title: "HKU Campus Showcase", date: "Nov 2024", story: "CEDARS × Starbucks Campus Music Tour 'MERRIER TOGETHER' right outside SU Canteen at Haking Wong Podium." },
   { img: "social_beach.jpg", title: "Squad Socials & O-Day", date: "Aug – Sep 2026", story: "Water games at Discovery Bay, Joint HKU–HKUST Boat Parties, and Superpass Dinners — cheer is family." },
-  { img: "ace_kit_squad.jpg", title: "HKU Cheerleading Squad", date: "Est. 2023", story: "Keep The Faith, Be The ACE. Recruiting bases, flyers, and beginners every season — no experience required!" }
+  { img: "ace_kit_squad.jpg", title: "HKU Cheerleading Squad", date: "Est. 2023", story: "Keep The Faith, Be The ACE. Recruiting bases, flyers, and beginners every season — no experience required!" },
+  { img: "gin_lee.jpg", title: "Commercial Radio × Gin Lee Stage Showcase", date: "Nov 2024", story: "Our first-ever major stage showcase performing alongside Gin Lee for Commercial Radio (商台 廣東歌關注組)!" }
 ];
 
 window.openStoryModal = (idx) => {
@@ -646,7 +645,7 @@ function viewPublicHistory() {
         <h2>MOMENTS THROUGH THE YEARS</h2>
       </div>
       <div class="ace-mosaic">
-        <div class="ace-mosaic-item featured" onclick="openStoryModal(0)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee Showcase (Nov 2024)</div></div>
+        <div class="ace-mosaic-item featured" onclick="openStoryModal(6)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee Showcase (Nov 2024)</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(1)"><img src="stage_toss.jpg" alt="HKU Cheer Stage Showcase" /><div class="ace-mosaic-cap">Stage Performance</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="hku_podium.jpg" alt="HKU Campus Showcase" /><div class="ace-mosaic-cap">HKU Campus Showcase</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(4)"><img src="social_beach.jpg" alt="Squad Socials" /><div class="ace-mosaic-cap">O-Day &amp; Squad Socials</div></div>
@@ -701,7 +700,7 @@ function viewPublicPartners() {
         <h2>PAST SHOWCASES &amp; BRAND PARTNERS</h2>
       </div>
       <div class="ace-mosaic" style="margin-bottom:24px">
-        <div class="ace-mosaic-item featured" onclick="openStoryModal(0)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee Stage Showcase</div></div>
+        <div class="ace-mosaic-item featured" onclick="openStoryModal(6)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee Stage Showcase</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="outdoor_pyramid.jpg" alt="TeamHKU 10th Anniversary EIM" /><div class="ace-mosaic-cap">TeamHKU 10th Anniversary EIM Showcase</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(3)"><img src="hku_podium.jpg" alt="CEDARS x Starbucks" /><div class="ace-mosaic-cap">CEDARS × Starbucks Campus Music Tour</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(1)"><img src="stage_toss.jpg" alt="2025新春籃球賀歲盃" /><div class="ace-mosaic-cap">2025新春籃球賀歲盃 &amp; Stage Showcases</div></div>
@@ -1302,15 +1301,18 @@ function viewMemberDash() {
       </div>
 
       <div class="card" style="padding:22px">
-        <div class="row-actions" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+        <div class="row-actions" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px">
           <div>
             <h3 style="margin:0;font-size:18px">Highest Attendance</h3>
             <div class="muted" style="font-size:12.5px;margin-top:2px">Auto-tallied from official training check-ins</div>
           </div>
-          <span class="pill pill-gold">Season 2</span>
+          <div class="row-actions" style="gap:4px">
+            <button class="btn btn-sm ${(window._attBoardTier || 'team') === 'team' ? 'btn-primary' : ''}" onclick="window._attBoardTier='team';render()">Team</button>
+            <button class="btn btn-sm ${window._attBoardTier === 'class' ? 'btn-primary' : ''}" onclick="window._attBoardTier='class';render()">Class (Rookies)</button>
+          </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px">
-          ${state.db.attendanceBoard.map((a, idx) => {
+          ${((window._attBoardTier === "class" ? state.db.attendanceBoardClass : state.db.attendanceBoard) || []).map((a, idx) => {
             const pct = Math.min(100, Math.round((a.sessions / 18) * 100));
             return `
             <div style="padding:12px 14px;border-radius:12px;background:#f8f8fa;border:1px solid rgba(12,12,15,0.06)">
@@ -2119,6 +2121,103 @@ function viewCrmShopOrders() {
     </div>
   `;
 }
+
+window._mediaFilter = "all";
+function viewMemberMedia() {
+  const cats = [
+    { id: "all", label: "All Media" },
+    { id: "training", label: "Training Clips" },
+    { id: "social", label: "Socials" },
+    { id: "competition", label: "Competitions" },
+    { id: "showcase", label: "Showcases" }
+  ];
+  const list = (state.db.mediaLibrary || []).filter(m => window._mediaFilter === "all" || m.category === window._mediaFilter);
+  const isStaff = ["exco", "p_fin", "admin", "coach"].includes(state.role);
+  return `
+    <div class="card" style="margin-bottom:18px">
+      <div class="row-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Teammate Media Vault (Photos &amp; Videos)</h2>
+          <span class="muted">24-hour post-session media drops — Public highlights + private Teammates-Only training reps.</span>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openMediaUploadModal()">+ Upload / Tag Highlight</button>
+      </div>
+      <div class="row-actions" style="gap:6px;flex-wrap:wrap;margin-bottom:16px">
+        ${cats.map(c => `<button class="btn btn-sm ${window._mediaFilter === c.id ? "btn-primary" : ""}" onclick="window._mediaFilter='${c.id}';render()">${c.label}</button>`).join("")}
+      </div>
+      <div class="grid grid-3" style="gap:14px">
+        ${list.map(item => `
+          <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff">
+            <div style="position:relative;aspect-ratio:16/10;background:#0a0a0d;overflow:hidden">
+              <img src="${item.poster || item.src}" alt="${item.title}" style="width:100%;height:100%;object-fit:cover;display:block" />
+              <span style="position:absolute;top:8px;left:8px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(10,10,13,0.72);backdrop-filter:blur(10px);color:#fff">${item.visibility === "member" ? "🔒 Teammates Only" : "🌐 Public"}</span>
+              ${item.type === "video" ? `<span style="position:absolute;top:8px;right:8px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--primary);color:#fff">▶ Video</span>` : ""}
+              ${isStaff && item.placeholder ? `<span style="position:absolute;bottom:8px;left:8px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;background:#f59e0b;color:#111">⚠ Temp Photo (${item.id})</span>` : ""}
+            </div>
+            <div style="padding:12px">
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px">${item.year} · ${item.category.toUpperCase()}</div>
+              <strong style="font-size:14px;display:block;margin-bottom:8px">${item.title}</strong>
+              <div class="row-actions" style="justify-content:space-between;gap:6px">
+                <span class="muted" style="font-size:11.5px">${(item.tags || []).map(t => "#" + t).join(" ")}</span>
+                <button class="btn btn-sm" style="font-size:11px;padding:4px 8px" onclick="toast('Saved ${item.title} for IG Story (@hkucheerleading)!')">📱 Save for IG</button>
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+window.openMediaUploadModal = () => {
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">Upload / Tag Event or Training Media</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <form onsubmit="submitVaultMedia(event)">
+      <div class="form-group"><label>Title *</label><input id="vmTitle" required placeholder="e.g. Thu Class First Clean Prep (Group 2)" /></div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label>Category</label>
+          <select id="vmCat" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+            <option value="training">Training</option><option value="social">Social</option><option value="competition">Competition</option><option value="showcase">Showcase</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Visibility</label>
+          <select id="vmVis" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+            <option value="member">🔒 Teammates Only</option><option value="public">🌐 Public Site</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Photo or Video Clip *</label><input id="vmFile" type="file" accept="image/*,video/*" required /></div>
+      <div class="row-actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-sm" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Add to Media Vault</button>
+      </div>
+    </form>
+  `, { lockBackdrop: true });
+};
+
+window.submitVaultMedia = (e) => {
+  e.preventDefault();
+  const title = document.getElementById("vmTitle").value.trim();
+  const category = document.getElementById("vmCat").value;
+  const visibility = document.getElementById("vmVis").value;
+  const f = document.getElementById("vmFile")?.files?.[0];
+  const isVid = f && f.type.startsWith("video/");
+  const url = f ? URL.createObjectURL(f) : "training_mats.jpg";
+  state.db.mediaLibrary.unshift({
+    id: "MED-" + String(state.db.mediaLibrary.length + 1).padStart(3, "0"),
+    eventId: null, title, type: isVid ? "video" : "photo", category, visibility, year: 2026,
+    src: url, poster: isVid ? "training_mats.jpg" : null, storage: "r2", placements: ["vault"], tags: [category], placeholder: false
+  });
+  logAudit(state.userName || "Member", `Uploaded ${isVid ? "video" : "photo"} "${title}" to Media Vault (${visibility})`, "Ops");
+  closeModal();
+  toast("Added to Media Vault!");
+  render();
+};
 
 function viewMemberProfile() {
   const m = currentMember();
@@ -3689,11 +3788,11 @@ function renderBotWidget() {
     : ["Is it super chur?", "How to join?", "Book a showcase"];
 
   if (!window._botOpen) {
-    root.innerHTML = `<button onclick="window._botOpen=true;renderBotWidget()" style="background:#f31a1a;color:#fff;border:none;border-radius:999px;padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.28)">💬 Ask HKU Cheer</button>`;
+    root.innerHTML = `<button onclick="window._botOpen=true;renderBotWidget()" style="background:rgba(243,26,26,0.84);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:999px;padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,0.34),inset 0 1px 0 rgba(255,255,255,0.35)">💬 Ask HKU Cheer</button>`;
     return;
   }
   root.innerHTML = `
-    <div style="width:330px;max-width:calc(100vw - 32px);background:#14141a;color:#f4f4f5;border:1px solid rgba(255,255,255,0.16);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,0.45);overflow:hidden">
+    <div style="width:330px;max-width:calc(100vw - 32px);background:rgba(18,18,24,0.82);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);color:#f4f4f5;border:1px solid rgba(255,255,255,0.2);border-radius:16px;box-shadow:0 20px 48px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.2);overflow:hidden">
       <div style="padding:12px 14px;background:#0a0a0d;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center">
         <div>
           <div style="font-weight:800;font-size:13.5px;color:#fff">HKU Cheer Assistant</div>
