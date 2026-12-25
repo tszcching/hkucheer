@@ -999,6 +999,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 .hc-hero-scrim {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background: linear-gradient(to top, rgba(5,5,7,0.78) 0%, rgba(5,5,7,0.18) 55%, rgba(5,5,7,0.35) 100%);
 }
 .hc-hero-scrim::after {
@@ -1012,7 +1013,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   position: relative;
   z-index: 3;
   width: 100%;
-  padding: 0 7vw 76px;
+  padding: 0 7vw 64px;
 }
 .hc-hero-grid {
   width: 100%;
@@ -1026,8 +1027,6 @@ html, body { max-width: 100%; overflow-x: clip; }
 .hc-hero-left {
   position: relative;
   padding-left: 24px;
-  transform: translateY(calc((1 - var(--p)) * 22px));
-  transition: transform 0.06s linear;
   z-index: 2;
 }
 .hc-hero-line {
@@ -1053,13 +1052,12 @@ html, body { max-width: 100%; overflow-x: clip; }
   text-shadow: 0 4px 18px rgba(0,0,0,0.55);
 }
 .hc-hero-details {
-  margin-top: 16px;
-  max-height: 260px;
-  opacity: clamp(0, (var(--p) - 0.16) * 2.1, 1);
-  transform: translateY(calc((1 - clamp(0, (var(--p) - 0.16) * 2.1, 1)) * 20px));
+  overflow: hidden;
+  max-height: calc(var(--p) * 260px);
+  margin-top: calc(var(--p) * 18px);
+  opacity: clamp(0, (var(--p) - 0.12) * 2.2, 1);
   pointer-events: none;
 }
-.hc-hero-stage:not(.is-revealed) .hc-hero-details,
 .hc-hero-stage:not(.is-revealed) .hc-hero-card {
   visibility: hidden;
 }
@@ -1437,30 +1435,74 @@ body.is-public .flat-tab.active { color: #ffffff; border-bottom-color: var(--pri
 
 /* === Dark Brand Alignment for Teammate Hub (CRM stays crisp white!) === */
 body.is-hub {
+  --bg: #111116;
+  --surface: #16161d;
+  --border: rgba(255, 255, 255, 0.12);
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
   background: #0a0a0d !important;
   color: #f4f4f5;
 }
+body.is-hub .main-content { padding: 28px 32px; }
 body.is-hub .card {
-  background: rgba(20, 20, 26, 0.92) !important;
-  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  background: rgba(20, 20, 26, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
   color: #f4f4f5 !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36) !important;
 }
 body.is-hub .card h2, body.is-hub .card h3, body.is-hub strong { color: #ffffff; }
 body.is-hub .muted { color: #a1a1aa !important; }
+body.is-hub code {
+  background: rgba(255, 255, 255, 0.12); color: #ffffff; padding: 2px 6px; border-radius: 4px;
+}
+body.is-hub .notice {
+  background: #172133 !important; color: #e2e8f0 !important; border-color: #3b82f6 !important;
+}
+body.is-hub .warn {
+  background: #2b2113 !important; color: #fef3c7 !important; border-color: #f59e0b !important;
+}
+body.is-hub .modal-box {
+  background: rgba(18, 18, 24, 0.92);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+body.is-hub .modal-box h2, body.is-hub .modal-box h3, body.is-hub .modal-box label { color: #ffffff; }
+body.is-hub .pill-gray { background: rgba(255, 255, 255, 0.12); color: #e4e4e7; }
 body.is-hub input, body.is-hub select, body.is-hub textarea {
   background: #0e0e13; color: #ffffff; border-color: rgba(255, 255, 255, 0.18);
 }
 body.is-hub .btn:not(.btn-primary) {
-  background: rgba(255, 255, 255, 0.08); color: #f4f4f5; border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.09); color: #f4f4f5; border-color: rgba(255, 255, 255, 0.16);
 }
 body.is-hub .cal-cell { background: #14141a; border-color: rgba(255,255,255,0.1); color: #e4e4e7; }
 body.is-hub .cal-cell.head { background: #0d0d12; }
-body.is-hub .cal-cell.has-ev { background: rgba(243, 26, 26, 0.12); border-color: rgba(243, 26, 26, 0.45); }
+body.is-hub .cal-cell.has-ev { background: rgba(243, 26, 26, 0.14); border-color: rgba(243, 26, 26, 0.45); }
 body.is-hub table th { color: #a1a1aa; border-bottom-color: rgba(255,255,255,0.12); }
 body.is-hub table td { border-bottom-color: rgba(255,255,255,0.08); color: #f4f4f5; }
 body.is-hub .flat-tabs { border-bottom-color: rgba(255,255,255,0.14); }
 body.is-hub .flat-tab.active { color: #ffffff; }
+.hub-subcard {
+  padding: 12px 14px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.hub-media-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px; overflow: hidden; background: #181820;
+}
+/* Clean CRM White Workspace Polish */
+body:not(.is-public):not(.is-hub) .main-content { padding: 26px 30px; }
+body:not(.is-public):not(.is-hub) .card { background: #ffffff; color: #111116; }
+body:not(.is-public):not(.is-hub) .card-dark { background: #111116 !important; color: #ffffff !important; }
+body:not(.is-public):not(.is-hub) .card-dark h2,
+body:not(.is-public):not(.is-hub) .card-dark strong { color: #ffffff !important; }
+body:not(.is-public):not(.is-hub) .table-wrap td .btn-sm { white-space: nowrap; }
+@media (max-width: 640px) {
+  body.is-hub .main-content,
+  body:not(.is-public):not(.is-hub) .main-content { padding: 16px; }
+}
 /* Our Team Portrait Grid */
 .team-grid {
   display: grid;

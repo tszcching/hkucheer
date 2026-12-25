@@ -252,10 +252,12 @@ function renderChrome() {
 
   const aboutMenu = `
     <div class="nav-dd-wrap ${window._openNavDd === 'about' ? 'open' : ''}">
-      <button class="nav-link ${['public_team','public_history'].includes(state.tab)?'active':''}" onclick="toggleNavDd('about',event)">About ▾</button>
+      <button class="nav-link ${['public_team','public_news','public_history','public_partners'].includes(state.tab)?'active':''}" onclick="toggleNavDd('about',event)">About ▾</button>
       <div class="nav-dd-menu" onclick="event.stopPropagation()">
         <button class="nav-dd-item ${state.tab==='public_team'?'active':''}" onclick="window._openNavDd=null;setTab('public_team')">Our Team &amp; Leadership</button>
+        <button class="nav-dd-item ${state.tab==='public_news'?'active':''}" onclick="window._openNavDd=null;setTab('public_news')">Latest News</button>
         <button class="nav-dd-item ${state.tab==='public_history'?'active':''}" onclick="window._openNavDd=null;setTab('public_history')">History (2023–2026)</button>
+        <button class="nav-dd-item ${state.tab==='public_partners'?'active':''}" onclick="window._openNavDd=null;setTab('public_partners')">For Business &amp; Partners</button>
       </div>
     </div>`;
 
@@ -1475,14 +1477,14 @@ function viewMemberDash() {
         </div>
         <div style="display:flex;flex-direction:column;gap:10px">
           ${state.db.skillAlerts.map(s => `
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:#f8f8fa;border:1px solid rgba(12,12,15,0.06)">
+            <div class="hub-subcard" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
               <div>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                   <strong style="font-size:14px">${s.name}</strong>
-                  <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#e4e4e7;color:#3f3f46">${s.role}</span>
-                  ${s.pending ? `<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e">Pending Coach</span>` : ""}
+                  <span class="pill pill-gray" style="font-size:11px">${s.role}</span>
+                  ${s.pending ? `<span class="pill pill-amber" style="font-size:11px">Pending Coach</span>` : ""}
                 </div>
-                <div style="font-size:14px;font-weight:600;color:#111116;margin-top:4px">${s.skill}</div>
+                <div style="font-size:14px;font-weight:600;color:#ffffff;margin-top:4px">${s.skill}</div>
                 <div class="muted" style="font-size:11.5px;margin-top:2px">${s.date}${s.clipName ? ` · 🎬 ${s.clipName}` : ""}</div>
               </div>
               <button class="btn btn-sm" style="white-space:nowrap;border-radius:999px" onclick="cheerSkill('${s.id}')">🔥 ${s.cheers}</button>
@@ -1506,17 +1508,17 @@ function viewMemberDash() {
           ${((window._attBoardTier === "class" ? state.db.attendanceBoardClass : state.db.attendanceBoard) || []).map((a, idx) => {
             const pct = Math.min(100, Math.round((a.sessions / 18) * 100));
             return `
-            <div style="padding:12px 14px;border-radius:12px;background:#f8f8fa;border:1px solid rgba(12,12,15,0.06)">
+            <div class="hub-subcard">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
                 <div style="display:flex;align-items:center;gap:8px">
                   <span style="font-size:16px">${a.rank}</span>
                   <strong style="font-size:14.5px">${a.name}</strong>
-                  <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#e4e4e7;color:#3f3f46">${a.group}</span>
+                  <span class="pill pill-gray" style="font-size:11px">${a.group}</span>
                 </div>
                 <strong style="color:var(--primary);font-size:14px">${a.sessions} sessions</strong>
               </div>
-              <div style="height:6px;border-radius:999px;background:#e4e4e7;overflow:hidden;margin-bottom:5px">
-                <div style="height:100%;width:${pct}%;background:${idx === 0 ? "var(--primary)" : "#18181b"};border-radius:999px"></div>
+              <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;margin-bottom:5px">
+                <div style="height:100%;width:${pct}%;background:${idx === 0 ? "var(--primary)" : "#ffffff"};border-radius:999px"></div>
               </div>
               <div class="muted" style="font-size:11.5px">${a.streak}</div>
             </div>`;
@@ -2351,7 +2353,7 @@ function viewMemberMedia() {
       </div>
       <div class="grid grid-3" style="gap:14px">
         ${list.map(item => `
-          <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff">
+          <div class="hub-media-card">
             <div style="position:relative;aspect-ratio:16/10;background:#0a0a0d;overflow:hidden">
               <img src="${item.poster || item.src}" alt="${item.title}" style="width:100%;height:100%;object-fit:cover;display:block" />
               <span style="position:absolute;top:8px;left:8px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(10,10,13,0.72);backdrop-filter:blur(10px);color:#fff">${item.visibility === "member" ? "🔒 Teammates Only" : "🌐 Public"}</span>
