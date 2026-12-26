@@ -514,11 +514,11 @@ function viewPublicHome() {
             </div>
             <div class="hc-hero-card">
               <div class="hc-hero-card-eyebrow">Winter Intake Open (Dec – Jan)</div>
-              <h3>Start in Thursday Class</h3>
-              <p>3 intakes a year: <strong>Orientation (Aug–Sep)</strong>, <strong>Winter (Dec–Jan)</strong> &amp; <strong>Summer (Apr–Jul)</strong>. Once-a-week Thursday Class — manageable around HKU workload.</p>
+              <h3>Start With Zero Experience</h3>
+              <p>3 intakes a year: <strong>Orientation (Aug–Sep)</strong>, <strong>Winter (Dec–Jan)</strong> &amp; <strong>Summer (Apr–Jul)</strong>. We train Thu &amp; Sun — generally 1–2×/week depending on season &amp; experience, with exam-period adjustments.</p>
               <div style="border-top:1px solid #e4e4e7;margin:14px 0;padding-top:12px;font-size:12.5px;color:#52525b">
                 <strong>Annual Membership:</strong> HK$100/yr (HK$70 O-Peak)<br/>
-                <strong>Training Fee:</strong> Billed every 2 months separately
+                <strong>Training Fee:</strong> Billed every 2 months (announced per cycle)
               </div>
               <button class="btn btn-primary" style="width:100%;border-radius:4px" onclick="setTab('public_signup')">Register for Winter Intake</button>
             </div>
@@ -592,7 +592,7 @@ function viewPublicHome() {
         <div class="hc-vibe-grid">
           <div class="hc-vibe-item">
             <h3>Is it super chur?</h3>
-            <p>Not unless you want it to be! Start in <strong>Thursday Class</strong> (once a week, totally manageable around HKU workload). Only step up to Team or Competition Squad when you're ready for more.</p>
+            <p>Not unless you want it to be! We typically train <strong>Thursdays &amp; Sundays</strong> (generally 1–2×/week depending on season and experience, max 3×/week pre-comp), and <strong>intensity adjusts during HKU exam periods</strong> so you can focus on finals.</p>
           </div>
           <div class="hc-vibe-item">
             <h3>Socials &amp; squad family</h3>
@@ -1009,8 +1009,8 @@ function viewPublicPartners() {
           <p>Requires a flat, non-slip floor and a minimum <strong>4–5m ceiling height</strong> for stunts and basket tosses (or safety mats provided).</p>
         </div>
         <div class="ace-faq-card">
-          <h3>💬 Custom Quote Only</h3>
-          <p>Every showcase and collab is quoted individually based on squad size, routine length, venue requirements, and transport.</p>
+          <h3>💬 Stunt-Focused (Max ~3 Mins) &amp; Welfare</h3>
+          <p>We are a competitive cheerleading squad — performances are <strong>stunt-focused and max ~3 minutes</strong> (custom quote per event). For <strong>product giveaways, member welfare discounts, or O-Day sponsorships</strong>, submit below or WhatsApp our Welfare Secretary.</p>
         </div>
       </div>
 
@@ -1313,7 +1313,7 @@ function viewPublicSignup() {
           </div>
           <div class="notice" style="margin:12px 0">
             <strong>Annual Society Membership: HK$100 (Year-Round)</strong><br/>
-            <span class="muted" style="font-size:12.5px">Early-bird Orientation Peak (Aug–Sep) is HK$70; Year-Round Membership (Winter Dec–Jan &amp; Summer Apr–Jul) is HK$100. Regular training fees are billed separately every 2 months.</span><br/>
+            <span class="muted" style="font-size:12.5px">Early-bird Orientation Peak (Aug–Sep) is HK$70; Year-Round Membership is HK$100. Training fees are billed every 2 months (exact amount announced per cycle; contact ExCo for mid-cycle pro-rata). <strong>Exchange students (1-semester) welcome</strong> — no PayMe/FPS? Pay exact cash via Fin Sec Jacky.</span><br/>
             PayMe / FPS Remark: <code>${d.name} ${d.ref}</code>
             ${d.isU18 ? `<br/><span style="color:#fca5a5"><strong>Under-18 detected:</strong> Parental consent form will be waiting in your Teammate Hub.</span>` : ""}
           </div>

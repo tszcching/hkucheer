@@ -8,10 +8,11 @@
 
 ## 1. Practical Launch Timeline
 
-- **Phase 1 — Public Website Soft Launch (Target: 31 Dec 2026)**
+- **Phase 1 — Public Website Soft Launch (Target: Early 2027)**
   - Public pages live for **Winter Intake (Dec–Jan)**, Partners/Showcases, News, Store, History, Our Team, and Tier 1 Public Q&A Chatbot.
-  - **Pre-Launch Must-Dos (Before 31 Dec):**
-    - [ ] Audit `@hkucheerleading` IG Highlights & past DMs → `/grill-me` outdated vs. current facts → update Q&A Knowledge Base.
+  - **Pre-Launch Must-Dos:**
+    - [x] Audit `@hkucheerleading` IG Highlights & past DMs → `/grill-me` outdated vs. current facts → updated Q&A Knowledge Base (`QA-01`–`QA-14`), Home, `/partners/`, and `/join/`.
+    - [ ] Clean up stale IG Highlights on Instagram (`info💭` still mixes 2023–2025 O-Day fees/dates/Booth #6; `collab` only shows 2024 promos).
     - [ ] Swap the 6 flagged placeholder photos (`MED-001` Superpass 2025, `MED-006` Sai Kung Comp, Sticker Pack, Sports Tape, Basic Cheer Shoes, Event Skirt) + optional `hero_loop.mp4`.
     - [ ] Fact-check **History (2023–2026)** entries via `/grill-me`.
     - [ ] Connect `hkucheer.com` custom domain in Cloudflare.
