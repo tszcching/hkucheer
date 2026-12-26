@@ -34,7 +34,7 @@
 
 | Element | On Laptop (`> 860px` — Webmaster / Admin) | On Phone (`<= 860px` — 99% of ExCo & Members) |
 |---|---|---|
-| **Navigation** | Split-centered topbar + full dark left Sidebar (bottom tab bar is completely hidden). | Desktop sidebar hides for full-width content; frosted-glass sticky bottom tab bar appears (`Hub`: Home · Schedule · Pay · Media · Profile; `CRM`: Ops · Attend · People · Finance/Locker · More). |
+| **Navigation** | Split-centered topbar (`About ▾ · News · Store \| 👑 LOGO \| Partners · Join · Unified Account Dropdown`) + full dark left Sidebar (bottom tab bar is completely hidden). | Clean 3-slot topbar (`☰` left · `👑 LOGO` dead-center · `Login` or 1-tap `Hub \| Ops` pill toggle right) + frosted-glass sticky bottom tab bar (`Hub`: Home · Schedule · Pay · Rules · Profile; `CRM`: Ops · Attend · People · Finance/Locker · More; `Coach (繁中/EN)`: 名單 · 分組 · 時間表 · 設定). |
 | **CRM & Hub Tables** | Classic crisp multi-column tables (`> 760px`) for fast scanning and reconciliation. | Auto-stacks every row into a 1-thumb tap card (`<= 760px`) with left-aligned field labels and full-height action buttons — zero sideways scrolling. |
 | **Chatbot Button** | Sits cleanly at bottom-right (`18px`). | Automatically lifts above the sticky bottom bar (`bottom: 78px`) so it never overlaps taps. |
 

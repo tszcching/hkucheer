@@ -1285,14 +1285,18 @@ html, body { max-width: 100%; overflow-x: clip; }
   margin: 0;
 }
 @media (max-width: 860px) {
-  .hc-hero-stage { height: 150vh; }
-  .hc-hero-sticky { height: 90vh; padding-top: 68px; }
-  .hc-hero-content { padding: 0 6vw 52px; }
-  .hc-hero-grid { grid-template-columns: 1fr; gap: 22px; }
+  .hc-hero-stage { height: 175vh; }
+  .hc-hero-sticky { height: 92vh; padding-top: 64px; align-items: flex-end; }
+  .hc-hero-content { padding: 0 6vw 28px; }
+  .hc-hero-grid { grid-template-columns: 1fr; gap: 28px; }
   .hc-hero-line { display: none; }
-  .hc-hero-left { padding-left: 0; transform: translateY(calc((1 - var(--p)) * 18px)); }
+  .hc-hero-left { padding-left: 0; }
   .hc-hero-left p { font-size: 14px; }
-  .hc-hero-card { padding: 20px 20px; position: relative; z-index: 3; }
+  .hc-hero-card {
+    padding: 20px 20px; position: relative; z-index: 3; margin-top: 18px;
+    opacity: clamp(0, (var(--p) - 0.42) * 2.4, 1);
+    transform: translateY(calc((1 - clamp(0, (var(--p) - 0.42) * 2.4, 1)) * 44px));
+  }
   .hc-hero-card h3 { font-size: 24px; }
   .hc-checker-wrap { padding: 48px 5vw; }
   .hc-checker-row { grid-template-columns: 1fr; min-height: auto; }
@@ -1388,14 +1392,15 @@ body.is-public .flat-tab.active { color: #ffffff; border-bottom-color: var(--pri
 .hc-top-nav {
   display: flex; align-items: center; gap: 18px;
 }
-/* Hybrid Cheer Split-Centered Desktop Header + Clean Mobile Header */
+/* Hybrid Cheer Split-Centered Desktop Header + Clean 3-Slot Mobile Header */
 .ace-topbar {
   display: grid !important;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   height: 66px !important;
   padding: 0 32px !important;
+  overflow: visible;
 }
 .hc-nav-left {
   display: flex; align-items: center; justify-content: flex-end; gap: 22px;
@@ -1403,30 +1408,59 @@ body.is-public .flat-tab.active { color: #ffffff; border-bottom-color: var(--pri
   border-bottom: 1px solid rgba(255, 255, 255, 0.24);
   padding-bottom: 6px;
 }
+.hc-nav-left-mob { display: none; align-items: center; justify-content: flex-start; }
 .hc-nav-logo {
   display: flex; align-items: center; justify-content: center;
-  padding: 0 8px;
+  padding: 0 8px; height: 100%;
 }
+.hc-nav-logo img { height: 42px !important; width: auto; max-height: 46px; display: block; object-fit: contain; }
 .hc-nav-right {
   display: flex; align-items: center; justify-content: flex-start; gap: 20px;
   padding-left: 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.24);
   padding-bottom: 6px;
 }
+.hc-mob-mode-toggle {
+  display: none;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+.hc-mob-mode-btn {
+  background: transparent;
+  border: none;
+  color: #d4d4d8;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.hc-mob-mode-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
 .hc-mob-inline { display: none; align-items: center; gap: 10px; }
+.hc-mob-only { display: none; align-items: center; }
 @media (max-width: 860px) {
+  .hc-mob-only { display: inline-flex; }
   .ace-topbar {
-    display: flex !important;
-    justify-content: space-between;
-    flex-wrap: nowrap !important;
-    height: 58px !important;
-    padding: 0 14px !important;
-    gap: 8px;
+    display: grid !important;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: 56px !important;
+    padding: 0 12px !important;
+    gap: 6px;
   }
   .hc-nav-left { display: none !important; }
+  .hc-nav-left-mob { display: flex !important; }
   .hc-nav-logo { padding: 0; }
-  .hc-nav-logo img { height: 38px !important; }
-  .hc-nav-right { border-bottom: none; padding: 0; gap: 8px; justify-content: flex-end; flex-shrink: 0; }
+  .hc-nav-logo img { height: 34px !important; max-height: 36px !important; }
+  .hc-nav-right { border-bottom: none; padding: 0; gap: 6px; justify-content: flex-end; }
+  .hc-mob-mode-toggle { display: inline-flex; }
   .hc-mob-inline { display: none !important; }
   .hc-hide-sm { display: none !important; }
   .mob-menu-btn { display: inline-flex; align-items: center; padding: 6px 10px; }

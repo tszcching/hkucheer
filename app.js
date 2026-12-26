@@ -32,17 +32,17 @@ const DEMO_ACCOUNTS = [
 const ROLE_TABS = {
   member: [
     { id: "member_dash", label: "Teammate Hub", group: "Teammate Hub" },
-    { id: "member_rules", label: "Rules & T&C", group: "Teammate Hub" },
     { id: "member_cal", label: "Schedule & Sensing", group: "Teammate Hub" },
     { id: "member_pay", label: "Easy Pay & Receipts", group: "Teammate Hub" },
+    { id: "member_rules", label: "Rules & T&C", group: "Teammate Hub" },
     { id: "member_shop", label: "Buy / Rent Gear", group: "Teammate Hub" },
-    { id: "member_media", label: "Media Vault (Photos & Vids)", group: "Teammate Hub" },
     { id: "member_profile", label: "Profile & Password", group: "Teammate Hub" }
   ],
   coach: [
-    { id: "crm_attendance", label: "Attendance", group: "Coaching" },
-    { id: "crm_people", label: "People & Teammates", group: "Coaching" },
-    { id: "crm_coach", label: "Coach-Only Roster", group: "Coaching" }
+    { id: "crm_coach", label: "隊員名單 Roster", group: "教練專區 Coach" },
+    { id: "crm_coach_stunts", label: "托舉分組 Stunt Groups", group: "教練專區 Coach" },
+    { id: "crm_coach_cal", label: "訓練時間表 Schedule", group: "教練專區 Coach" },
+    { id: "crm_coach_profile", label: "個人設定 Profile", group: "教練專區 Coach" }
   ],
   exco: [
     { id: "crm_dash", label: "ExCo Dashboard", group: "ExCo Ops" },
@@ -199,7 +199,10 @@ const ALL_ROUTES = {
   crm_finance: "/crm/finance/",
   crm_roles: "/crm/roles/",
   crm_audit: "/crm/flags/",
-  crm_coach: "/crm/coach/"
+  crm_coach: "/crm/coach/",
+  crm_coach_stunts: "/crm/coach/stunts/",
+  crm_coach_cal: "/crm/coach/schedule/",
+  crm_coach_profile: "/crm/coach/profile/"
 };
 
 function syncUrlForTab(id) {
@@ -274,13 +277,14 @@ document.addEventListener("click", () => {
 });
 
 function renderChrome() {
-  const topActions = document.getElementById("topActions");
   const sidebar = document.getElementById("sidebar");
   const isLoggedIn = state.role !== "public";
   const isStaff = ["exco", "fin", "president", "p_fin", "admin"].includes(state.role);
+  const isCoach = state.role === "coach";
   const isPublicPage = state.tab.startsWith("public_") || state.tab === "login";
-  const hubTabs = ROLE_TABS.member.filter(t => t.id !== "member_shop");
-  const opsTabs = isStaff ? ROLE_TABS[state.role] : (state.role === "coach" ? ROLE_TABS.coach : []);
+  const hubTabs = isCoach ? [] : ROLE_TABS.member.filter(t => t.id !== "member_shop");
+  const opsTabs = isStaff ? ROLE_TABS[state.role] : (isCoach ? ROLE_TABS.coach : []);
+  const inHub = state.tab.startsWith("member_");
 
   const aboutMenu = `
     <div class="nav-dd-wrap ${window._openNavDd === 'about' ? 'open' : ''}">
@@ -293,50 +297,64 @@ function renderChrome() {
       </div>
     </div>`;
 
-  const hubMenu = isLoggedIn ? `
-    <div class="nav-dd-wrap ${window._openNavDd === 'hub' ? 'open' : ''}">
-      <button class="nav-link ${state.tab.startsWith('member_')?'active':''}" onclick="toggleNavDd('hub',event)">My Hub ▾</button>
-      <div class="nav-dd-menu" onclick="event.stopPropagation()">
+  // Unified Account Dropdown on Desktop (merges My Hub + ExCo Ops + Log Out cleanly)
+  let lastOpsGrp = "";
+  const unifiedAccountMenu = isLoggedIn ? `
+    <div class="nav-dd-wrap hc-hide-sm ${window._openNavDd === 'account' ? 'open' : ''}">
+      <button class="nav-link ${!isPublicPage ? 'active' : ''}" style="${isStaff || isCoach ? 'color:#fca5a5' : ''}" onclick="toggleNavDd('account',event)">
+        ${isCoach ? '教練專區 Coach ▾' : isStaff ? 'My Hub &amp; Ops ▾' : 'My Hub ▾'}
+      </button>
+      <div class="nav-dd-menu" style="max-height:76vh;overflow-y:auto;min-width:230px" onclick="event.stopPropagation()">
         <div class="nav-dd-cat">${state.userName}</div>
-        ${hubTabs.map(t => `<button class="nav-dd-item ${state.tab===t.id?'active':''}" onclick="window._openNavDd=null;state.excoMode='member';persistSession();setTab('${t.id}')">${t.label}</button>`).join("")}
-        <button class="nav-dd-item" onclick="window._openNavDd=null;setTab('login')">Switch Account</button>
-        <button class="nav-dd-item" style="color:#fca5a5" onclick="window._openNavDd=null;logout()">Log Out</button>
+        ${hubTabs.length ? `
+          <div class="nav-dd-cat" style="color:#ffffff">Teammate Hub</div>
+          ${hubTabs.map(t => `<button class="nav-dd-item ${state.tab===t.id?'active':''}" onclick="window._openNavDd=null;state.excoMode='member';persistSession();setTab('${t.id}')">${t.label}</button>`).join("")}
+        ` : ""}
+        ${opsTabs.length ? `
+          <div class="nav-dd-cat" style="color:#fca5a5;margin-top:4px">${isCoach ? '教練專區 Coach Portal' : 'ExCo Ops CRM'}</div>
+          ${opsTabs.map(t => {
+            const g = !isCoach && t.group !== lastOpsGrp ? `<div class="nav-dd-cat">${t.group}</div>` : "";
+            lastOpsGrp = t.group;
+            return `${g}<button class="nav-dd-item ${state.tab===t.id?'active':''}" onclick="window._openNavDd=null;state.excoMode='ops';persistSession();setTab('${t.id}')">${t.label}</button>`;
+          }).join("")}
+        ` : ""}
+        <div style="border-top:1px solid rgba(255,255,255,0.12);margin:6px 0"></div>
+        <button class="nav-dd-item" onclick="window._openNavDd=null;setTab('login')">Switch Account / 切換帳戶</button>
+        <button class="nav-dd-item" style="color:#fca5a5" onclick="window._openNavDd=null;logout()">Log Out / 登出</button>
       </div>
     </div>` : "";
 
-  let lastOpsGrp = "";
-  const opsMenu = opsTabs.length ? `
-    <div class="nav-dd-wrap ${window._openNavDd === 'ops' ? 'open' : ''}">
-      <button class="nav-link ${state.tab.startsWith('crm_')?'active':''}" style="color:#fca5a5" onclick="toggleNavDd('ops',event)">${state.role === 'coach' ? 'Coach Ops ▾' : 'ExCo Ops ▾'}</button>
-      <div class="nav-dd-menu" style="max-height:72vh;overflow-y:auto" onclick="event.stopPropagation()">
-        ${opsTabs.map(t => {
-          const g = t.group !== lastOpsGrp ? `<div class="nav-dd-cat">${t.group}</div>` : "";
-          lastOpsGrp = t.group;
-          return `${g}<button class="nav-dd-item ${state.tab===t.id?'active':''}" onclick="window._openNavDd=null;state.excoMode='ops';persistSession();setTab('${t.id}')">${t.label}</button>`;
-        }).join("")}
-      </div>
-    </div>` : "";
+  // Mobile right-slot control: Login (logged out) | 1-tap Hub/Ops pill (ExCo) | Profile shortcut (Member/Coach)
+  const mobRightControl = !isLoggedIn
+    ? `<button class="btn btn-primary btn-sm" style="border-radius:4px;padding:6px 13px" onclick="setTab('login')">Login</button>`
+    : isStaff
+    ? `<div class="hc-mob-mode-toggle">
+         <button class="hc-mob-mode-btn ${inHub ? 'active' : ''}" onclick="setExcoMode('member')">Hub</button>
+         <button class="hc-mob-mode-btn ${!inHub && !isPublicPage ? 'active' : ''}" onclick="setExcoMode('ops')">Ops</button>
+       </div>`
+    : isCoach
+    ? `<button class="btn btn-sm" style="display:inline-flex;background:rgba(243,26,26,0.2);color:#fff;border:1px solid rgba(243,26,26,0.45);padding:5px 10px;font-size:11.5px" onclick="setTab('crm_coach_profile')">教練</button>`
+    : `<button class="btn btn-sm" style="display:inline-flex;background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.22);padding:5px 10px;font-size:11.5px" onclick="setTab('${isPublicPage ? 'member_dash' : 'member_profile'}')">${isPublicPage ? 'My Hub' : '👤'}</button>`;
 
   const headerEl = document.querySelector(".ace-topbar");
   if (headerEl) {
     headerEl.innerHTML = `
+      <div class="hc-nav-left-mob">
+        <button class="mob-menu-btn" onclick="toggleMobDrawer(true)" aria-label="Menu">☰</button>
+      </div>
       <div class="hc-nav-left">
         ${aboutMenu}
-        <button class="nav-link" onclick="setTab('public_news')">News</button>
+        <button class="nav-link ${state.tab==='public_news'?'active':''}" onclick="setTab('public_news')">News</button>
         <button class="nav-link ${state.tab==='public_store'||state.tab==='member_shop'?'active':''}" onclick="setTab('public_store')">Store</button>
       </div>
       <div class="brand hc-nav-logo" onclick="goHome()" style="cursor:pointer">
-        <img src="logo_crown.png" alt="HKU Cheerleading Society" style="height:46px;width:auto;object-fit:contain" />
+        <img src="logo_crown.png" alt="HKU Cheerleading Society" />
       </div>
       <div id="topActions" class="hc-nav-right">
         <button class="nav-link hc-hide-sm ${state.tab==='public_partners'?'active':''}" onclick="setTab('public_partners')">Partners</button>
-        ${!isLoggedIn ? `<button class="nav-link hc-hide-sm ${state.tab==='public_signup'?'active':''}" onclick="setTab('public_signup')">Join</button>` : ""}
-        <div class="hc-mob-inline">
-          ${aboutMenu}
-          <button class="nav-link ${state.tab==='public_store'||state.tab==='member_shop'?'active':''}" onclick="setTab('public_store')">Store</button>
-        </div>
-        ${isLoggedIn ? `${hubMenu}${opsMenu}` : `<button class="btn btn-primary btn-sm" style="border-radius:4px;padding:6px 14px" onclick="setTab('login')">Login</button>`}
-        <button class="mob-menu-btn" onclick="toggleMobDrawer(true)">☰</button>
+        ${!isLoggedIn ? `<button class="nav-link hc-hide-sm ${state.tab==='public_signup'?'active':''}" onclick="setTab('public_signup')">Join</button><button class="btn btn-primary btn-sm hc-hide-sm" style="border-radius:4px;padding:6px 14px" onclick="setTab('login')">Login</button>` : ""}
+        ${unifiedAccountMenu}
+        <span class="hc-mob-only">${mobRightControl}</span>
       </div>
     `;
   }
@@ -367,18 +385,19 @@ function renderChrome() {
           <div class="mob-acc-head" onclick="toggleMobDrawer(false);setTab('public_store')">Store ${isLoggedIn ? '(Member Kits Unlocked)' : ''}</div>
           ${!isLoggedIn ? `<div class="mob-acc-head" onclick="toggleMobDrawer(false);setTab('public_signup')">Join HKU Cheer</div>` : ""}
           ${isLoggedIn ? `
-            <div class="mob-acc-head" style="color:#fca5a5">My Hub (${state.userName})</div>
-            <div class="mob-acc-body">
-              ${hubTabs.map(t => `<button class="nav-dd-item ${state.tab===t.id?'active':''}" onclick="toggleMobDrawer(false);state.excoMode='member';persistSession();setTab('${t.id}')">${t.label}</button>`).join("")}
-            </div>
+            ${hubTabs.length ? `
+              <div class="mob-acc-head" style="color:#fca5a5">My Hub (${state.userName})</div>
+              <div class="mob-acc-body">
+                ${hubTabs.map(t => `<button class="nav-dd-item ${state.tab===t.id?'active':''}" onclick="toggleMobDrawer(false);state.excoMode='member';persistSession();setTab('${t.id}')">${t.label}</button>`).join("")}
+              </div>` : ""}
             ${opsTabs.length ? `
-              <div class="mob-acc-head" style="color:var(--primary)">${state.role === 'coach' ? 'Coach Ops' : 'ExCo Ops'}</div>
+              <div class="mob-acc-head" style="color:var(--primary)">${isCoach ? '教練專區 Coach Portal' : 'ExCo Ops CRM'}</div>
               <div class="mob-acc-body">
                 ${opsTabs.map(t => `<button class="nav-dd-item ${state.tab===t.id?'active':''}" onclick="toggleMobDrawer(false);state.excoMode='ops';persistSession();setTab('${t.id}')">${t.label}</button>`).join("")}
               </div>` : ""}
             <div class="row-actions" style="margin-top:16px;gap:8px">
-              <button class="btn btn-sm" style="flex:1;background:rgba(255,255,255,0.1);color:#fff;border:none" onclick="toggleMobDrawer(false);setTab('login')">Switch Account</button>
-              <button class="btn btn-primary btn-sm" style="flex:1" onclick="toggleMobDrawer(false);logout()">Log Out</button>
+              <button class="btn btn-sm" style="flex:1;background:rgba(255,255,255,0.1);color:#fff;border:none" onclick="toggleMobDrawer(false);setTab('login')">Switch / 切換</button>
+              <button class="btn btn-primary btn-sm" style="flex:1" onclick="toggleMobDrawer(false);logout()">Log Out / 登出</button>
             </div>
           ` : `<button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="toggleMobDrawer(false);setTab('login')">Member / ExCo Login</button>`}
         </div>
@@ -387,7 +406,7 @@ function renderChrome() {
     drawerEl.innerHTML = "";
   }
 
-  // Sidebar only shown on internal Hub / Ops pages (never on public pages!)
+  // Sidebar only shown on internal Hub / Ops pages on desktop (never on public pages!)
   if (isPublicPage || !isLoggedIn) {
     sidebar.classList.add("hidden");
   } else {
@@ -416,23 +435,21 @@ function renderChrome() {
     barEl.style.display = "none";
   } else {
     barEl.style.display = "";
-    const inHub = state.tab.startsWith("member_");
     const canFin = ["fin", "president", "p_fin", "admin"].includes(state.role);
     const items = inHub
       ? [
           { id: "member_dash", icon: "🏠", label: "Home" },
           { id: "member_cal", icon: "📅", label: "Schedule" },
           { id: "member_pay", icon: "💳", label: "Pay" },
-          { id: "member_media", icon: "📸", label: "Media" },
+          { id: "member_rules", icon: "📜", label: "Rules" },
           { id: "member_profile", icon: "👤", label: "Profile" }
         ]
-      : state.role === "coach"
+      : isCoach
       ? [
-          { id: "crm_coach", icon: "📋", label: "Roster" },
-          { id: "member_cal", icon: "📅", label: "Schedule" },
-          { id: "member_media", icon: "📸", label: "Media" },
-          { id: "member_dash", icon: "🏠", label: "Hub" },
-          { id: "_more", icon: "☰", label: "More" }
+          { id: "crm_coach", icon: "📋", label: "名單 Roster" },
+          { id: "crm_coach_stunts", icon: "🤸", label: "分組 Stunts" },
+          { id: "crm_coach_cal", icon: "📅", label: "時間表" },
+          { id: "crm_coach_profile", icon: "👤", label: "設定 Profile" }
         ]
       : [
           { id: "crm_dash", icon: "⚡", label: "Ops" },
@@ -441,6 +458,7 @@ function renderChrome() {
           canFin ? { id: "crm_finance", icon: "💰", label: "Finance" } : { id: "crm_shop_orders", icon: "📦", label: "Locker" },
           { id: "_more", icon: "☰", label: "More" }
         ];
+    barEl.style.gridTemplateColumns = `repeat(${items.length}, 1fr)`;
     barEl.innerHTML = items.map(it =>
       it.id === "_more"
         ? `<button class="mob-bt-btn" onclick="toggleMobDrawer(true)"><span class="mob-bt-icon">${it.icon}</span><span>${it.label}</span></button>`
@@ -485,6 +503,9 @@ function render() {
     crm_attendance: viewCrmAttendance,
     crm_shop_orders: viewCrmShopOrders,
     crm_coach: viewCrmCoach,
+    crm_coach_stunts: viewCrmCoachStunts,
+    crm_coach_cal: viewCrmCoachCal,
+    crm_coach_profile: viewCrmCoachProfile,
     crm_ccso: viewCrmCcso,
     crm_audit: viewCrmAudit
   };
@@ -2596,13 +2617,21 @@ function viewMemberProfile() {
       </div>
 
       <div class="card">
-        <h2>Change Password</h2>
+        <h2>Change Password &amp; Account</h2>
         <p class="muted">Default password is your HKU UID (<code>${m.hkuUid}</code>). You can change it anytime below.</p>
         <form onsubmit="handleChangePassword(event)" style="margin-top:12px">
           <div class="form-group"><label>New Password</label><input id="newPw1" type="password" required placeholder="Enter new password" /></div>
           <div class="form-group"><label>Confirm New Password</label><input id="newPw2" type="password" required placeholder="Confirm new password" /></div>
           <button class="btn btn-primary btn-sm" type="submit">Update Password</button>
         </form>
+        <hr style="border:none;border-top:1px solid var(--border);margin:18px 0" />
+        <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <span class="muted" style="font-size:12.5px">Signed in as <strong>${state.userName || m.name}</strong></span>
+          <div class="row-actions" style="gap:8px">
+            <button class="btn btn-sm" onclick="setTab('login')">Switch Account</button>
+            <button class="btn btn-primary btn-sm" onclick="logout()">Log Out</button>
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -3883,11 +3912,12 @@ window.saveAttendance = () => {
 function viewCrmCoach() {
   return `
     <div class="card">
-      <h2>Coach-Only Roster (Restricted)</h2>
-      <p class="muted">Height/weight, <strong>Medical Info</strong>, multi-stunt roles, and Class ↔ Team progression are visible <strong>only to Coaches &amp; Admin</strong>. Group changes are <strong>internal drafts</strong> (members are NOT auto-notified) and can be reverted anytime.</p>
+      <span class="pill pill-red">教練專區 · COACH PORTAL (繁中 / EN)</span>
+      <h2 style="margin:6px 0 4px">隊員名單、身高體重及安全資料 · Coach Roster</h2>
+      <p class="muted">身高體重、<strong>傷患/醫療備註 (Medical Info)</strong>、多位置托舉角色及 Class ↔ Team 調整<strong>僅限教練及管理員檢視</strong>。組別調整為內部草稿，不會自動通知隊員，隨時可還原。</p>
       <div class="table-wrap" style="margin-top:10px">
         <table>
-          <thead><tr><th>Athlete</th><th>Group</th><th>Stunt Roles</th><th>Height / Weight</th><th>Medical Info (Coach-Only)</th><th>Action (⚠ Guarded)</th></tr></thead>
+          <thead><tr><th>隊員 Athlete</th><th>組別 Group</th><th>位置 Stunt Roles</th><th>身高 / 體重 H/W</th><th>傷患及醫療備註 Medical</th><th>內部調整 Action</th></tr></thead>
           <tbody>
             ${state.db.people.map(p => `
               <tr>
@@ -3896,18 +3926,99 @@ function viewCrmCoach() {
                 <td>${(p.stuntRoles || [p.stuntRole]).map(r => `<span class="pill pill-blue" style="margin:2px">${r}</span>`).join("")}</td>
                 <td>
                   ${p.heightCm} cm / <strong>${p.weightKg} kg</strong>
-                  <div class="muted" style="font-size:11px">Weight updated: ${p.weightUpdatedAt || "2026-09-15"}</div>
+                  <div class="muted" style="font-size:11px">體重更新 Updated: ${p.weightUpdatedAt || "2026-09-15"}</div>
                 </td>
-                <td><span class="muted" style="font-size:12.5px">${p.medicalInfo || "None"}</span></td>
+                <td><span class="muted" style="font-size:12.5px">${p.medicalInfo || "無 None"}</span></td>
                 <td>
                   ${p.group.includes("Class")
-                    ? `<button class="btn btn-primary btn-sm" onclick="toggleTeamGroup('${p.id}', 'Team')">Promote → Team</button>`
-                    : `<button class="btn btn-sm" onclick="toggleTeamGroup('${p.id}', 'Class (Beginners)')">↩ Revert to Class</button>`}
+                    ? `<button class="btn btn-primary btn-sm" onclick="toggleTeamGroup('${p.id}', 'Team')">升上 Team · Promote</button>`
+                    : `<button class="btn btn-sm" onclick="toggleTeamGroup('${p.id}', 'Class (Beginners)')">↩ 調回 Class · Revert</button>`}
                 </td>
               </tr>
             `).join("")}
           </tbody>
         </table>
+      </div>
+    </div>
+  `;
+}
+
+function viewCrmCoachStunts() {
+  const groups = [
+    { name: "Stunt Group A · 托舉組 A", flyer: "Jamie Lam (46 kg)", bases: ["Alex Chan (Base)", "Chris Wong (Base)"], back: "Taylor Ng (Back Spot)", focus: "Extension Pop-Off & Liberty" },
+    { name: "Stunt Group B · 托舉組 B", flyer: "Morgan Ho (48 kg)", bases: ["Liu Long Kiu (Base)", "Jacky (Base)"], back: "Sam Hui (Back Spot)", focus: "Prep to Target & Cradle Safety" }
+  ];
+  return `
+    <div class="card">
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <div>
+          <span class="pill pill-red">教練專區 · COACH PORTAL</span>
+          <h2 style="margin:6px 0 2px">托舉分組板 · Stunt Groups</h2>
+          <span class="muted">按隊員位置（Flyer / Base / Back Spot）及出席紀錄安排分組。</span>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="toast('已根據上次出席自動建議分組！Smart pairings refreshed.')">✨ 智能配對建議 Smart Suggest</button>
+      </div>
+      <div class="grid grid-2">
+        ${groups.map(g => `
+          <div style="border:1px solid var(--border);border-radius:14px;padding:16px;background:var(--bg)">
+            <div style="font-weight:800;font-size:15px;margin-bottom:8px">${g.name}</div>
+            <div style="margin-bottom:6px"><span class="pill pill-red">Flyer 尖子</span> <strong>${g.flyer}</strong></div>
+            <div style="margin-bottom:6px"><span class="pill pill-blue">Base 底層</span> ${g.bases.join(" · ")}</div>
+            <div style="margin-bottom:8px"><span class="pill pill-green">Back Spot 後保</span> ${g.back}</div>
+            <div class="muted" style="font-size:12.5px"><strong>訓練重點 Focus：</strong>${g.focus}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function viewCrmCoachCal() {
+  const sessions = state.db.sessions || [];
+  return `
+    <div class="card">
+      <span class="pill pill-red">教練專區 · COACH PORTAL</span>
+      <h2 style="margin:6px 0 4px">訓練時間表 · Training Schedule</h2>
+      <p class="muted" style="margin-bottom:14px">只顯示訓練日期、時間、場地及已確認人數（無需處理隊員繳費項目）。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>日期與時間 Date &amp; Time</th><th>訓練項目 Session</th><th>場地 Venue</th><th>已確認出席 RSVPs</th></tr></thead>
+          <tbody>
+            ${sessions.map(s => `
+              <tr>
+                <td><strong>${s.date}</strong><div class="muted" style="font-size:12px">${s.time || "19:00–22:00"}</div></td>
+                <td><strong>${s.title}</strong></td>
+                <td>${s.venue || "待定 TBC"}</td>
+                <td><span class="pill pill-green">${s.rsvpCount || 16} 人 Confirmed</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function viewCrmCoachProfile() {
+  return `
+    <div class="grid grid-2" style="align-items:start">
+      <div class="card">
+        <span class="pill pill-red">教練帳戶 · COACH ACCOUNT</span>
+        <h2 style="margin:6px 0 4px">個人設定 · Coach Profile</h2>
+        <p class="muted">登入帳戶 Logged in as: <strong>${state.userName || "Coach Fishball"}</strong> (<code>coach</code>)</p>
+        <form onsubmit="event.preventDefault();toast('教練密碼已更新！Coach password updated.');" style="margin-top:12px">
+          <div class="form-group"><label>新密碼 New Password</label><input type="password" required placeholder="輸入新密碼 Enter new password" /></div>
+          <div class="form-group"><label>確認新密碼 Confirm Password</label><input type="password" required placeholder="再次輸入密碼 Confirm password" /></div>
+          <button class="btn btn-primary btn-sm" type="submit">更新密碼 Update Password</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">帳戶操作 · Account Actions</h2>
+        <p class="muted">需要切換至其他帳戶或登出時，可在此安全登出。</p>
+        <div class="row-actions" style="gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="setTab('login')">切換帳戶 Switch Account</button>
+          <button class="btn btn-primary btn-sm" onclick="logout()">登出 Log Out</button>
+        </div>
       </div>
     </div>
   `;
