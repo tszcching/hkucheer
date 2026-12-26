@@ -183,8 +183,9 @@ window.FAKE_DB = {
     { id: "CC-401", title: "2027 HK Cheerleading Championships", date: "2027-03-28", time: "10:00 – 19:00", location: "Sham Shui Po Sports Centre", type: "Competition", sensingType: "Attendance & Training Plan", rsvpDeadline: "2027-02-15 23:59", myStatus: "", myTime: "" }
   ],
   publicNews: [
+    { id: "N0", date: "Dec 2026 – Jan 2027", tag: "Recruitment", title: "Winter Intake Open — Beginner Classes & Coed Bases!", body: "Missed September? Join our Winter Intake (Dec–Jan) right now! Annual Membership is HK$100 year-round (HK$70 during Aug–Sep O-Peak), with training fees billed every 2 months. Thursday beginner classes welcome total newcomers." },
     { id: "N1", date: "Oct 2026", tag: "Showcase", title: "HKU CHEER × TeamHKU 10th Anniversary EIM Showcase", body: "Thank you to everyone who cheered us on at HKU Happy Park! Follow @hkucheerleading for upcoming class openings and showcase clips." },
-    { id: "N2", date: "Sep 2026", tag: "Recruitment", title: "Fall Beginner Classes & Base Recruitment Open!", body: "No experience required — learn basing, flying, and tumbling in a supportive squad. Sign up online first, then complete membership via PayMe or FPS." }
+    { id: "N2", date: "Sep 2026", tag: "Recruitment", title: "Orientation Intake & Base Recruitment Recap", body: "Huge turnout at RegDay & O-Day! Our next intakes run in Winter (Dec–Jan) and Summer (Apr–Jul)." }
   ],
   igPosts: [
     { id: "IG1", date: "Oct 2, 2026", tag: "Showcase", img: "hku_podium.jpg", caption: "HKU CHEER × TeamHKU 10th Anniversary EIM Showcase at Happy Park! ❤️🖤", url: "https://www.instagram.com/hkucheerleading/" },
@@ -246,12 +247,12 @@ window.FAKE_DB = {
   ],
   attendanceBoard: [
     { rank: "🥇", name: "Taylor Ng", group: "Team", sessions: 16, streak: "8-session streak 🔥" },
-    { rank: "🥈", name: "Alex Chan", group: "Team", sessions: 14, streak: "5-session streak 🔥" },
-    { rank: "🥉", name: "Chris Wong", group: "Team", sessions: 13, streak: "4-session streak" }
+    { rank: "🥈", name: "Chris Wong", group: "Team", sessions: 14, streak: "5-session streak 🔥" },
+    { rank: "🥉", name: "Liu Long Kiu", group: "Team", sessions: 13, streak: "4-session streak" }
   ],
   attendanceBoardClass: [
-    { rank: "🥇", name: "Jamie Lam", group: "Class", sessions: 12, streak: "6-session streak 🔥" },
-    { rank: "🥈", name: "Sophia Chung", group: "Class", sessions: 10, streak: "4-session streak 🔥" },
+    { rank: "🥇", name: "Alex Chan", group: "Class", sessions: 14, streak: "6-session streak 🔥" },
+    { rank: "🥈", name: "Jamie Lam", group: "Class", sessions: 12, streak: "4-session streak 🔥" },
     { rank: "🥉", name: "Morgan Ho", group: "Class", sessions: 9, streak: "3-session streak" }
   ],
   mediaLibrary: [
@@ -268,8 +269,43 @@ window.FAKE_DB = {
   ],
   auditLog: [
     { id: "AUD-1", ts: "2026-12-09 07:02", actor: "Chris Wong (ExCo)", category: "Booking", action: "Booked STT Sports Centre (Thu 17 Dec · 19:00–22:00, HK$171)", flagged: false },
-    { id: "AUD-2", ts: "2026-12-08 21:15", actor: "Pat Lee (P / Fin)", category: "Stock", action: "Handed out Copter Shoes Rental to Alex Chan (Locker — Bottom, Unpaid IOU)", flagged: true },
-    { id: "AUD-3", ts: "2026-12-08 18:10", actor: "Pat Lee (P / Fin)", category: "Finance", action: "Visually approved INV-103 (FPS) -> Issued RCPT-2026-0041", flagged: false },
-    { id: "AUD-4", ts: "2026-12-08 20:05", actor: "Alex Chan (Member)", category: "Finance", action: "Uploaded PayMe screenshot for INV-101 (status: proof_submitted)", flagged: false }
-  ]
+    { id: "AUD-2", ts: "2026-12-08 21:15", actor: "Jacky (Fin Sec)", category: "Stock", action: "Handed out Basic Cheer Shoes Rental to Alex Chan (Locker — Bottom, Unpaid IOU)", flagged: true },
+    { id: "AUD-3", ts: "2026-12-08 20:05", actor: "Alex Chan (Member)", category: "Finance", action: "Uploaded PayMe screenshot for INV-101 (status: proof_submitted)", flagged: false },
+    { id: "AUD-4", ts: "2026-12-08 18:10", actor: "Jacky (Fin Sec)", category: "Finance", action: "Visually approved INV-103 (FPS) -> Issued RCPT-2026-0041", flagged: false }
+  ],
+  internalOpsLedger: [
+    { id: "OPS-01", date: "2026-12-10", payee: "Chris Wong (Court Helper)", type: "LCSD +5% Helper Bonus", desc: "Thu 17 Dec STT 7am booking bonus (5% of HK$171)", amountHkd: 8.5, status: "Pending", archived: false },
+    { id: "OPS-02", date: "2026-12-06", payee: "Coach Fishball", type: "Ad-hoc Cash Honorarium", desc: "Extra 1 hr comp stunt clinic (non-CCSO split)", amountHkd: 300, status: "Settled", archived: false },
+    { id: "OPS-03", date: "2026-12-01", payee: "Charlotte (P)", type: "Petty Cash Advance", desc: "Emergency athletic tape & ice packs at STT", amountHkd: 85, status: "Settled", archived: false }
+  ],
+  ccsoDocs: {
+    driveFolderUrl: "https://drive.google.com/drive/folders/",
+    driveFolderName: "00 | ExCo Governance (1 Shared Folder for Handover)",
+    workingDocs: [
+      { id: "DOC-01", title: "HKU Cheerleading Society Constitution (Working Copy)", owner: "Gen Sec", status: "Ready", updated: "2026-10-12", deadline: "AGM Handover", driveUrl: "https://drive.google.com/drive/folders/" },
+      { id: "DOC-02", title: "Session 26–27 Yearly Plan & Budget", owner: "President & Fin Sec", status: "Submitted", updated: "2026-09-28", deadline: "2026-09-30", driveUrl: "https://drive.google.com/drive/folders/" },
+      { id: "DOC-03", title: "AGM / EGM Minutes 2026–27", owner: "Gen Sec", status: "Draft", updated: "2026-12-04", deadline: "Within 14 days of EGM", driveUrl: "https://drive.google.com/drive/folders/" },
+      { id: "DOC-04", title: "CCSO Regular Training Funding Form (Term 1)", owner: "Gen Sec & Fin Sec", status: "Ready", updated: "2026-12-09", deadline: "2026-12-14", driveUrl: "https://drive.google.com/drive/folders/" }
+    ],
+    r2Snapshots: [
+      { id: "R2-01", title: "Signed Appendix E Health Declarations & Waivers (26–27)", category: "Member Waivers", count: "18 / 20 Signed", lockedDate: "Auto-synced live", size: "Private R2 · 60s Signed URL" },
+      { id: "R2-02", title: "2025–26 Submitted CCSO Financial Audit Packet.pdf", category: "Submitted Audit", count: "Final Locked PDF", lockedDate: "2026-06-15", size: "4.2 MB · Private R2" },
+      { id: "R2-03", title: "BOCHK Official Bank Statements (Sep–Nov 2026).pdf", category: "Bank Proof", count: "3 Monthly Statements", lockedDate: "2026-12-02", size: "1.8 MB · Private R2" }
+    ]
+  },
+  qaKnowledge: [
+    { id: "QA-01", scope: "public", question: "When are intakes / Winter recruitment?", keys: ["winter", "spring", "summer", "intake", "when", "taster", "dec", "jan", "feb", "april"], ans: "We run 3 intakes every year: Orientation (Aug–Sep, early-bird HK$70), Winter (Dec–Jan, HK$100), and Summer (Apr–Jul, HK$100). Winter Intake is open right now — click Join to register for Thursday beginner classes!", active: true, updatedBy: "ExCo" },
+    { id: "QA-02", scope: "public", question: "Membership & training fees", keys: ["membership", "fee", "cost", "much", "price", "70", "100"], ans: "Annual Society Membership is HK$70 during Orientation Peak (Aug–Sep) and HK$100 year-round afterwards. Regular training fees are billed separately every 2 months (or 1 month for higher-cost periods).", active: true, updatedBy: "Fin Sec" },
+    { id: "QA-03", scope: "public", question: "Is it super chur? Beginner friendly?", keys: ["join", "beginner", "experience", "chur", "commitment", "class", "training", "thursday"], ans: "Everyone starts in Thursday Beginner Class (1×/week, totally manageable around HKU workload — not chur unless you step up to Team or Competition Squad!). Zero cheer or gymnastics experience needed — click Join to sign up!", active: true, updatedBy: "ExCo" },
+    { id: "QA-04", scope: "public", question: "Book a showcase / brand collab", keys: ["showcase", "partner", "book", "quote", "ceiling", "event"], ans: "To book HKU Cheerleading Society for a showcase or brand collab, visit For Business & Partners (/partners/). We generally need 3–4 weeks notice (subject to performance structure) and a flat floor with 4–5m ceiling height.", active: true, updatedBy: "President" },
+    { id: "QA-05", scope: "public", question: "Official society name & motto", keys: ["name", "motto", "slogan", "ace", "chinese"], ans: "Our official name is HKU Cheerleading Society (香港大學競技啦啦隊學會), abbreviated HKU Cheer / HKU Cheerleading / 港大競啦. Our motto is 'Keep The Faith, Be The ACE'!", active: true, updatedBy: "President" },
+    { id: "QA-06", scope: "member", question: "How to pay (PayMe / FPS / BOCHK / Cash)", keys: ["pay", "payme", "fps", "bank", "bochk", "cash", "jacky"], ans: "PayMe / FPS: 67173754 · BOCHK: 012-358-2-017438-7. Put your Full Name in remarks and upload proof in Easy Pay & Receipts. Paying cash or need financial assistance? Text Fin Sec (Jacky) before the deadline.", active: true, updatedBy: "Fin Sec" },
+    { id: "QA-07", scope: "member", question: "Late, ditch & RSVP deadline rules", keys: ["late", "ditch", "penalty", "fine", "absent", "rsvp", "deadline"], ans: "Confirm attendance at least 2 days before training by 23:59. Late fee is HK$5 per 5 minutes late (max HK$50) + whole-team fitness sets. Ditch fee is HK$80. Notify the group ASAP for emergencies or sickness!", active: true, updatedBy: "ExCo" },
+    { id: "QA-08", scope: "member", question: "Refunds & signed Appendix E waiver", keys: ["refund", "hiatus", "exchange", "waiver"], ans: "Membership fees are non-refundable. Training fee refunds are considered with valid justification up to max 60% (contact Fin Sec Jacky). You can view your signed Appendix E Waiver anytime under Profile & Password.", active: true, updatedBy: "Fin Sec" },
+    { id: "QA-09", scope: "member", question: "Gear prices, sizes & rentals", keys: ["shirt", "tee", "short", "shoe", "uniform", "bow", "size", "store"], ans: "26–27 Prices: Training Tee $150, Training Shorts $180 (Bundle $300), Tank Top $150, Event Skirt $100, Sports Tape $15/roll ($25/2). Basic Cheer Shoes ($180) & Comp Uniform ($800 buy / $200 rent + $300 deposit) are inside the Member Store. Ask Team Co / ExCo for sizing help!", active: true, updatedBy: "ExCo" },
+    { id: "QA-10", scope: "exco", question: "LCSD 7:00 AM court booking SOP", keys: ["lcsd", "booking", "court", "7am", "7 am", "slip"], ans: "ExCo LCSD SOP: Book 7 days ahead at 7:00 AM via SmartPLAY (aim for 3 bookers). Upload the booking slip in ExCo Ops → LCSD Court Bookings to auto-draft the WhatsApp poll, then approve & publish.", active: true, updatedBy: "ExCo" },
+    { id: "QA-11", scope: "exco", question: "CCSO & EGM constitution quorum", keys: ["ccso", "constitution", "egm", "quorum", "audit", "coach"], ans: "ExCo CCSO & Constitution SOP: EGM requires 24h notice + detailed proposal, quorum of 15 Full Members or 8% (whichever reached), 2/3 majority by show of hands, and submission to CCSO within 14 days. For CCSO funding audit, keep 3 coach quotations ($250–$350/hr), Attendance PDF with UID, and LCSD receipts.", active: true, updatedBy: "Gen Sec" },
+    { id: "QA-12", scope: "exco", question: "Broadcast & newsletter opt-out rule", keys: ["broadcast", "blast", "newsletter", "email"], ans: "Send ExCo email/WhatsApp blasts from ExCo Ops → Broadcast & Newsletter. Members who unchecked Newsletter opt-in are skipped for marketing blasts, while essential training/fee notices always go out.", active: true, updatedBy: "Pub" }
+  ],
+  qaBlockedTerms: ["password", "pin", "bank balance", "medical", "injury", "phone number", "address", "dob", "birthday", "grey area", "petty cash", "honorarium", "why wasn't i selected", "drama"]
 };

@@ -21,11 +21,12 @@ const state = {
 };
 
 const DEMO_ACCOUNTS = [
-  { role: "member", user: "alex", pass: "3035990001", name: "Alex Chan", tag: "Member", desc: "Teammate Hub: rules/T&C, schedule, easy pay & buy/rent gear" },
-  { role: "coach", user: "fishball", pass: "COACH01", name: "Coach Fishball", tag: "Coach", desc: "30s Attendance (no CCSO), Base/Flyer counts & Coach Roster" },
-  { role: "exco", user: "chris", pass: "3035880002", name: "Chris Wong (ExCo)", tag: "ExCo", desc: "DDL Calendar, Bookings, Attendance/CCSO, Locker Stock & ExCo History (no Fin)" },
-  { role: "p_fin", user: "pat", pass: "3035880001", name: "Pat Lee (P / Fin)", tag: "P / Fin", desc: "Full ExCo access PLUS Finance (Visual Approve & Reimbursements)" },
-  { role: "admin", user: "admin", pass: "ADMIN01", name: "Admin (All Access)", tag: "Admin", desc: "All info across every tab: Fin, ExCo History & Flags, DDL, Coach Roster" }
+  { role: "member", user: "alex", pass: "3035990001", name: "Alex Chan", tag: "Member", desc: "Teammate Hub: rules/T&C, schedule, easy pay, Media Vault & store" },
+  { role: "coach", user: "fishball", pass: "COACH01", name: "Coach Fishball", tag: "Coach", desc: "30s Attendance (no CCSO), Stunt Board & Coach Roster" },
+  { role: "exco", user: "chris", pass: "3035880002", name: "Chris Wong (ExCo)", tag: "ExCo", desc: "Dashboard, DDL, Bookings, Attendance, CCSO, Locker & News (no Finance)" },
+  { role: "fin", user: "jacky", pass: "3035880003", name: "Jacky (Fin Sec)", tag: "Fin Sec", desc: "Payments, Visual Proof Review, +5% LCSD Reimbursements & Coach Payouts (no Roles edit)" },
+  { role: "president", user: "liu", pass: "3036072346", name: "Liu Long Kiu (P)", tag: "President", desc: "Full ExCo Ops, Roles & Access management, Finance oversight & Dual-Control 2nd Check" },
+  { role: "admin", user: "admin", pass: "ADMIN01", name: "Admin (Webmaster)", tag: "Admin", desc: "All access across every tab: Governance, Finance, Roles, Coach Roster & Dev" }
 ];
 
 const ROLE_TABS = {
@@ -52,8 +53,36 @@ const ROLE_TABS = {
     { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
     { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
+    { id: "crm_qa", label: "Q&A Bot & Guardrails", group: "Pub / P" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
     { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
+    { id: "crm_audit", label: "ExCo History & Flags", group: "Governance" }
+  ],
+  fin: [
+    { id: "crm_dash", label: "ExCo Dashboard", group: "Finance" },
+    { id: "crm_finance", label: "Payments & Reimb.", group: "Finance" },
+    { id: "crm_ddl", label: "DDL & Ops Calendar", group: "ExCo Ops" },
+    { id: "crm_bookings", label: "LCSD Court Bookings", group: "ExCo Ops" },
+    { id: "crm_attendance", label: "Attendance", group: "ExCo Ops" },
+    { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "ExCo Ops" },
+    { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
+    { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
+    { id: "crm_audit", label: "ExCo History & Flags", group: "Governance" }
+  ],
+  president: [
+    { id: "crm_dash", label: "ExCo Dashboard", group: "President" },
+    { id: "crm_finance", label: "Payments & Reimb. (Oversight)", group: "President" },
+    { id: "crm_ddl", label: "DDL & Ops Calendar", group: "ExCo Ops" },
+    { id: "crm_bookings", label: "LCSD Court Bookings", group: "ExCo Ops" },
+    { id: "crm_attendance", label: "Attendance", group: "ExCo Ops" },
+    { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "ExCo Ops" },
+    { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
+    { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
+    { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
+    { id: "crm_qa", label: "Q&A Bot & Guardrails", group: "Pub / P" },
+    { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
+    { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
+    { id: "crm_roles", label: "Roles & Access (P Only)", group: "Governance" },
     { id: "crm_audit", label: "ExCo History & Flags", group: "Governance" }
   ],
   p_fin: [
@@ -66,6 +95,7 @@ const ROLE_TABS = {
     { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
     { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
+    { id: "crm_qa", label: "Q&A Bot & Guardrails", group: "Pub / P" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
     { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
     { id: "crm_roles", label: "Roles & Access (P Only)", group: "Governance" },
@@ -84,6 +114,7 @@ const ROLE_TABS = {
     { id: "crm_people", label: "People & Teammates", group: "All Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "All Ops" },
     { id: "crm_public_cms", label: "Public Site & News", group: "All Ops" },
+    { id: "crm_qa", label: "Q&A Bot & Guardrails", group: "All Ops" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "All Ops" },
     { id: "crm_coach", label: "Coach-Only Roster", group: "All Ops" }
   ]
@@ -162,6 +193,7 @@ const ALL_ROUTES = {
   crm_people: "/crm/people/",
   crm_growth: "/crm/growth/",
   crm_public_cms: "/crm/news/",
+  crm_qa: "/crm/qa/",
   crm_broadcast: "/crm/broadcast/",
   crm_ccso: "/crm/ccso/",
   crm_finance: "/crm/finance/",
@@ -245,14 +277,14 @@ function renderChrome() {
   const topActions = document.getElementById("topActions");
   const sidebar = document.getElementById("sidebar");
   const isLoggedIn = state.role !== "public";
-  const isStaff = state.role === "exco" || state.role === "p_fin" || state.role === "admin";
+  const isStaff = ["exco", "fin", "president", "p_fin", "admin"].includes(state.role);
   const isPublicPage = state.tab.startsWith("public_") || state.tab === "login";
   const hubTabs = ROLE_TABS.member.filter(t => t.id !== "member_shop");
   const opsTabs = isStaff ? ROLE_TABS[state.role] : (state.role === "coach" ? ROLE_TABS.coach : []);
 
   const aboutMenu = `
     <div class="nav-dd-wrap ${window._openNavDd === 'about' ? 'open' : ''}">
-      <button class="nav-link ${['public_team','public_news','public_history','public_partners'].includes(state.tab)?'active':''}" onclick="toggleNavDd('about',event)">About ▾</button>
+      <button class="nav-link ${['public_team','public_history'].includes(state.tab)?'active':''}" onclick="toggleNavDd('about',event)">About ▾</button>
       <div class="nav-dd-menu" onclick="event.stopPropagation()">
         <button class="nav-dd-item ${state.tab==='public_team'?'active':''}" onclick="window._openNavDd=null;setTab('public_team')">Our Team &amp; Leadership</button>
         <button class="nav-dd-item ${state.tab==='public_news'?'active':''}" onclick="window._openNavDd=null;setTab('public_news')">Latest News</button>
@@ -368,6 +400,53 @@ function renderChrome() {
     }).join("");
     sidebar.classList.remove("hidden");
   }
+
+  // Phone-first sticky bottom tab bar (visible <= 860px on Hub & CRM; hidden on desktop!)
+  const showBottomBar = isLoggedIn && !isPublicPage;
+  document.body.classList.toggle("has-bottom-bar", showBottomBar);
+  let barEl = document.getElementById("aceMobBottomBar");
+  if (!barEl) {
+    barEl = document.createElement("nav");
+    barEl.id = "aceMobBottomBar";
+    barEl.className = "mob-bottom-bar";
+    document.body.appendChild(barEl);
+  }
+  if (!showBottomBar) {
+    barEl.innerHTML = "";
+    barEl.style.display = "none";
+  } else {
+    barEl.style.display = "";
+    const inHub = state.tab.startsWith("member_");
+    const canFin = ["fin", "president", "p_fin", "admin"].includes(state.role);
+    const items = inHub
+      ? [
+          { id: "member_dash", icon: "🏠", label: "Home" },
+          { id: "member_cal", icon: "📅", label: "Schedule" },
+          { id: "member_pay", icon: "💳", label: "Pay" },
+          { id: "member_media", icon: "📸", label: "Media" },
+          { id: "member_profile", icon: "👤", label: "Profile" }
+        ]
+      : state.role === "coach"
+      ? [
+          { id: "crm_coach", icon: "📋", label: "Roster" },
+          { id: "member_cal", icon: "📅", label: "Schedule" },
+          { id: "member_media", icon: "📸", label: "Media" },
+          { id: "member_dash", icon: "🏠", label: "Hub" },
+          { id: "_more", icon: "☰", label: "More" }
+        ]
+      : [
+          { id: "crm_dash", icon: "⚡", label: "Ops" },
+          { id: "crm_attendance", icon: "✅", label: "Attend" },
+          { id: "crm_people", icon: "👥", label: "People" },
+          canFin ? { id: "crm_finance", icon: "💰", label: "Finance" } : { id: "crm_shop_orders", icon: "📦", label: "Locker" },
+          { id: "_more", icon: "☰", label: "More" }
+        ];
+    barEl.innerHTML = items.map(it =>
+      it.id === "_more"
+        ? `<button class="mob-bt-btn" onclick="toggleMobDrawer(true)"><span class="mob-bt-icon">${it.icon}</span><span>${it.label}</span></button>`
+        : `<button class="mob-bt-btn ${state.tab === it.id ? "active" : ""}" onclick="setTab('${it.id}')"><span class="mob-bt-icon">${it.icon}</span><span>${it.label}</span></button>`
+    ).join("");
+  }
 }
 
 function render() {
@@ -399,6 +478,7 @@ function render() {
     crm_roles: viewCrmRoles,
     crm_growth: viewCrmGrowth,
     crm_public_cms: viewCrmPublicCms,
+    crm_qa: viewCrmQa,
     crm_broadcast: viewCrmBroadcast,
     crm_finance: viewCrmFinance,
     crm_bookings: viewCrmBookings,
@@ -416,9 +496,6 @@ function viewPublicHome() {
     <section class="hc-hero-stage" id="hcHeroStage">
       <div class="hc-hero-sticky">
         <div class="hc-hero-bg"></div>
-        <video class="hc-hero-video" autoplay loop muted playsinline poster="/hero.jpg" onerror="this.remove()">
-          <source src="/hero_loop.mp4" type="video/mp4" />
-        </video>
         <div class="hc-hero-scrim"></div>
 
         <div class="hc-hero-content">
@@ -436,14 +513,14 @@ function viewPublicHome() {
               </div>
             </div>
             <div class="hc-hero-card">
-              <div class="hc-hero-card-eyebrow">Session 2026–27</div>
+              <div class="hc-hero-card-eyebrow">Winter Intake Open (Dec – Jan)</div>
               <h3>Start in Thursday Class</h3>
-              <p>Once a week, beginner-friendly, and manageable around HKU workload. Strong boy bases &amp; new flyers welcome every season.</p>
+              <p>3 intakes a year: <strong>Orientation (Aug–Sep)</strong>, <strong>Winter (Dec–Jan)</strong> &amp; <strong>Summer (Apr–Jul)</strong>. Once-a-week Thursday Class — manageable around HKU workload.</p>
               <div style="border-top:1px solid #e4e4e7;margin:14px 0;padding-top:12px;font-size:12.5px;color:#52525b">
-                <strong>Standard Membership:</strong> HK$70 / year<br/>
-                <strong>Weekly Class:</strong> Thursday Nights
+                <strong>Annual Membership:</strong> HK$100/yr (HK$70 O-Peak)<br/>
+                <strong>Training Fee:</strong> Billed every 2 months separately
               </div>
-              <button class="btn btn-primary" style="width:100%;border-radius:4px" onclick="setTab('public_signup')">Register for Class</button>
+              <button class="btn btn-primary" style="width:100%;border-radius:4px" onclick="setTab('public_signup')">Register for Winter Intake</button>
             </div>
           </div>
         </div>
@@ -531,7 +608,7 @@ function viewPublicHome() {
       <section>
         <div class="ace-editorial-head">
           <h2>HKU CHEER IN ACTION</h2>
-          <button class="btn btn-primary btn-sm" style="border-radius:4px" onclick="setTab('public_signup')">Join next season</button>
+          <button class="btn btn-primary btn-sm" style="border-radius:4px" onclick="setTab('public_signup')">Join Winter Intake</button>
         </div>
         <div class="ace-mosaic">
           ${HOME_STORIES.slice(0, 5).map((g, idx) => `
@@ -668,10 +745,10 @@ function viewPublicStore() {
       </div>
 
       <div class="ace-shop-grid">
-        <div class="ace-shop-tile" onclick="toast('Sticker Pack added (demo guest order)!')">
+        <div class="ace-shop-tile" onclick="openGuestStickerOrderModal()">
           <div class="ace-shop-img-wrap">
             <img src="booth.jpg" alt="HKU Cheer Sticker Pack" />
-            <span class="ace-shop-badge" style="background:var(--primary)">Public</span>
+            <span class="ace-shop-badge" style="background:var(--primary)">Public · Order Online</span>
           </div>
           <div class="ace-shop-meta">
             <h3>HKU Cheer Sticker Pack (4 Designs)</h3>
@@ -699,6 +776,57 @@ function viewPublicStore() {
 }
 
 window._histFilter = "All";
+window.openGuestStickerOrderModal = () => {
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-red">PUBLIC STORE · GUEST ORDER</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <h2 style="margin:0 0 6px">HKU Cheer Sticker Pack (4 Designs)</h2>
+    <p class="muted" style="font-size:13px;margin:0 0 12px">HK$20 per pack · Creates a proper invoice, tracks Locker stock, and issues an official receipt once verified by Fin Sec.</p>
+    <form onsubmit="submitGuestStickerOrder(event)">
+      <div class="form-group"><label>Full Name *</label><input id="gsName" required placeholder="e.g. Jordan Mak" /></div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>Email *</label><input id="gsEmail" type="email" required placeholder="jordan@connect.hku.hk" /></div>
+        <div class="form-group"><label>WhatsApp Phone *</label><input id="gsPhone" required placeholder="e.g. 9123 4567" /></div>
+      </div>
+      <div class="form-group">
+        <label>Quantity (HK$20 each)</label>
+        <select id="gsQty" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+          <option value="1">1 Pack (HK$20)</option><option value="2">2 Packs (HK$40)</option><option value="3">3 Packs (HK$60)</option><option value="5">5 Packs (HK$100)</option>
+        </select>
+      </div>
+      <div class="row-actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-sm" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Create Invoice &amp; Pay →</button>
+      </div>
+    </form>
+  `, { lockBackdrop: true });
+};
+
+window.submitGuestStickerOrder = (e) => {
+  e.preventDefault();
+  const name = document.getElementById("gsName").value.trim();
+  const qty = Number(document.getElementById("gsQty").value) || 1;
+  const total = qty * 20;
+  const invId = "INV-" + (101 + state.db.invoices.length);
+  const ref = "STK-26-" + Math.floor(1000 + Math.random() * 9000);
+  state.db.orders.unshift({
+    id: "ORD-" + (200 + state.db.orders.length + 1), personName: name,
+    item: `HKU Cheer Sticker Pack ×${qty}`, size: "4 Designs", location: "Locker — Top",
+    amountHkd: total, status: "Guest Order (Awaiting Payment)"
+  });
+  state.db.invoices.unshift({
+    id: invId, personId: "GUEST", personName: name, itemType: "Public Merch",
+    feeType: `HKU Cheer Sticker Pack (×${qty})`, period: "2026–27",
+    amountHkd: total, paidAmountHkd: 0, lateFeeHkd: 0, paymentMethod: "PayMe",
+    uniqueRef: ref, dueDate: "2026-12-31", status: "unpaid", proofFile: null, receiptNo: null, verifiedBy: null, note: "Public Guest Online Order"
+  });
+  logAudit(name, `Public guest order: Sticker Pack ×${qty} (HK$${total}, ${ref})`, "Stock");
+  closeModal();
+  openUploadProofModal(invId);
+};
+
 function viewPublicHistory() {
   const filter = window._histFilter || "All";
   const years = (state.db.historyMilestones || []).map(y => ({
@@ -789,7 +917,7 @@ function viewPublicTeam() {
   const exco = [
     { role: "President (P)", name: "Liu Long Kiu", img: "ace_kit_squad.jpg", bio: "Chief executive representing HKU Cheerleading Society across HKU, CCSO, and external partners." },
     { role: "General Secretary (Gen Sec)", name: "Muzambli Mikail Muzafar Bin", img: "outdoor_pyramid.jpg", bio: "Oversees governance, CCSO compliance, AGM/EGM records, and regular training logistics." },
-    { role: "Financial Secretary (Fin Sec)", name: "Executive Committee — Finance", img: "regday_booth.jpg", bio: "Manages society budgeting, sponsorships, transparent fee records, and annual financial auditing." },
+    { role: "Financial Secretary (Fin Sec)", name: "Jacky", img: "regday_booth.jpg", bio: "Manages society budgeting, sponsorships, transparent fee records, and annual financial auditing." },
     { role: "Team Coordinator & Publicity", name: "Executive Committee — Ops & Pub", img: "social_beach.jpg", bio: "Leads squad welfare, socials, recruitment campaigns, and @hkucheerleading media." }
   ];
   return `
@@ -852,7 +980,7 @@ function viewPublicTeam() {
         <p style="margin:0 0 12px;color:#e4e4e7;font-size:15px;line-height:1.65">
           Founded at the University of Hong Kong in <strong>April 2023</strong> and officially recognised on <strong>7 September 2023</strong>, HKU Cheerleading Society was built from the ground up by students determined to bring competitive coed cheerleading to HKU.
         </p>
-        <p class="muted" style="margin:0;font-size:13.5px">Founding ExCo names &amp; portraits ready to be added here whenever you drop them in!</p>
+        <p class="muted" style="margin:0;font-size:13.5px">Honoring our founding committee who launched HKU Cheerleading Society and built the squad's culture from day one.</p>
       </div>
     </div>
   `;
@@ -1184,8 +1312,8 @@ function viewPublicSignup() {
             </div>
           </div>
           <div class="notice" style="margin:12px 0">
-            <strong>Membership Fee: HK$70 (Standard / Off-Season)</strong><br/>
-            <span class="muted" style="font-size:12.5px">Standard annual Full Membership is HK$70 (orientation / seasonal package rates may apply when announced).</span><br/>
+            <strong>Annual Society Membership: HK$100 (Year-Round)</strong><br/>
+            <span class="muted" style="font-size:12.5px">Early-bird Orientation Peak (Aug–Sep) is HK$70; Year-Round Membership (Winter Dec–Jan &amp; Summer Apr–Jul) is HK$100. Regular training fees are billed separately every 2 months.</span><br/>
             PayMe / FPS Remark: <code>${d.name} ${d.ref}</code>
             ${d.isU18 ? `<br/><span style="color:#fca5a5"><strong>Under-18 detected:</strong> Parental consent form will be waiting in your Teammate Hub.</span>` : ""}
           </div>
@@ -2254,7 +2382,7 @@ function viewCrmShopOrders() {
       </div>
       <div class="row-actions" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">
         <strong style="font-size:12px;color:var(--muted)">Location:</strong>
-        ${locations.map(l => `<button class="btn btn-sm ${window._invLoc === l ? "btn-active" : ""}" onclick="window._invLoc='${l}';render()">${l}</button>`).join("")}
+        ${locations.map(l => `<button class="btn btn-sm ${window._invLoc === l ? "btn-active" : ""}" onclick="window._invLoc=${JSON.stringify(l)};render()">${l}</button>`).join("")}
       </div>
       <div class="table-wrap">
         <table>
@@ -2566,7 +2694,8 @@ function initials(name) {
 }
 
 function viewCrmDash() {
-  const pendingProofs = state.db.invoices.filter(i => i.status === "proof_submitted");
+  const canFin = ["fin", "president", "p_fin", "admin"].includes(state.role);
+  const pendingProofs = canFin ? state.db.invoices.filter(i => i.status === "proof_submitted") : [];
   const unpaidCount = state.db.invoices.filter(i => i.status !== "verified_paid").length;
   const needBookers = state.db.bookings.filter(b => b.status === "Needs Bookers" || b.status === "Slip Uploaded (AI Draft)");
   const openDdls = state.db.ddlItems.filter(d => !d.done);
@@ -2595,11 +2724,17 @@ function viewCrmDash() {
     </div>
 
     <div class="grid grid-4" style="margin-bottom:18px">
-      <div class="card" style="cursor:pointer" onclick="setTab('crm_finance')">
-        <div class="muted">Proofs to Verify</div>
-        <div class="kpi-val" style="color:var(--primary)">${pendingProofs.length}</div>
-        <div class="muted" style="font-size:12px">${unpaidCount} total unpaid</div>
-      </div>
+      ${canFin ? `
+        <div class="card" style="cursor:pointer" onclick="setTab('crm_finance')">
+          <div class="muted">Proofs to Verify</div>
+          <div class="kpi-val" style="color:var(--primary)">${pendingProofs.length}</div>
+          <div class="muted" style="font-size:12px">${unpaidCount} total unpaid</div>
+        </div>` : `
+        <div class="card" style="cursor:pointer" onclick="setTab('crm_ccso')">
+          <div class="muted">CCSO Checklist</div>
+          <div class="kpi-val" style="color:var(--primary)">${state.db.ccsoChecklist.filter(c => c.done).length}/${state.db.ccsoChecklist.length}</div>
+          <div class="muted" style="font-size:12px">Gen Sec Governance</div>
+        </div>`}
       <div class="card" style="cursor:pointer" onclick="setTab('crm_bookings')">
         <div class="muted">LCSD Slots Pending</div>
         <div class="kpi-val" style="color:var(--blue)">${needBookers.length}</div>
@@ -2642,7 +2777,7 @@ function viewCrmDash() {
         <button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_bookings')"><strong>🏟️ LCSD Court Bookings</strong><div class="muted" style="font-size:12px">3-booker commit &amp; slip upload</div></button>
         <button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_attendance')"><strong>🤸 Attendance &amp; Stunt Board</strong><div class="muted" style="font-size:12px">Drag-and-drop groups &amp; check-in</div></button>
         <button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_shop_orders')"><strong>📦 Locker &amp; Stock</strong><div class="muted" style="font-size:12px">Locations, reasons &amp; IOUs</div></button>
-        <button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_finance')"><strong>💰 Payments &amp; Reimb.</strong><div class="muted" style="font-size:12px">Visual approve &amp; +5% LCSD</div></button>
+        ${canFin ? `<button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_finance')"><strong>💰 Payments &amp; Reimb.</strong><div class="muted" style="font-size:12px">Visual approve &amp; +5% LCSD</div></button>` : ""}
         <button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_ccso')"><strong>🏛️ CCSO &amp; Governance</strong><div class="muted" style="font-size:12px">Gen Sec checklist &amp; CSVs</div></button>
         <button class="btn" style="text-align:left;padding:12px" onclick="setTab('crm_public_cms')"><strong>📰 Public Site &amp; News</strong><div class="muted" style="font-size:12px">Edit live posts &amp; share links</div></button>
       </div>
@@ -2856,20 +2991,84 @@ function viewCrmLeads() {
   `;
 }
 
+window._finLedgerTab = "official";
 function viewCrmFinance() {
-  const canApprove = state.role === "p_fin" || state.role === "admin";
+  const canView = ["fin", "president", "p_fin", "admin"].includes(state.role);
+  if (!canView) {
+    return `<div class="card"><h2>Restricted — Financial Secretary / President Only</h2><p class="muted">General ExCo accounts cannot view or modify member payment records. Please switch to Fin Sec (Jacky) or President (P).</p></div>`;
+  }
+  const canApprove = ["fin", "p_fin", "admin"].includes(state.role);
+  const tab = window._finLedgerTab || "official";
+  const opsRows = (state.db.internalOpsLedger || []).filter(x => !x.archived);
+  const opsTotal = opsRows.reduce((s, x) => s + (Number(x.amountHkd) || 0), 0);
+
   return `
+    <div class="card" style="margin-bottom:16px">
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <div>
+          <span class="pill pill-red">TWO-LEDGER SEPARATION</span>
+          <h2 style="margin:6px 0 2px">Payments, Reimbursements &amp; Two-Ledger Control</h2>
+          <span class="muted">Official CCSO Ledger matches BOCHK cent-for-cent. Internal Ops / Petty Cash is physically separated and excluded from all CCSO exports.</span>
+        </div>
+      </div>
+      <div class="flat-tabs" style="margin-bottom:0">
+        <button class="flat-tab ${tab === "official" ? "active" : ""}" onclick="window._finLedgerTab='official';render()">Official CCSO Ledger (BOCHK-Matched)</button>
+        <button class="flat-tab ${tab === "internal" ? "active" : ""}" onclick="window._finLedgerTab='internal';render()">Internal Ops / Petty Cash (${opsRows.length} · P + Fin Only)</button>
+      </div>
+    </div>
+
+    ${tab === "internal" ? `
+      <div class="card">
+        <div class="warn" style="margin-bottom:14px">
+          <strong>Strictly Separated Table (<code>internal_ops_ledger</code>):</strong> Visible ONLY to President &amp; Fin Sec at the API layer. <strong>Never</strong> included in CCSO/BOCHK CSV exports. Archive/purge after annual handover.
+        </div>
+        <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+          <div>
+            <h2 style="margin:0">Internal Ops / Petty Cash Ledger</h2>
+            <span class="muted">Active total: <strong>HK$${opsTotal.toFixed(1)}</strong> · LCSD +5% helper bonuses, informal cash splits &amp; ad-hoc honorariums.</span>
+          </div>
+          <div class="row-actions" style="gap:6px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-sm" onclick="openInternalOpsModal()">+ Log Internal Ops Entry</button>
+            <button class="btn btn-sm" onclick="archiveInternalOpsLedger()">🧹 Handover Archive / Purge</button>
+          </div>
+        </div>
+        ${opsRows.length === 0 ? `<p class="muted">No active internal ops entries (all archived or cleared).</p>` : `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Payee</th><th>Type</th><th>Description</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                ${opsRows.map(o => `
+                  <tr>
+                    <td>${o.date}</td>
+                    <td><strong>${o.payee}</strong></td>
+                    <td><span class="pill pill-amber">${o.type}</span></td>
+                    <td>${o.desc}</td>
+                    <td><strong>HK$${o.amountHkd}</strong></td>
+                    <td><span class="pill ${o.status === "Settled" ? "pill-green" : "pill-amber"}">${o.status}</span></td>
+                    <td>
+                      ${o.status === "Settled"
+                        ? `<span class="muted">Settled</span>`
+                        : `<button class="btn btn-primary btn-sm" onclick="settleInternalOps('${o.id}')">Mark Settled</button>`}
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `}
+      </div>
+    ` : `
     <div class="card" style="margin-bottom:18px">
-      <div class="row-actions" style="justify-content:space-between;margin-bottom:14px">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
         <div>
           <h2 style="margin:0">Money In — Visual Payment Approve (PayMe / FPS / Cash)</h2>
-          <span class="muted">Includes Fees, +$10/wk Late Fees (cap $50), Merch IOUs &amp; Shoe Rentals. Generally no refunds (special case-by-case).</span>
+          <span class="muted">Annual Membership: HK$70 (O-Peak Aug–Sep) / HK$100 (Year-Round). Training fees billed every 2 months.</span>
         </div>
-        <div class="row-actions">
+        <div class="row-actions" style="flex-wrap:wrap">
           <button class="btn btn-primary btn-sm" onclick="openReimbSubmitModal()">+ Submit Reimbursement / Coach Payout</button>
           ${canApprove ? `<button class="btn btn-sm" onclick="openCustomInvoiceModal()">+ Generate Custom Invoice</button>` : ""}
-          <button class="btn btn-sm" onclick="exportCombinedOpsReport()">Export Bookings + Coach Payouts CSV</button>
-          <button class="btn btn-sm" onclick="downloadSeasonCsv()">Export Season CSV</button>
+          <button class="btn btn-sm" onclick="exportCombinedOpsReport()">Export Official CCSO Bookings + Payouts CSV</button>
+          <button class="btn btn-sm" onclick="downloadSeasonCsv()">Export Official Season CSV</button>
         </div>
       </div>
       <div class="table-wrap">
@@ -2887,8 +3086,10 @@ function viewCrmFinance() {
                   ${i.status === "verified_paid"
                     ? `<span class="muted">${i.receiptNo} (${i.verifiedBy})</span>`
                     : canApprove
-                      ? `<button class="btn btn-primary btn-sm" onclick="approveInvoice('${i.id}')">Visual Approve</button>`
-                      : `<span class="muted">ExCo / Admin</span>`}
+                      ? (i.status === "proof_submitted"
+                        ? `<button class="btn btn-primary btn-sm" onclick="approveInvoice('${i.id}')">Visual Approve</button>`
+                        : `<button class="btn btn-sm" onclick="confirmApproveInvoice('${i.id}')">Mark Cash Received</button>`)
+                      : `<span class="muted">President Oversight (View Only)</span>`}
                 </td>
               </tr>
             `).join("")}
@@ -2898,10 +3099,10 @@ function viewCrmFinance() {
     </div>
 
     <div class="card">
-      <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
         <div>
-          <h2 style="margin:0">Money Out — Reimbursements &amp; Coach Payroll (7-Day Month-End)</h2>
-          <span class="muted">LCSD court bookings auto-apply configurable <strong>+${window._lcsdBonusPct ?? 5}%</strong> reimbursement rule (editable by Fin &amp; P). Upload proof, edit, or settle below.</span>
+          <h2 style="margin:0">Money Out — Official Reimbursements &amp; Coach Payroll (7-Day Month-End)</h2>
+          <span class="muted">Official CCSO-auditable slips only. Configurable <strong>+${window._lcsdBonusPct ?? 5}%</strong> LCSD helper bonus can be logged cleanly in Internal Ops.</span>
         </div>
         <div class="row-actions" style="gap:6px">
           <button class="btn btn-sm" onclick="editLcsdBonusRule()">⚙️ LCSD Bonus: +${window._lcsdBonusPct ?? 5}%</button>
@@ -2939,8 +3140,73 @@ function viewCrmFinance() {
         </table>
       </div>
     </div>
+    `}
   `;
 }
+
+window.openInternalOpsModal = () => {
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">Log Internal Ops / Petty Cash Entry</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <p class="muted" style="font-size:12.5px">Stored in separate <code>internal_ops_ledger</code> (P + Fin Sec only, excluded from CCSO exports).</p>
+    <form onsubmit="saveInternalOpsEntry(event)">
+      <div class="grid grid-2">
+        <div class="form-group"><label>Payee *</label><input id="ioPayee" required placeholder="e.g. Chris Wong / Helper" /></div>
+        <div class="form-group">
+          <label>Type</label>
+          <select id="ioType" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+            <option>LCSD +5% Helper Bonus</option><option>Ad-hoc Cash Honorarium</option><option>Petty Cash Advance</option><option>Internal Split</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>Amount (HK$) *</label><input id="ioAmt" type="number" step="0.5" required placeholder="e.g. 8.5" /></div>
+        <div class="form-group"><label>Date</label><input id="ioDate" type="date" value="2026-12-26" /></div>
+      </div>
+      <div class="form-group"><label>Note *</label><input id="ioDesc" required placeholder="e.g. STT 7am booking bonus or tape split" /></div>
+      <div class="row-actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-sm" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Save to Internal Ops</button>
+      </div>
+    </form>
+  `, { lockBackdrop: true });
+};
+
+window.saveInternalOpsEntry = (e) => {
+  e.preventDefault();
+  const list = state.db.internalOpsLedger || (state.db.internalOpsLedger = []);
+  list.unshift({
+    id: "OPS-" + String(list.length + 1).padStart(2, "0"),
+    date: document.getElementById("ioDate").value || "2026-12-26",
+    payee: document.getElementById("ioPayee").value.trim(),
+    type: document.getElementById("ioType").value,
+    desc: document.getElementById("ioDesc").value.trim(),
+    amountHkd: Number(document.getElementById("ioAmt").value) || 0,
+    status: "Pending",
+    archived: false
+  });
+  closeModal();
+  toast("Saved to Internal Ops Ledger (excluded from CCSO CSV)!");
+  render();
+};
+
+window.settleInternalOps = (id) => {
+  const row = (state.db.internalOpsLedger || []).find(x => x.id === id);
+  if (!row) return;
+  row.status = "Settled";
+  toast(`Marked ${row.id} (${row.payee}) as Settled.`);
+  render();
+};
+
+window.archiveInternalOpsLedger = () => {
+  if (!confirm("Archive/purge all Settled Internal Ops entries for ExCo handover? (Official CCSO Ledger is untouched.)")) return;
+  let n = 0;
+  (state.db.internalOpsLedger || []).forEach(r => { if (r.status === "Settled" && !r.archived) { r.archived = true; n++; } });
+  toast(`Archived ${n} settled Internal Ops entries for clean handover.`);
+  render();
+};
 
 window._lcsdBonusPct = 5;
 window.editLcsdBonusRule = () => {
@@ -3420,19 +3686,66 @@ function viewCrmAttendance() {
 }
 
 function viewCrmCcso() {
+  const docs = state.db.ccsoDocs || { workingDocs: [], r2Snapshots: [] };
   return `
-    <div class="card">
-      <div class="row-actions" style="justify-content:space-between;margin-bottom:14px;flex-wrap:wrap">
+    <div class="card" style="margin-bottom:16px">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
         <div>
           <span class="pill pill-red">GEN SEC &amp; GOVERNANCE</span>
-          <h2 style="margin:6px 0 4px">CCSO / CEDARS Funding Packet &amp; Compliance</h2>
-          <span class="muted">Bridge to <code>hkucheer@gmail.com</code> Google Drive (<code>00 | Administration and CCSO Requirements</code>). Moved out of Attendance for clean governance.</span>
+          <h2 style="margin:6px 0 4px">CCSO Documents — Drive Working Index + Private R2 Vault</h2>
+          <span class="muted">Working docs stay in <strong>1 shared Google Drive folder</strong> (zero version chaos). Final signed waivers &amp; submitted CCSO PDFs live locked in <strong>Private Cloudflare R2</strong>.</span>
         </div>
-        <div class="row-actions" style="gap:6px">
+        <div class="row-actions" style="gap:6px;flex-wrap:wrap">
+          <a class="btn btn-sm" href="${docs.driveFolderUrl || '#'}" target="_blank" rel="noopener">📂 Open Shared ExCo Drive ↗</a>
           <button class="btn btn-sm" onclick="exportCcsoCsv()">Download CCSO Attendance CSV</button>
-          <button class="btn btn-primary btn-sm" onclick="exportTrainingHoursCsv()">Download Training Hours &amp; Booking Record (CSV)</button>
+          <button class="btn btn-primary btn-sm" onclick="exportTrainingHoursCsv()">Download Training Hours &amp; Booking CSV</button>
         </div>
       </div>
+
+      <h3 style="margin:12px 0 8px">1. Working Docs (Linked to Google Drive — 1 Folder Handover)</h3>
+      <div class="table-wrap" style="margin-bottom:18px">
+        <table>
+          <thead><tr><th>Document</th><th>Owner</th><th>Deadline</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            ${docs.workingDocs.map(d => `
+              <tr>
+                <td><strong>${d.title}</strong><div class="muted" style="font-size:11.5px">Updated ${d.updated}</div></td>
+                <td>${d.owner}</td>
+                <td>${d.deadline}</td>
+                <td><span class="pill ${d.status === "Submitted" ? "pill-green" : d.status === "Ready" ? "pill-amber" : "pill-gray"}">${d.status}</span></td>
+                <td>
+                  <div class="row-actions" style="gap:6px">
+                    <button class="btn btn-sm" onclick="cycleCcsoDocStatus('${d.id}')">Cycle Status</button>
+                    <a class="btn btn-primary btn-sm" href="${d.driveUrl}" target="_blank" rel="noopener">Open in Drive ↗</a>
+                  </div>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin:12px 0 8px">2. Locked Final Snapshots (Private Cloudflare R2 · 60-Sec Signed URLs)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Locked Record</th><th>Category</th><th>Coverage</th><th>Storage</th><th>Action</th></tr></thead>
+          <tbody>
+            ${docs.r2Snapshots.map(r => `
+              <tr>
+                <td><strong>${r.title}</strong><div class="muted" style="font-size:11.5px">${r.lockedDate}</div></td>
+                <td><span class="pill pill-gray">${r.category}</span></td>
+                <td>${r.count}</td>
+                <td><span class="muted" style="font-size:12px">🔒 ${r.size}</span></td>
+                <td><button class="btn btn-sm" onclick="previewR2Snapshot('${r.id}')">🔒 Signed Preview</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px">3. CCSO / CEDARS Funding Packet Checklist</h3>
       ${state.db.ccsoChecklist.map(c => `
         <div class="checkbox-row" style="margin:8px 0">
           <input type="checkbox" ${c.done ? "checked" : ""} onchange="toggleCcso('${c.id}')" />
@@ -3442,6 +3755,32 @@ function viewCrmCcso() {
     </div>
   `;
 }
+
+window.cycleCcsoDocStatus = (id) => {
+  const d = (state.db.ccsoDocs?.workingDocs || []).find(x => x.id === id);
+  if (!d) return;
+  const order = ["Draft", "Ready", "Submitted"];
+  d.status = order[(order.indexOf(d.status) + 1) % order.length];
+  toast(`Updated "${d.title}" to ${d.status}`);
+  render();
+};
+
+window.previewR2Snapshot = (id) => {
+  const r = (state.db.ccsoDocs?.r2Snapshots || []).find(x => x.id === id);
+  if (!r) return;
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-red">PRIVATE R2 · 60-SEC SIGNED LINK</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <h3 style="margin:0 0 8px">${r.title}</h3>
+    <p class="muted" style="font-size:13px">In Phase 2 (Cloudflare Workers + R2), clicking this verifies your <code>${state.role}</code> session cookie on the server and issues a 60-second expiring signed URL. Non-ExCo users get <code>403 Forbidden</code>.</p>
+    <div class="notice" style="margin:12px 0"><strong>Category:</strong> ${r.category}<br/><strong>Status:</strong> ${r.count} (${r.lockedDate})<br/><strong>Bucket:</strong> <code>hkucheer-private-r2/${r.id.toLowerCase()}</code></div>
+    <div class="row-actions" style="justify-content:flex-end">
+      <button class="btn btn-primary btn-sm" onclick="closeModal()">Close</button>
+    </div>
+  `);
+};
 
 window.openReimbSubmitModal = () => {
   showModal(`
@@ -4081,25 +4420,129 @@ if (location.hash === "#partners-quote") {
   setTimeout(() => document.getElementById("partnerQuoteCard")?.scrollIntoView({ behavior: "smooth" }), 80);
 }
 
-/* === Role-Aware Mini Chatbot (Public / Teammate / ExCo Ops) === */
-const BOT_KB = [
-  { scope: "public", keys: ["join", "beginner", "experience", "chur", "commitment", "class", "membership", "fee", "training", "when", "thursday", "cost", "much"], ans: "Standard annual membership is HK$70 (off-season). Beginner Class runs Thursday nights (1×/week, totally manageable — not chur unless you step up to Team or Competition Squad!). No experience needed — click Join Us to sign up!" },
-  { scope: "public", keys: ["showcase", "partner", "book", "quote", "ceiling", "event"], ans: "To book HKU Cheerleading Society for a showcase or brand collab, visit For Business & Partners (/partners/). We generally need 3–4 weeks notice (subject to performance structure) and a flat floor with 4–5m ceiling height." },
-  { scope: "public", keys: ["name", "motto", "slogan", "ace", "chinese"], ans: "Our official name is HKU Cheerleading Society (香港大學競技啦啦隊學會), abbreviated HKU Cheer / HKU Cheerleading / 港大競啦. Our motto is 'Keep The Faith, Be The ACE'!" },
-  { scope: "member", keys: ["pay", "payme", "fps", "bank", "bochk", "cash", "jacky"], ans: "PayMe / FPS: 67173754 · BOCHK: 012-358-2-017438-7. Put your Full Name in remarks and upload proof in Easy Pay & Receipts. Paying cash or need financial assistance? Text Fin Sec (Jacky) before the deadline." },
-  { scope: "member", keys: ["late", "ditch", "penalty", "fine", "absent", "rsvp", "deadline"], ans: "Confirm attendance at least 2 days before training by 23:59. Late fee is HK$5 per 5 minutes late (max HK$50) + whole-team fitness sets. Ditch fee is HK$80. Notify the group ASAP for emergencies or sickness!" },
-  { scope: "member", keys: ["refund", "hiatus", "exchange", "waiver"], ans: "Membership fees are non-refundable. Training fee refunds are considered with valid justification up to max 60% (contact Fin Sec Jacky). You can view your signed Appendix E Waiver anytime under Profile & Password." },
-  { scope: "member", keys: ["shirt", "tee", "short", "shoe", "uniform", "bow", "size", "store"], ans: "26–27 Prices: Training Tee $150, Training Shorts $180 (Bundle $300), Tank Top $150, Event Skirt $100, Sports Tape $15/roll ($25/2). Basic Cheer Shoes ($180) & Comp Uniform ($800 buy / $200 rent + $300 deposit) are inside the Member Store. Ask Team Co / ExCo for sizing help!" },
-  { scope: "exco", keys: ["lcsd", "booking", "court", "7am", "7 am", "slip"], ans: "ExCo LCSD SOP: Book 7 days ahead at 7:00 AM via SmartPLAY (aim for 3 bookers). Upload the booking slip in ExCo Ops → LCSD Court Bookings to auto-draft the WhatsApp poll, then approve & publish." },
-  { scope: "exco", keys: ["ccso", "constitution", "egm", "quorum", "audit", "quote", "coach"], ans: "ExCo CCSO & Constitution SOP: EGM requires 24h notice + detailed proposal, quorum of 15 Full Members or 8% (whichever reached), 2/3 majority by show of hands, and submission to CCSO within 14 days. For CCSO funding audit, keep 3 coach quotations ($250–$350/hr), Attendance PDF with UID, and LCSD receipts." },
-  { scope: "exco", keys: ["broadcast", "blast", "newsletter", "email"], ans: "Send ExCo email/WhatsApp blasts from ExCo Ops → Broadcast & Newsletter. Members who unchecked Newsletter opt-in are skipped for marketing blasts, while essential training/fee notices always go out." }
-];
+/* === ExCo Q&A Knowledge Base & Guardrail Manager (/crm/qa/) === */
+window._qaFilter = "all";
+function viewCrmQa() {
+  const list = state.db.qaKnowledge || [];
+  const f = window._qaFilter || "all";
+  const rows = f === "all" ? list : list.filter(x => x.scope === f);
+  const blocked = state.db.qaBlockedTerms || [];
+  return `
+    <div class="card" style="margin-bottom:16px">
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <div>
+          <span class="pill pill-red">HYBRID Q&amp;A + GUARDRAILS</span>
+          <h2 style="margin:6px 0 4px">Chatbot Q&amp;A Database &amp; Guardrail Manager</h2>
+          <span class="muted">Edit answers right from your phone. Server-side data isolation ensures Public, Member, and ExCo tiers never cross-leak.</span>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openQaEditorModal()">+ Add Q&amp;A Entry</button>
+      </div>
+      <div class="flat-tabs">
+        <button class="flat-tab ${f === "all" ? "active" : ""}" onclick="window._qaFilter='all';render()">All (${list.length})</button>
+        <button class="flat-tab ${f === "public" ? "active" : ""}" onclick="window._qaFilter='public';render()">Tier 1 · Public</button>
+        <button class="flat-tab ${f === "member" ? "active" : ""}" onclick="window._qaFilter='member';render()">Tier 2 · Member</button>
+        <button class="flat-tab ${f === "exco" ? "active" : ""}" onclick="window._qaFilter='exco';render()">Tier 3 · ExCo SOP</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tier</th><th>Topic / Question</th><th>Keywords</th><th>Reply</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            ${rows.map(q => `
+              <tr>
+                <td><span class="pill ${q.scope === "exco" ? "pill-red" : q.scope === "member" ? "pill-amber" : "pill-green"}">${q.scope.toUpperCase()}</span></td>
+                <td><strong>${q.question}</strong><div class="muted" style="font-size:11px">Updated by ${q.updatedBy || "ExCo"}</div></td>
+                <td><span class="muted" style="font-size:12px">${(q.keys || []).slice(0, 5).join(", ")}</span></td>
+                <td style="max-width:340px;font-size:12.5px">${q.ans}</td>
+                <td><span class="pill ${q.active ? "pill-green" : "pill-gray"}">${q.active ? "Live" : "Paused"}</span></td>
+                <td>
+                  <div class="row-actions" style="gap:5px">
+                    <button class="btn btn-sm" onclick="openQaEditorModal('${q.id}')">Edit</button>
+                    <button class="btn btn-sm" onclick="toggleQaActive('${q.id}')">${q.active ? "Pause" : "Enable"}</button>
+                  </div>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
 
+    <div class="card">
+      <h3 style="margin:0 0 6px">Tier 0 · Hard-Blocked Guardrails (Never Answered by Bot)</h3>
+      <p class="muted" style="font-size:13px;margin:0 0 10px">Any query matching these red lines is blocked immediately (even for logged-in users) and routed safely to ExCo / WhatsApp — never hallucinated or leaked.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+        ${blocked.map(t => `<span class="pill pill-red">🚫 ${t}</span>`).join("")}
+      </div>
+      <div class="notice" style="font-size:12.5px"><strong>Fallback Policy:</strong> Low-confidence or blocked questions reply: <em>"I can't answer that here — tap WhatsApp Us to speak directly with ExCo."</em></div>
+    </div>
+  `;
+}
+
+window.openQaEditorModal = (id) => {
+  const existing = id ? (state.db.qaKnowledge || []).find(x => x.id === id) : null;
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">${existing ? "Edit Q&A Entry" : "Add Q&A Entry"}</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <form onsubmit="saveQaEntry(event,'${existing ? existing.id : ""}')">
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label>Visibility Tier *</label>
+          <select id="qaScope" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+            <option value="public" ${existing?.scope === "public" ? "selected" : ""}>Tier 1 · Public (Anyone)</option>
+            <option value="member" ${existing?.scope === "member" ? "selected" : ""}>Tier 2 · Logged-in Member</option>
+            <option value="exco" ${existing?.scope === "exco" ? "selected" : ""}>Tier 3 · ExCo Ops Only</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Topic / Question *</label><input id="qaQ" required value="${existing ? existing.question.replace(/"/g, '&quot;') : ""}" placeholder="e.g. Where is Thursday training?" /></div>
+      </div>
+      <div class="form-group"><label>Trigger Keywords (comma-separated) *</label><input id="qaKeys" required value="${existing ? (existing.keys || []).join(", ") : ""}" placeholder="e.g. venue, location, stt, where" /></div>
+      <div class="form-group"><label>Approved Bot Answer *</label><textarea id="qaAns" rows="4" required style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">${existing ? existing.ans : ""}</textarea></div>
+      <div class="row-actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-sm" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Save Q&amp;A</button>
+      </div>
+    </form>
+  `, { lockBackdrop: true });
+};
+
+window.saveQaEntry = (e, id) => {
+  e.preventDefault();
+  const list = state.db.qaKnowledge || (state.db.qaKnowledge = []);
+  const payload = {
+    scope: document.getElementById("qaScope").value,
+    question: document.getElementById("qaQ").value.trim(),
+    keys: document.getElementById("qaKeys").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean),
+    ans: document.getElementById("qaAns").value.trim(),
+    active: true,
+    updatedBy: state.userName || "ExCo"
+  };
+  if (id) {
+    const item = list.find(x => x.id === id);
+    if (item) Object.assign(item, payload);
+  } else {
+    list.unshift({ id: "QA-" + String(list.length + 1).padStart(2, "0"), ...payload });
+  }
+  closeModal();
+  toast("Saved Q&A entry — live in chatbot immediately!");
+  render();
+};
+
+window.toggleQaActive = (id) => {
+  const item = (state.db.qaKnowledge || []).find(x => x.id === id);
+  if (!item) return;
+  item.active = !item.active;
+  toast(`${item.id} is now ${item.active ? "Live" : "Paused"}`);
+  render();
+};
+
+/* === Role-Aware Mini Chatbot (Live D1/DB Q&A + Tier 0 Guardrails) === */
 window._botOpen = false;
 window._botMsgs = [];
 
 function getBotScope() {
-  if (["exco", "p_fin", "admin", "committee"].includes(state.role)) return "exco";
+  if (["exco", "fin", "president", "p_fin", "admin", "committee"].includes(state.role)) return "exco";
   if (["member", "coach"].includes(state.role)) return "member";
   return "public";
 }
@@ -4109,11 +4552,12 @@ function renderBotWidget() {
   if (!root) {
     root = document.createElement("div");
     root.id = "cheerBotRoot";
-    root.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:9999;font-family:'Plus Jakarta Sans',sans-serif";
+    root.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:450;font-family:'Plus Jakarta Sans',sans-serif";
     document.body.appendChild(root);
   }
+  root.style.display = window._mobDrawerOpen ? "none" : "block";
   const scope = getBotScope();
-  const scopeLabel = scope === "exco" ? "ExCo Ops Mode (Full SOPs)" : scope === "member" ? "Teammate Mode (Rules & Pay)" : "Visitor Mode (Public FAQ)";
+  const scopeLabel = scope === "exco" ? "ExCo Ops Mode (Tier 1–3)" : scope === "member" ? "Teammate Mode (Tier 1–2)" : "Visitor Mode (Tier 1 Public)";
   const quickQs = scope === "exco"
     ? ["LCSD 7 AM SOP", "CCSO & EGM rules", "Late & ditch fees"]
     : scope === "member"
@@ -4153,16 +4597,36 @@ window.askCheerBot = (q) => {
   const scope = getBotScope();
   const allowed = scope === "exco" ? ["public", "member", "exco"] : scope === "member" ? ["public", "member"] : ["public"];
   const ql = q.toLowerCase();
-  const match = BOT_KB.find(item => allowed.includes(item.scope) && item.keys.some(k => ql.includes(k)));
-  const blockedExco = !allowed.includes("exco") && BOT_KB.some(item => item.scope === "exco" && item.keys.some(k => ql.includes(k)));
-  const reply = match
-    ? match.ans
-    : blockedExco
-    ? "That topic is for ExCo / Committee members only — please log in with an ExCo account to view internal SOPs."
-    : "I don't have an exact answer for that yet — reach out to ExCo or email hkucheer@gmail.com and we'll help right away!";
+  const kb = (state.db.qaKnowledge || []).filter(item => item.active !== false);
+  const blocked = (state.db.qaBlockedTerms || []).some(term => ql.includes(term));
+  const waLink = `<a href="https://wa.me/85251854122?text=Hi%20HKU%20Cheer!%20I'm%20inquiring%20from%20hkucheer.com%20about%20" target="_blank" rel="noopener" style="color:#fca5a5;text-decoration:underline;font-weight:700">WhatsApp Us</a>`;
+  let reply = "";
+  if (blocked) {
+    reply = `For privacy and security, I can't answer questions about personal info, medical records, passwords, or internal finances here. Please reach out via ${waLink} or contact ExCo directly.`;
+  } else {
+    const match = kb.find(item => allowed.includes(item.scope) && (item.keys || []).some(k => ql.includes(k)));
+    const blockedExco = !allowed.includes("exco") && kb.some(item => item.scope === "exco" && (item.keys || []).some(k => ql.includes(k)));
+    reply = match
+      ? match.ans
+      : blockedExco
+      ? "That topic is for ExCo / Committee members only — please log in with an ExCo account to view internal SOPs."
+      : `I don't have an exact verified answer for that yet — tap ${waLink} or email hkucheer@gmail.com and ExCo will help right away!`;
+  }
   window._botMsgs.push({ from: "user", text: q }, { from: "bot", text: reply });
   renderBotWidget();
 };
+
+function enhanceMobileTables() {
+  document.querySelectorAll(".table-wrap table").forEach(tbl => {
+    const headers = Array.from(tbl.querySelectorAll("thead th")).map(th => th.textContent.trim());
+    if (!headers.length) return;
+    tbl.querySelectorAll("tbody tr").forEach(tr => {
+      Array.from(tr.children).forEach((td, idx) => {
+        if (headers[idx]) td.setAttribute("data-label", headers[idx]);
+      });
+    });
+  });
+}
 
 function updateHeroScroll() {
   const stage = document.getElementById("hcHeroStage");
@@ -4176,6 +4640,7 @@ function updateHeroScroll() {
 window.addEventListener("scroll", updateHeroScroll, { passive: true });
 
 const _origRender = render;
-render = function () { _origRender(); renderBotWidget(); updateHeroScroll(); };
+render = function () { _origRender(); enhanceMobileTables(); renderBotWidget(); updateHeroScroll(); };
+enhanceMobileTables();
 renderBotWidget();
 updateHeroScroll();
