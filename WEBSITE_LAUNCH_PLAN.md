@@ -1,0 +1,48 @@
+# HKU Cheerleading Society Website — Launch Plan & Living Spec
+
+**Repo:** `/Users/tszcching/Documents/GitHub/hkucheer`  
+**Staging URL:** `https://hkucheer.tszcching.workers.dev/`  
+**Target Custom Domain:** `https://hkucheer.com` (owned solo by Webmaster)
+
+---
+
+## 1. Practical Launch Timeline
+
+- **Phase 1 — Public Website Soft Launch (Target: 31 Dec 2026)**
+  - Public pages live for **Winter Intake (Dec–Jan)**, Partners/Showcases, News, Store, History, Our Team, and Tier 1 Public Q&A Chatbot.
+  - **Pre-Launch Must-Dos (Before 31 Dec):**
+    - [ ] Audit `@hkucheerleading` IG Highlights & past DMs → `/grill-me` outdated vs. current facts → update Q&A Knowledge Base.
+    - [ ] Swap the 6 flagged placeholder photos (`MED-001` Superpass 2025, `MED-006` Sai Kung Comp, Sticker Pack, Sports Tape, Basic Cheer Shoes, Event Skirt) + optional `hero_loop.mp4`.
+    - [ ] Fact-check **History (2023–2026)** entries via `/grill-me`.
+    - [ ] Connect `hkucheer.com` custom domain in Cloudflare.
+    - [ ] Wire `/join/` (Step 1 lead capture) and `/partners/` quote form to a live backend endpoint (Cloudflare Worker + D1 or webhook) so zero real Winter Intake leads are lost.
+    - [ ] Keep `/hub/` and `/crm/` clearly marked as **ExCo/Member Preview** (or behind Phase 2) until real auth + DB are live — **NEVER put real member PII/waivers/payments into static `fake_data.js`**.
+
+- **Phase 2 — Live Teammate Hub & ExCo Ops CRM (FLAGGED QUEUE — Target: Mid-Jan 2027, before Sem 2)**
+  - [ ] **Auth:** Google OAuth + 6-digit Email OTP on personal email (`login_email` in D1, survives graduation); collect `HKU UID` & `@connect.hku.hk` as verification fields; signed `HttpOnly` session cookies + server-side RBAC.
+  - [ ] **Database (Cloudflare D1):** Unified schema for members, attendance, stunt groups, invoices, Q&A knowledge, and **Two-Ledger Finance Split** (`official_ledger` vs. `internal_ops_ledger` strictly `President + Fin Sec` only).
+  - [ ] **Private Storage (Cloudflare R2):** Private bucket (no public URLs, 60-sec signed URLs only) for PayMe proofs, signed Appendix E health waivers, headshots, and locked CCSO submitted PDFs.
+  - [ ] **Google Drive Read-Only Extraction:** Pull existing member/form/response data from messy Drive into D1 (keep inactive/past members as archive records with no login accounts; never move/delete Drive files).
+  - [ ] **CCSO Working Docs:** Link `/crm/ccso/` to 1 shared `ExCo Governance` Google Drive folder for 1-step annual handover.
+  - [ ] **Security & PDPO Audit:** Verify `403 Forbidden` on all `/api/crm/*` routes for non-ExCo, verify Tier 0 Chatbot guardrails, and test `Transfer President / Revoke Old ExCo` handover flow.
+  - [ ] **Future Backlog:** PWA install banner (`manifest.json`), S&C / Rugby 7s coaching plans & homework tracker.
+
+---
+
+## 2. Responsive Layout Spec: Laptop vs. Phone
+
+| Element | On Laptop (`> 860px` — Webmaster / Admin) | On Phone (`<= 860px` — 99% of ExCo & Members) |
+|---|---|---|
+| **Navigation** | Split-centered topbar + full dark left Sidebar (bottom tab bar is completely hidden). | Desktop sidebar hides for full-width content; frosted-glass sticky bottom tab bar appears (`Hub`: Home · Schedule · Pay · Media · Profile; `CRM`: Ops · Attend · People · Finance/Locker · More). |
+| **CRM & Hub Tables** | Classic crisp multi-column tables (`> 760px`) for fast scanning and reconciliation. | Auto-stacks every row into a 1-thumb tap card (`<= 760px`) with left-aligned field labels and full-height action buttons — zero sideways scrolling. |
+| **Chatbot Button** | Sits cleanly at bottom-right (`18px`). | Automatically lifts above the sticky bottom bar (`bottom: 78px`) so it never overlaps taps. |
+
+---
+
+## 3. Locked-In Architecture Decisions (From `/grill-me`)
+
+1. **Auth:** Google OAuth + 6-digit Email OTP (personal email) + `HKU UID` / `@connect.hku.hk` collected for verification.
+2. **Finance Separation:** Physically separate `official_ledger` (BOCHK/CCSO CSV) and `internal_ops_ledger` (President + Fin Sec only, excluded from CCSO exports, handover archive/purge).
+3. **Chatbot Q&A:** Hybrid curated Q&A in D1 (ExCo-editable from phone) + mobile quick-reply chips + server-side tier isolation (`Tier 1 Public` / `Tier 2 Member` / `Tier 3 ExCo`) + `Tier 0` hard-blocked red lines → WhatsApp Us fallback.
+4. **CCSO Docs:** Drive-Linked Index (1 shared ExCo Governance folder) + Private R2 for locked final records (signed Appendix E waivers, submitted CCSO PDFs, BOCHK statements).
+5. **Mobile-First:** Sticky bottom tab bar + auto-stacked card tables for 99% phone ExCo usage, clean desktop tables for Webmaster.
