@@ -1950,7 +1950,7 @@ window.submitProofModal = (invId) => {
   inv.paymentMethod = method;
   inv.status = "proof_submitted";
   inv.proofFile = hasFile ? fileInput.files[0].name : `cash_pledge_${inv.id.toLowerCase()}.txt`;
-  inv.proofUrl = hasFile ? window._lastProofDataUrl : "booth.jpg";
+  inv.proofUrl = hasFile ? window._lastProofDataUrl : null;
   logAudit(inv.personName, `Uploaded ${method} proof (${inv.proofFile}) for ${inv.id}`, "Finance");
   closeModal();
   toast(method === "Cash (at training)" ? "Cash payment noted! Settle with Fin Sec at next training." : "Proof uploaded! You can view it anytime while awaiting Fin approval.");
@@ -1967,7 +1967,15 @@ window.viewProofModal = (invId) => {
     </div>
     <p class="muted">${inv.personName} · ${inv.feeType} · <strong>HK$${inv.amountHkd + (inv.lateFeeHkd || 0)}</strong> (${inv.paymentMethod})</p>
     <div style="background:var(--bg);padding:12px;border-radius:10px;text-align:center">
-      <img src="${inv.proofUrl || 'booth.jpg'}" alt="Uploaded proof" style="max-width:100%;max-height:280px;border-radius:8px" />
+      ${inv.proofUrl && inv.proofUrl.startsWith("data:")
+        ? `<img src="${inv.proofUrl}" alt="Uploaded proof" style="max-width:100%;max-height:280px;border-radius:8px" />`
+        : `<div style="background:#0f172a;color:#f8fafc;border-radius:10px;padding:18px;text-align:left;font-size:13px;border:1px solid rgba(255,255,255,0.12)">
+            <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#38bdf8;font-weight:800;margin-bottom:6px">${inv.paymentMethod || "PayMe / FPS"} · DEMO TRANSFER RECEIPT</div>
+            <div><strong>From:</strong> ${inv.personName}</div>
+            <div><strong>Amount:</strong> HK$${inv.amountHkd + (inv.lateFeeHkd || 0)}</div>
+            <div><strong>Ref:</strong> <code>${inv.uniqueRef || inv.id}</code></div>
+            <div style="color:#94a3b8;font-size:11.5px;margin-top:6px">File: ${inv.proofFile || "Uploaded screenshot"}</div>
+          </div>`}
       <div class="muted" style="font-size:12px;margin-top:6px">📎 ${inv.proofFile}</div>
     </div>
   `);
@@ -3206,13 +3214,16 @@ function viewCrmFinance() {
                 <td><strong>HK$${i.amountHkd + (i.lateFeeHkd || 0)}</strong>${i.lateFeeHkd ? `<div class="muted" style="font-size:12px;color:var(--primary)">+$${i.lateFeeHkd} late</div>` : ""}</td>
                 <td>${statusPill(i.status)}${i.proofFile ? `<div class="muted" style="font-size:12px">📎 ${i.proofFile}</div>` : ""}</td>
                 <td>
-                  ${i.status === "verified_paid"
-                    ? `<span class="muted">${i.receiptNo} (${i.verifiedBy})</span>`
-                    : canApprove
-                      ? (i.status === "proof_submitted"
-                        ? `<button class="btn btn-primary btn-sm" onclick="approveInvoice('${i.id}')">Visual Approve</button>`
-                        : `<button class="btn btn-sm" onclick="confirmApproveInvoice('${i.id}')">Mark Cash Received</button>`)
-                      : `<span class="muted">President Oversight (View Only)</span>`}
+                  <div class="row-actions" style="gap:6px;flex-wrap:wrap">
+                    ${i.proofFile ? `<button class="btn btn-sm" onclick="viewProofModal('${i.id}')">👁 View Proof</button>` : ""}
+                    ${i.status === "verified_paid"
+                      ? `<span class="muted">${i.receiptNo} (${i.verifiedBy})</span>`
+                      : canApprove
+                        ? (i.status === "proof_submitted"
+                          ? `<button class="btn btn-primary btn-sm" onclick="approveInvoice('${i.id}')">Visual Approve</button>`
+                          : `<button class="btn btn-sm" onclick="confirmApproveInvoice('${i.id}')">Mark Cash Received</button>`)
+                        : `<span class="muted">President Oversight</span>`}
+                  </div>
                 </td>
               </tr>
             `).join("")}
@@ -3421,7 +3432,15 @@ window.approveInvoice = (id) => {
     <h2 style="margin:0 0 10px">Verify Payment — ${inv.id}</h2>
     <div class="grid grid-2" style="gap:14px;align-items:start">
       <div style="background:var(--bg);padding:10px;border-radius:10px;text-align:center">
-        <img src="${inv.proofUrl || 'booth.jpg'}" alt="Payment proof" style="max-width:100%;max-height:220px;border-radius:8px" />
+        ${inv.proofUrl && inv.proofUrl.startsWith("data:")
+          ? `<img src="${inv.proofUrl}" alt="Payment proof" style="max-width:100%;max-height:220px;border-radius:8px" />`
+          : `<div style="background:#0f172a;color:#f8fafc;border-radius:10px;padding:16px;text-align:left;font-size:12.5px">
+              <div style="font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:#38bdf8;font-weight:800;margin-bottom:6px">${inv.paymentMethod || "PayMe / FPS"} · RECEIPT PREVIEW</div>
+              <div><strong>From:</strong> ${inv.personName}</div>
+              <div><strong>Paid:</strong> HK$${total}</div>
+              <div><strong>Ref:</strong> <code>${inv.uniqueRef}</code></div>
+              <div style="color:#94a3b8;font-size:11px;margin-top:6px">📎 ${inv.proofFile || "Uploaded proof"}</div>
+            </div>`}
         <div class="muted" style="font-size:11.5px;margin-top:6px">📎 ${inv.proofFile || "No file uploaded"}</div>
       </div>
       <div style="font-size:13.5px;line-height:1.7">
@@ -4004,18 +4023,28 @@ window.confirmStuntPlanToExco = () => {
   render();
 };
 
+window._coachOnlySensed = false;
+function rsvpBadgeHtml(rsvp) {
+  if (rsvp === "yes") return `<span style="font-size:10.5px;padding:1px 6px;border-radius:999px;background:#dcfce7;color:#15803d;font-weight:700">✓ 來 Going</span>`;
+  if (rsvp === "late") return `<span style="font-size:10.5px;padding:1px 6px;border-radius:999px;background:#fef3c7;color:#b45309;font-weight:700">⏰ 遲到 Late</span>`;
+  if (rsvp === "no") return `<span style="font-size:10.5px;padding:1px 6px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-weight:700">✗ 缺席 No</span>`;
+  return `<span style="font-size:10.5px;padding:1px 6px;border-radius:999px;background:#e4e4e7;color:#52525b;font-weight:700">? 未覆</span>`;
+}
+
 function viewCrmCoachStunts() {
   const placedPids = new Set(window._stuntBoard.flatMap(g => g.members.map(m => m.pid)));
-  const poolPeople = state.db.people.filter(p => !placedPids.has(p.id));
+  const poolPeople = state.db.people.filter(p => !placedPids.has(p.id) && (!window._coachOnlySensed || p.nextRsvp === "yes" || p.nextRsvp === "late"));
+  const sensedComing = state.db.people.filter(p => p.nextRsvp === "yes" || p.nextRsvp === "late").length;
   return `
     <div class="card">
       <div class="row-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <div>
           <span class="pill pill-red">教練專區 · COACH PORTAL (繁中 / EN)</span>
           <h2 style="margin:6px 0 2px">互動托舉分組板 · Interactive Stunt Group Board</h2>
-          <div class="muted" style="font-size:12.5px">拖拉或點選「移動→」分配位置 · <span style="color:#991b1b;font-weight:700">Flyer 尖子</span> · <span style="color:#1e40af;font-weight:700">Main Base 主底</span> · <span style="color:#115e59;font-weight:700">Side Base 側底</span> · <span style="color:#6b21a8;font-weight:700">Back Spot 後保</span> · <span style="color:#b45309;font-weight:700">★ = 跨組重覆 Duplicated</span></div>
+          <div class="muted" style="font-size:12.5px">已顯示每位隊員的<strong>事前報名 (Sensing)</strong> 狀態（已報名出席：${sensedComing}/${state.db.people.length} 人） · <span style="color:#991b1b;font-weight:700">Flyer 尖子</span> · <span style="color:#1e40af;font-weight:700">Base 底層</span> · <span style="color:#6b21a8;font-weight:700">Back Spot 後保</span></div>
         </div>
         <div class="row-actions" style="gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm ${window._coachOnlySensed ? "btn-primary" : ""}" onclick="window._coachOnlySensed=!window._coachOnlySensed;render()">${window._coachOnlySensed ? "✓ 只顯示已報名出席 Only Sensed" : "篩選：只顯示已報名 Filter Sensed"}</button>
           <button class="btn btn-sm" onclick="addStuntGroup()">+ 新增組別 Add Group</button>
           <button class="btn btn-sm" onclick="saveStuntPlan()">💾 儲存草稿 Save Draft</button>
           <button class="btn ${window._stuntPlanConfirmed ? "btn-sm" : "btn-primary btn-sm"}" onclick="confirmStuntPlanToExco()">${window._stuntPlanConfirmed ? "✓ 已分享給 ExCo (點擊收回)" : "✓ 確認並分享給 ExCo Confirm"}</button>
@@ -4034,6 +4063,7 @@ function viewCrmCoachStunts() {
             <div draggable="true" ondragstart="stuntDragStart('${p.id}','POOL',0)" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid;cursor:grab;font-size:12.5px;font-weight:600;${roleChipStyle(p.stuntRole, false)}">
               ${avatarHtml(p, 22)}
               <span>${p.name} <small>(${p.stuntRole})</small></span>
+              ${rsvpBadgeHtml(p.nextRsvp)}
               <select onchange="stuntMoveSelect('${p.id}','POOL',0,this.value)" style="font-size:11px;padding:1px 4px;border-radius:6px;border:1px solid rgba(0,0,0,0.15);background:rgba(255,255,255,0.8)">
                 <option value="">移動→</option>
                 ${window._stuntBoard.map(g => `<option value="${g.id}">${g.id}</option>`).join("")}
@@ -4056,9 +4086,10 @@ function viewCrmCoachStunts() {
                 if (!p) return "";
                 return `
                   <div draggable="true" ondragstart="stuntDragStart('${p.id}','${g.id}',${idx})" style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 9px;border-radius:10px;border:1px solid;cursor:grab;font-size:12px;font-weight:600;${roleChipStyle(p.stuntRole, m.dup)}">
-                    <div style="display:flex;align-items:center;gap:6px">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                       ${avatarHtml(p, 22)}
                       <span>${m.dup ? "★ " : ""}${p.name} <small style="opacity:0.8">(${p.stuntRole} · ${p.weightKg}kg)</small></span>
+                      ${rsvpBadgeHtml(p.nextRsvp)}
                     </div>
                     <div style="display:flex;gap:4px">
                       <select onchange="stuntMoveSelect('${p.id}','${g.id}',${idx},this.value)" style="font-size:10.5px;padding:1px 3px;border-radius:5px;border:1px solid rgba(0,0,0,0.15);background:rgba(255,255,255,0.85)">
@@ -4081,21 +4112,59 @@ function viewCrmCoachStunts() {
 
 function viewCrmCoachCal() {
   const sessions = state.db.sessions || [];
+  const going = state.db.people.filter(p => p.nextRsvp === "yes");
+  const late = state.db.people.filter(p => p.nextRsvp === "late");
+  const absent = state.db.people.filter(p => p.nextRsvp === "no");
+  const pending = state.db.people.filter(p => !["yes", "late", "no"].includes(p.nextRsvp));
   return `
-    <div class="card">
-      <span class="pill pill-red">教練專區 · COACH PORTAL</span>
-      <h2 style="margin:6px 0 4px">訓練時間表 · Training Schedule</h2>
-      <p class="muted" style="margin-bottom:14px">只顯示訓練日期、時間、場地及已確認人數（無需處理隊員繳費項目）。</p>
+    <div class="card" style="margin-bottom:16px">
+      <span class="pill pill-red">事前報名 · SENSING (RSVP)</span>
+      <h2 style="margin:6px 0 4px">下節訓練事前報名 · Upcoming Session Sensing</h2>
+      <p class="muted" style="margin-bottom:12px"><strong>事前報名 (Sensing)</strong> 讓教練於訓練前知道誰會出席（Flyer / Base / Back Spot 人數），方便預先安排托舉分組。</p>
+      <div class="grid grid-4" style="margin-bottom:14px">
+        <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)"><div class="muted" style="font-size:12px">出席 Going</div><div style="font-size:24px;font-weight:800;color:var(--green)">${going.length}</div></div>
+        <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)"><div class="muted" style="font-size:12px">遲到 Late</div><div style="font-size:24px;font-weight:800;color:var(--amber)">${late.length}</div></div>
+        <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)"><div class="muted" style="font-size:12px">缺席 Can't Come</div><div style="font-size:24px;font-weight:800;color:var(--primary)">${absent.length}</div></div>
+        <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)"><div class="muted" style="font-size:12px">未回覆 Pending</div><div style="font-size:24px;font-weight:800;color:var(--muted)">${pending.length}</div></div>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>日期與時間 Date &amp; Time</th><th>訓練項目 Session</th><th>場地 Venue</th><th>已確認出席 RSVPs</th></tr></thead>
+          <thead><tr><th>隊員 Athlete</th><th>組別 Group</th><th>位置 Role</th><th>事前報名 Sensing</th><th>現場點名 Actual Attendance (ExCo)</th></tr></thead>
+          <tbody>
+            ${state.db.people.map(p => {
+              const att = state.attMap[p.id];
+              const attBadge = att === "present" ? `<span class="pill pill-green">✓ 到齊 Present</span>`
+                : att === "late" ? `<span class="pill pill-amber">⏰ 遲到 Late</span>`
+                : att === "excused" ? `<span class="pill pill-blue">請假 Excused</span>`
+                : att === "absent" ? `<span class="pill pill-red">✗ 缺席 Absent</span>`
+                : `<span class="muted" style="font-size:12px">待 ExCo 現場點名 Pending</span>`;
+              return `
+                <tr>
+                  <td><strong>${p.name}</strong></td>
+                  <td><span class="pill pill-gray">${p.group}</span></td>
+                  <td>${p.stuntRole}</td>
+                  <td>${rsvpBadgeHtml(p.nextRsvp)}</td>
+                  <td>${attBadge}</td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="pill pill-blue">訓練時間表 · TRAINING SCHEDULE</span>
+      <h2 style="margin:6px 0 4px">近期訓練日期與場地 · Upcoming Sessions</h2>
+      <div class="table-wrap" style="margin-top:10px">
+        <table>
+          <thead><tr><th>日期與時間 Date &amp; Time</th><th>訓練項目 Session</th><th>場地 Venue</th><th>已報名人數 Sensed</th></tr></thead>
           <tbody>
             ${sessions.map(s => `
               <tr>
                 <td><strong>${s.date}</strong><div class="muted" style="font-size:12px">${s.time || "19:00–22:00"}</div></td>
                 <td><strong>${s.title}</strong></td>
                 <td>${s.venue || "待定 TBC"}</td>
-                <td><span class="pill pill-green">${s.rsvpCount || 16} 人 Confirmed</span></td>
+                <td><span class="pill pill-green">${going.length + late.length} 人 Going/Late</span></td>
               </tr>
             `).join("")}
           </tbody>
