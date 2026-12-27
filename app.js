@@ -343,16 +343,17 @@ function renderChrome() {
         <button class="mob-menu-btn" onclick="toggleMobDrawer(true)" aria-label="Menu">☰</button>
       </div>
       <div class="hc-nav-left">
-        ${aboutMenu}
+        <button class="nav-link ${state.tab==='public_team'?'active':''}" onclick="setTab('public_team')">Team</button>
         <button class="nav-link ${state.tab==='public_news'?'active':''}" onclick="setTab('public_news')">News</button>
-        <button class="nav-link ${state.tab==='public_store'||state.tab==='member_shop'?'active':''}" onclick="setTab('public_store')">Store</button>
+        <button class="nav-link ${state.tab==='public_history'?'active':''}" onclick="setTab('public_history')">History</button>
       </div>
       <div class="brand hc-nav-logo" onclick="goHome()" style="cursor:pointer">
         <img src="logo_crown.png" alt="HKU Cheerleading Society" />
       </div>
       <div id="topActions" class="hc-nav-right">
+        <button class="nav-link hc-hide-sm ${state.tab==='public_store'||state.tab==='member_shop'?'active':''}" onclick="setTab('public_store')">Store</button>
         <button class="nav-link hc-hide-sm ${state.tab==='public_partners'?'active':''}" onclick="setTab('public_partners')">Partners</button>
-        ${!isLoggedIn ? `<button class="nav-link hc-hide-sm ${state.tab==='public_signup'?'active':''}" onclick="setTab('public_signup')">Join</button><button class="btn btn-primary btn-sm hc-hide-sm" style="border-radius:4px;padding:6px 14px" onclick="setTab('login')">Login</button>` : ""}
+        ${!isLoggedIn ? `<button class="btn btn-primary btn-sm hc-hide-sm" style="border-radius:4px;padding:6px 14px" onclick="setTab('login')">Join / Login</button>` : ""}
         ${unifiedAccountMenu}
         <span class="hc-mob-only">${mobRightControl}</span>
       </div>
@@ -1245,7 +1246,12 @@ window.markEventSense = (id, status) => {
 
 function viewLogin() {
   return `
-    <div class="grid grid-2" style="align-items:start">
+    <div style="max-width:1040px;margin:0 auto">
+      <div class="flat-tabs" style="margin-bottom:20px">
+        <button class="flat-tab active" onclick="setTab('login')">Member &amp; ExCo Login</button>
+        <button class="flat-tab" onclick="setTab('public_signup')">New Member? Join HKU Cheer</button>
+      </div>
+      <div class="grid grid-2" style="align-items:start">
       <div class="card">
         <h2>Simple Teammate &amp; Ops Login</h2>
         <p class="muted">Auto-created on sign-up: <strong>Username = First Name</strong>, <strong>Initial Password = HKU UID</strong> (you can change it anytime in Profile).</p>
@@ -1280,6 +1286,7 @@ function viewLogin() {
           `).join("")}
         </div>
       </div>
+    </div>
     </div>
   `;
 }
@@ -1419,6 +1426,10 @@ function viewPublicSignup() {
     `;
   }
   return `
+    <div class="flat-tabs" style="max-width:520px;margin:0 auto 18px">
+      <button class="flat-tab" onclick="setTab('login')">Member &amp; ExCo Login</button>
+      <button class="flat-tab active" onclick="setTab('public_signup')">New Member? Join HKU Cheer</button>
+    </div>
     <div class="card" style="max-width:520px;margin:0 auto">
       <span class="pill pill-red">Step 1 of 3 · Basic Registration</span>
       <h2 style="margin-top:8px">Join HKU Cheerleading Society</h2>
@@ -1677,6 +1688,30 @@ function viewMemberDash() {
     </div>
 
     <div class="card" style="margin-top:18px">
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <div>
+          <span class="pill pill-red">🏟️ 7:00 AM SmartPLAY Helper</span>
+          <h3 style="margin:6px 0 2px">Help Book Upcoming LCSD Courts (+${window._lcsdBonusPct ?? 5}% Bonus)</h3>
+          <div class="muted" style="font-size:13px">Volunteer for 7:00 AM LCSD court booking or upload your winning booking slip directly to ExCo &amp; Fin Sec.</div>
+        </div>
+        <button class="btn btn-sm" onclick="openMemberSlipUploadModal()">📎 Upload Winning Slip</button>
+      </div>
+      <div class="grid grid-2" style="gap:10px">
+        ${(state.db.bookings || []).slice(0, 2).map(b => {
+          const helped = (window._myCourtHelps || []).includes(b.id);
+          return `
+          <div class="hub-subcard" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <strong>${b.slot}</strong>
+              <div class="muted" style="font-size:12px">${b.venue} · ${b.bookerStatus || "Need 3 bookers"}</div>
+            </div>
+            <button class="btn ${helped ? 'btn-sm' : 'btn-primary btn-sm'}" onclick="toggleHelpBookCourt('${b.id}')">${helped ? "✓ Volunteered (7 AM)" : "✋ I Can Help Book"}</button>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
       <div class="row-actions" style="justify-content:space-between">
         <div>
           <span class="pill pill-blue">🎥 Shared Video Album</span>
@@ -1691,6 +1726,65 @@ function viewMemberDash() {
     </div>
   `;
 }
+
+window._myCourtHelps = [];
+window.toggleHelpBookCourt = (bid) => {
+  const idx = window._myCourtHelps.indexOf(bid);
+  if (idx >= 0) {
+    window._myCourtHelps.splice(idx, 1);
+    toast("Removed your 7:00 AM booking volunteer slot.");
+  } else {
+    window._myCourtHelps.push(bid);
+    logAudit(currentMember().name, `Volunteered to help book LCSD court (${bid}) at 7:00 AM`, "Booking");
+    toast("Thank you! Added you as a 7:00 AM court booker — ExCo will see this in Bookings.");
+  }
+  render();
+};
+
+window.openMemberSlipUploadModal = () => {
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <h3 style="margin:0">Upload LCSD Court Booking Slip</h3>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <p class="muted" style="font-size:13px">Won a court on SmartPLAY? Upload your slip here — ExCo gets notified for the schedule and Fin Sec auto-applies the +${window._lcsdBonusPct ?? 5}% helper bonus!</p>
+    <form onsubmit="submitMemberCourtSlip(event)">
+      <div class="form-group"><label>Venue &amp; Date/Time *</label><input id="msVenue" required placeholder="e.g. Shek Tong Tsui SC · Thu 24 Dec 19:00–22:00" /></div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>Slip Cost (HK$) *</label><input id="msCost" type="number" required placeholder="e.g. 171" /></div>
+        <div class="form-group"><label>Booking Slip Screenshot *</label><input id="msFile" type="file" accept="image/*,.pdf" required /></div>
+      </div>
+      <div class="row-actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-sm" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Submit Slip to ExCo &amp; Fin</button>
+      </div>
+    </form>
+  `, { lockBackdrop: true });
+};
+
+window.submitMemberCourtSlip = (e) => {
+  e.preventDefault();
+  const venue = document.getElementById("msVenue").value.trim();
+  const cost = Number(document.getElementById("msCost").value) || 0;
+  const pct = window._lcsdBonusPct ?? 5;
+  const bonus = Math.round(cost * (pct / 100) * 10) / 10;
+  const m = currentMember();
+  state.db.bookings.unshift({
+    id: "BK-" + (100 + state.db.bookings.length + 1),
+    slot: venue, venue, date: new Date().toISOString().slice(0, 10),
+    costHkd: cost, paidBy: m.name, receiptUploaded: true, reimbursementStatus: "Pending Fin"
+  });
+  (state.db.internalOpsLedger || (state.db.internalOpsLedger = [])).unshift({
+    id: "OPS-" + String((state.db.internalOpsLedger || []).length + 1).padStart(2, "0"),
+    date: new Date().toISOString().slice(0, 10), payee: `${m.name} (Court Helper)`,
+    type: `LCSD +${pct}% Helper Bonus`, desc: `${venue} (${pct}% of HK$${cost})`,
+    amountHkd: bonus, status: "Pending", archived: false
+  });
+  logAudit(m.name, `Uploaded LCSD booking slip (${venue}, HK$${cost})`, "Booking");
+  closeModal();
+  toast(`Slip submitted! Base HK$${cost} sent to ExCo/Fin + HK$${bonus} helper bonus logged.`);
+  render();
+};
 
 window.requestAlbumJoin = () => {
   state.db.sharedAlbum.requested = true;
@@ -3601,9 +3695,6 @@ function viewCrmAttendance() {
     if (s && counts[s] !== undefined) counts[s]++;
   });
   const unmarked = state.db.people.length - (counts.present + counts.late + counts.excused + counts.absent);
-  const confirmed = state.db.people.filter(p => p.nextRsvp === "yes");
-  const placedPids = new Set(window._stuntBoard.flatMap(g => g.members.map(m => m.pid)));
-  const poolPeople = state.db.people.filter(p => !placedPids.has(p.id));
 
   return `
     <div class="grid grid-4" style="margin-bottom:16px">
@@ -3613,67 +3704,29 @@ function viewCrmAttendance() {
       <div class="card"><div class="muted">Not Marked</div><div class="kpi-val" style="color:var(--muted)">${unmarked}</div></div>
     </div>
 
-    <div class="card" style="margin-bottom:16px">
-      <div class="row-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-        <div>
-          <h3 style="margin:0">Interactive Stunt Group Board (Drag &amp; Drop or Tap to Move)</h3>
-          <div class="muted" style="font-size:12.5px">Color-coded by role · <span style="color:#991b1b;font-weight:700">Flyer</span> · <span style="color:#1e40af;font-weight:700">Main Base</span> · <span style="color:#115e59;font-weight:700">Side Base</span> · <span style="color:#6b21a8;font-weight:700">Back Spot</span> · <span style="color:#b45309;font-weight:700">★ = Duplicated across groups</span></div>
-        </div>
-        <div class="row-actions" style="gap:6px">
-          <button class="btn btn-sm" onclick="addStuntGroup()">+ Add Group</button>
-          <button class="btn btn-primary btn-sm" onclick="saveStuntPlan()">💾 Save Stunt Plan</button>
-        </div>
-      </div>
-
-      <div class="notice" style="margin-bottom:12px;font-size:12.5px">
-        <strong>✨ Smart Pairing Suggestions (from Last Session · Thu 10 Dec):</strong>
-        Jamie Lam (Flyer) + Alex Chan (Main Base) + Taylor Ng (Back Spot) hit <strong>First Clean Lib</strong> together last session · Recommended to keep paired in Group 1.
-      </div>
-
-      <div ondragover="event.preventDefault()" ondrop="stuntDrop('POOL')" style="padding:10px 12px;border:1.5px dashed var(--border);border-radius:10px;background:var(--bg);margin-bottom:12px">
-        <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:8px">UNASSIGNED POOL (${poolPeople.length}) — Drag into a stunt group below</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          ${poolPeople.map(p => `
-            <div draggable="true" ondragstart="stuntDragStart('${p.id}','POOL',0)" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid;cursor:grab;font-size:12.5px;font-weight:600;${roleChipStyle(p.stuntRole, false)}">
-              ${avatarHtml(p, 22)}
-              <span>${p.name} <small>(${p.stuntRole})</small></span>
-              <select onchange="stuntMoveSelect('${p.id}','POOL',0,this.value)" style="font-size:11px;padding:1px 4px;border-radius:6px;border:1px solid rgba(0,0,0,0.15);background:rgba(255,255,255,0.8)">
-                <option value="">Move→</option>
-                ${window._stuntBoard.map(g => `<option value="${g.id}">${g.id}</option>`).join("")}
-              </select>
-            </div>
-          `).join("") || `<span class="muted" style="font-size:12px">Everyone is assigned to a stunt group!</span>`}
-        </div>
-      </div>
-
-      <div class="grid grid-3" style="gap:12px">
-        ${window._stuntBoard.map(g => `
-          <div ondragover="event.preventDefault()" ondrop="stuntDrop('${g.id}')" style="padding:12px;border:1.5px solid var(--border);border-radius:12px;background:#fafafa;min-height:130px">
-            <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
-              <strong style="font-size:13.5px">${g.name}</strong>
-              <span class="pill pill-gray">${g.members.length}</span>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:6px">
-              ${g.members.map((m, idx) => {
-                const p = state.db.people.find(x => x.id === m.pid);
-                if (!p) return "";
-                return `
-                  <div draggable="true" ondragstart="stuntDragStart('${p.id}','${g.id}',${idx})" style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 9px;border-radius:10px;border:1px solid;cursor:grab;font-size:12px;font-weight:600;${roleChipStyle(p.stuntRole, m.dup)}">
-                    <div style="display:flex;align-items:center;gap:6px">
-                      ${avatarHtml(p, 22)}
-                      <span>${m.dup ? "★ " : ""}${p.name} <small style="opacity:0.8">(${p.stuntRole})</small></span>
-                    </div>
-                    <div style="display:flex;gap:4px">
-                      <button type="button" title="Duplicate to another group" onclick="stuntDuplicate('${p.id}','${window._stuntBoard.find(x => x.id !== g.id)?.id || g.id}')" style="border:none;background:rgba(255,255,255,0.7);border-radius:6px;padding:1px 5px;font-size:11px;cursor:pointer;font-weight:700">+★</button>
-                      <button type="button" title="Remove" onclick="stuntRemoveChip('${g.id}',${idx})" style="border:none;background:rgba(255,255,255,0.7);border-radius:6px;padding:1px 5px;font-size:11px;cursor:pointer">×</button>
-                    </div>
-                  </div>`;
-              }).join("") || `<div class="muted" style="font-size:12px;padding:12px 0;text-align:center">Drop athletes here</div>`}
-            </div>
+    ${window._stuntPlanConfirmed ? `
+      <div class="card" style="margin-bottom:16px">
+        <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:8px">
+          <div>
+            <span class="pill pill-green">COACH-CONFIRMED STUNT GROUPS (VIEW ONLY)</span>
+            <h3 style="margin:4px 0 0">Confirmed by Coach for ${state.db.attendance.sessionName}</h3>
           </div>
-        `).join("")}
+          <span class="muted" style="font-size:12px">Managed in Coach Portal → Stunt Groups</span>
+        </div>
+        <div class="grid grid-3" style="gap:10px">
+          ${window._stuntBoard.map(g => `
+            <div style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)">
+              <strong style="font-size:13px">${g.name} (${g.members.length})</strong>
+              <div class="muted" style="font-size:12px;margin-top:4px">${g.members.map(m => { const p = state.db.people.find(x => x.id === m.pid); return p ? `${m.dup ? "★ " : ""}${p.name} (${p.stuntRole})` : ""; }).filter(Boolean).join(" · ") || "—"}</div>
+            </div>
+          `).join("")}
+        </div>
       </div>
-    </div>
+    ` : `
+      <div class="notice" style="margin-bottom:16px;font-size:12.5px">
+        <strong>Attendance Only:</strong> Mark Present / Late / Excused / Absent below. Stunt group assignments are managed exclusively by Coaches in <strong>Coach Portal → 托舉分組 Stunt Groups</strong> (once Coach confirms, a read-only summary appears here).
+      </div>
+    `}
 
     <div class="card">
       <div class="row-actions" style="justify-content:space-between;margin-bottom:14px">
@@ -3943,29 +3996,82 @@ function viewCrmCoach() {
   `;
 }
 
+window._stuntPlanConfirmed = false;
+window.confirmStuntPlanToExco = () => {
+  window._stuntPlanConfirmed = !window._stuntPlanConfirmed;
+  logAudit(state.userName || "Coach", window._stuntPlanConfirmed ? "Confirmed stunt groups for ExCo read-only view" : "Unpublished stunt groups from ExCo view", "Coaching");
+  toast(window._stuntPlanConfirmed ? "已確認並分享給 ExCo 檢視！Confirmed for ExCo view." : "已轉為教練內部草稿！Set back to Coach draft.");
+  render();
+};
+
 function viewCrmCoachStunts() {
-  const groups = [
-    { name: "Stunt Group A · 托舉組 A", flyer: "Jamie Lam (46 kg)", bases: ["Alex Chan (Base)", "Chris Wong (Base)"], back: "Taylor Ng (Back Spot)", focus: "Extension Pop-Off & Liberty" },
-    { name: "Stunt Group B · 托舉組 B", flyer: "Morgan Ho (48 kg)", bases: ["Liu Long Kiu (Base)", "Jacky (Base)"], back: "Sam Hui (Back Spot)", focus: "Prep to Target & Cradle Safety" }
-  ];
+  const placedPids = new Set(window._stuntBoard.flatMap(g => g.members.map(m => m.pid)));
+  const poolPeople = state.db.people.filter(p => !placedPids.has(p.id));
   return `
     <div class="card">
-      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+      <div class="row-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <div>
-          <span class="pill pill-red">教練專區 · COACH PORTAL</span>
-          <h2 style="margin:6px 0 2px">托舉分組板 · Stunt Groups</h2>
-          <span class="muted">按隊員位置（Flyer / Base / Back Spot）及出席紀錄安排分組。</span>
+          <span class="pill pill-red">教練專區 · COACH PORTAL (繁中 / EN)</span>
+          <h2 style="margin:6px 0 2px">互動托舉分組板 · Interactive Stunt Group Board</h2>
+          <div class="muted" style="font-size:12.5px">拖拉或點選「移動→」分配位置 · <span style="color:#991b1b;font-weight:700">Flyer 尖子</span> · <span style="color:#1e40af;font-weight:700">Main Base 主底</span> · <span style="color:#115e59;font-weight:700">Side Base 側底</span> · <span style="color:#6b21a8;font-weight:700">Back Spot 後保</span> · <span style="color:#b45309;font-weight:700">★ = 跨組重覆 Duplicated</span></div>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="toast('已根據上次出席自動建議分組！Smart pairings refreshed.')">✨ 智能配對建議 Smart Suggest</button>
+        <div class="row-actions" style="gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="addStuntGroup()">+ 新增組別 Add Group</button>
+          <button class="btn btn-sm" onclick="saveStuntPlan()">💾 儲存草稿 Save Draft</button>
+          <button class="btn ${window._stuntPlanConfirmed ? "btn-sm" : "btn-primary btn-sm"}" onclick="confirmStuntPlanToExco()">${window._stuntPlanConfirmed ? "✓ 已分享給 ExCo (點擊收回)" : "✓ 確認並分享給 ExCo Confirm"}</button>
+        </div>
       </div>
-      <div class="grid grid-2">
-        ${groups.map(g => `
-          <div style="border:1px solid var(--border);border-radius:14px;padding:16px;background:var(--bg)">
-            <div style="font-weight:800;font-size:15px;margin-bottom:8px">${g.name}</div>
-            <div style="margin-bottom:6px"><span class="pill pill-red">Flyer 尖子</span> <strong>${g.flyer}</strong></div>
-            <div style="margin-bottom:6px"><span class="pill pill-blue">Base 底層</span> ${g.bases.join(" · ")}</div>
-            <div style="margin-bottom:8px"><span class="pill pill-green">Back Spot 後保</span> ${g.back}</div>
-            <div class="muted" style="font-size:12.5px"><strong>訓練重點 Focus：</strong>${g.focus}</div>
+
+      <div class="notice" style="margin-bottom:12px;font-size:12.5px">
+        <strong>✨ 智能配對建議 Smart Pairing (上次訓練 Last Session · Thu 10 Dec):</strong>
+        Jamie Lam (Flyer) + Alex Chan (Main Base) + Taylor Ng (Back Spot) 上次成功完成 <strong>First Clean Lib</strong> · 建議保持同組 Group 1。
+      </div>
+
+      <div ondragover="event.preventDefault()" ondrop="stuntDrop('POOL')" style="padding:10px 12px;border:1.5px dashed var(--border);border-radius:10px;background:var(--bg);margin-bottom:12px">
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:8px">未分組名單 UNASSIGNED POOL (${poolPeople.length}) — 拖拉或點選下方組別移動</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          ${poolPeople.map(p => `
+            <div draggable="true" ondragstart="stuntDragStart('${p.id}','POOL',0)" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid;cursor:grab;font-size:12.5px;font-weight:600;${roleChipStyle(p.stuntRole, false)}">
+              ${avatarHtml(p, 22)}
+              <span>${p.name} <small>(${p.stuntRole})</small></span>
+              <select onchange="stuntMoveSelect('${p.id}','POOL',0,this.value)" style="font-size:11px;padding:1px 4px;border-radius:6px;border:1px solid rgba(0,0,0,0.15);background:rgba(255,255,255,0.8)">
+                <option value="">移動→</option>
+                ${window._stuntBoard.map(g => `<option value="${g.id}">${g.id}</option>`).join("")}
+              </select>
+            </div>
+          `).join("") || `<span class="muted" style="font-size:12px">所有隊員已分組！Everyone is assigned!</span>`}
+        </div>
+      </div>
+
+      <div class="grid grid-3" style="gap:12px">
+        ${window._stuntBoard.map(g => `
+          <div ondragover="event.preventDefault()" ondrop="stuntDrop('${g.id}')" style="padding:12px;border:1.5px solid var(--border);border-radius:12px;background:#fafafa;min-height:140px">
+            <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
+              <strong style="font-size:13.5px">${g.name}</strong>
+              <span class="pill pill-gray">${g.members.length} 人</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              ${g.members.map((m, idx) => {
+                const p = state.db.people.find(x => x.id === m.pid);
+                if (!p) return "";
+                return `
+                  <div draggable="true" ondragstart="stuntDragStart('${p.id}','${g.id}',${idx})" style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 9px;border-radius:10px;border:1px solid;cursor:grab;font-size:12px;font-weight:600;${roleChipStyle(p.stuntRole, m.dup)}">
+                    <div style="display:flex;align-items:center;gap:6px">
+                      ${avatarHtml(p, 22)}
+                      <span>${m.dup ? "★ " : ""}${p.name} <small style="opacity:0.8">(${p.stuntRole} · ${p.weightKg}kg)</small></span>
+                    </div>
+                    <div style="display:flex;gap:4px">
+                      <select onchange="stuntMoveSelect('${p.id}','${g.id}',${idx},this.value)" style="font-size:10.5px;padding:1px 3px;border-radius:5px;border:1px solid rgba(0,0,0,0.15);background:rgba(255,255,255,0.85)">
+                        <option value="">↔</option>
+                        <option value="POOL">Pool</option>
+                        ${window._stuntBoard.filter(x => x.id !== g.id).map(x => `<option value="${x.id}">${x.id}</option>`).join("")}
+                      </select>
+                      <button type="button" title="跨組重覆 Duplicate" onclick="stuntDuplicate('${p.id}','${window._stuntBoard.find(x => x.id !== g.id)?.id || g.id}')" style="border:none;background:rgba(255,255,255,0.75);border-radius:6px;padding:1px 5px;font-size:11px;cursor:pointer;font-weight:700">+★</button>
+                      <button type="button" title="移除 Remove" onclick="stuntRemoveChip('${g.id}',${idx})" style="border:none;background:rgba(255,255,255,0.75);border-radius:6px;padding:1px 5px;font-size:11px;cursor:pointer">×</button>
+                    </div>
+                  </div>`;
+              }).join("") || `<div class="muted" style="font-size:12px;padding:12px 0;text-align:center">拖拉隊員到此處 Drop athletes here</div>`}
+            </div>
           </div>
         `).join("")}
       </div>
