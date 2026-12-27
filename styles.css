@@ -971,20 +971,20 @@ html, body { max-width: 100%; overflow-x: clip; }
 }
 .hc-hero-sticky {
   position: sticky;
-  top: 0;
-  height: 92vh;
+  top: 66px;
+  height: calc(100vh - 66px);
+  height: calc(100svh - 66px);
   width: 100%;
   overflow: hidden;
   display: flex;
   align-items: flex-end;
-  padding-top: 76px;
 }
 .hc-hero-bg {
   position: absolute;
   inset: 0;
   background: url("/hero.jpg") center 25% / cover no-repeat;
-  transform: scale(calc(1 + var(--p) * 0.05));
-  transition: transform 0.08s linear;
+  will-change: transform;
+  transform: scale(calc(1 + var(--p) * 0.05)) translateZ(0);
 }
 .hc-hero-video {
   position: absolute;
@@ -1007,13 +1007,14 @@ html, body { max-width: 100%; overflow-x: clip; }
   position: absolute;
   inset: 0;
   background: #050507;
+  will-change: opacity;
   opacity: calc(var(--p) * 0.72);
 }
 .hc-hero-content {
   position: relative;
   z-index: 3;
   width: 100%;
-  padding: 0 7vw 64px;
+  padding: 0 7vw 56px;
 }
 .hc-hero-grid {
   width: 100%;
@@ -1028,6 +1029,8 @@ html, body { max-width: 100%; overflow-x: clip; }
   position: relative;
   padding-left: 24px;
   z-index: 2;
+  will-change: transform;
+  transform: translate3d(0, calc((1 - clamp(0, var(--p) * 1.8, 1)) * 110px), 0);
 }
 .hc-hero-line {
   position: absolute; left: 0; top: 8px; bottom: -12px;
@@ -1052,10 +1055,10 @@ html, body { max-width: 100%; overflow-x: clip; }
   text-shadow: 0 4px 18px rgba(0,0,0,0.55);
 }
 .hc-hero-details {
-  overflow: hidden;
-  max-height: calc(var(--p) * 260px);
-  margin-top: calc(var(--p) * 18px);
-  opacity: clamp(0, (var(--p) - 0.12) * 2.2, 1);
+  margin-top: 16px;
+  will-change: opacity, transform;
+  opacity: clamp(0, (var(--p) - 0.14) * 2.4, 1);
+  transform: translate3d(0, calc((1 - clamp(0, (var(--p) - 0.14) * 2.4, 1)) * 18px), 0);
   pointer-events: none;
 }
 .hc-hero-stage:not(.is-revealed) .hc-hero-card {
@@ -1082,8 +1085,9 @@ html, body { max-width: 100%; overflow-x: clip; }
   border: 1px solid rgba(255, 255, 255, 0.65);
   border-top: 4px solid var(--primary);
   box-shadow: 0 24px 54px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.92);
-  opacity: clamp(0, (var(--p) - 0.22) * 1.9, 1);
-  transform: translateY(calc((1 - clamp(0, (var(--p) - 0.22) * 1.9, 1)) * 36px));
+  will-change: opacity, transform;
+  opacity: clamp(0, (var(--p) - 0.24) * 2, 1);
+  transform: translate3d(0, calc((1 - clamp(0, (var(--p) - 0.24) * 2, 1)) * 32px), 0);
   pointer-events: none;
 }
 .hc-hero-card-eyebrow {
@@ -1285,23 +1289,28 @@ html, body { max-width: 100%; overflow-x: clip; }
   margin: 0;
 }
 @media (max-width: 860px) {
-  .hc-hero-stage { height: 185vh; }
-  .hc-hero-sticky { height: 92vh; padding-top: 64px; align-items: flex-end; }
-  .hc-hero-content { padding: 0 6vw 34px; }
-  .hc-hero-grid { grid-template-columns: 1fr; gap: calc(var(--p) * 18px); }
+  .hc-hero-stage { height: 175svh; }
+  .hc-hero-sticky {
+    top: 56px;
+    height: calc(100vh - 56px);
+    height: calc(100svh - 56px);
+    align-items: flex-end;
+  }
+  .hc-hero-content { padding: 0 6vw calc(26px + env(safe-area-inset-bottom, 0px)); }
+  .hc-hero-grid { grid-template-columns: 1fr; gap: 16px; }
   .hc-hero-line { display: none; }
-  .hc-hero-left { padding-left: 0; }
+  /* Pure GPU transform: starts ~95px from bottom edge (lower-third sweet spot), glides up 60fps on scroll */
+  .hc-hero-left {
+    padding-left: 0;
+    transform: translate3d(0, calc((1 - clamp(0, var(--p) * 1.8, 1)) * 220px), 0);
+  }
   .hc-hero-left p { font-size: 14px; }
   .hc-hero-card {
-    --cp: clamp(0, (var(--p) - 0.35) * 2.4, 1);
-    position: relative; z-index: 3; margin-top: 0;
-    overflow: hidden;
-    max-height: calc(var(--cp) * 340px);
-    padding: calc(var(--cp) * 20px) 20px;
-    border-width: calc(var(--cp) * 1px);
-    border-top-width: calc(var(--cp) * 4px);
+    --cp: clamp(0, (var(--p) - 0.34) * 2.4, 1);
+    padding: 18px 18px;
+    position: relative; z-index: 3;
     opacity: var(--cp);
-    transform: translate3d(0, calc((1 - var(--cp)) * 24px), 0);
+    transform: translate3d(0, calc((1 - var(--cp)) * 36px), 0);
   }
   .hc-hero-card h3 { font-size: 24px; }
   .hc-checker-wrap { padding: 48px 5vw; }

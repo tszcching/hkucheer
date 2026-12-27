@@ -4914,16 +4914,21 @@ function enhanceMobileTables() {
   });
 }
 
+let _heroRaf = 0;
 function updateHeroScroll() {
   const stage = document.getElementById("hcHeroStage");
   if (!stage) return;
   const rect = stage.getBoundingClientRect();
-  const maxScroll = Math.max(1, stage.offsetHeight - window.innerHeight * 0.92);
+  const stickyH = stage.querySelector(".hc-hero-sticky")?.offsetHeight || window.innerHeight;
+  const maxScroll = Math.max(1, stage.offsetHeight - stickyH);
   const p = Math.min(1, Math.max(0, -rect.top / maxScroll));
   stage.style.setProperty("--p", p.toFixed(3));
   stage.classList.toggle("is-revealed", p > 0.28);
 }
-window.addEventListener("scroll", updateHeroScroll, { passive: true });
+window.addEventListener("scroll", () => {
+  if (_heroRaf) return;
+  _heroRaf = requestAnimationFrame(() => { _heroRaf = 0; updateHeroScroll(); });
+}, { passive: true });
 
 const _origRender = render;
 render = function () { _origRender(); enhanceMobileTables(); renderBotWidget(); updateHeroScroll(); };
