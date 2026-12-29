@@ -20,7 +20,7 @@
     - [ ] Keep `/hub/` and `/crm/` clearly marked as **ExCo/Member Preview** (or behind Phase 2) until real auth + DB are live — **NEVER put real member PII/waivers/payments into static `fake_data.js`**.
 
 - **Phase 2 — Live Teammate Hub & ExCo Ops CRM (FLAGGED QUEUE — Target: Mid-Jan 2027, before Sem 2)**
-  - [ ] **Auth:** Google OAuth + 6-digit Email OTP on personal email (`login_email` in D1, survives graduation); collect `HKU UID` & `@connect.hku.hk` as verification fields; signed `HttpOnly` session cookies + server-side RBAC.
+  - [ ] **Auth:** Free Google Cloud Project OAuth 2.0 Client ID (`openid email profile`, **no paid Google Workspace Organization needed!**) + 6-digit Email OTP fallback on personal email (`login_email` in D1, survives graduation). Google Sign-In immediately captures verified `email + full_name` into D1 (`status: lead_google`), then asks new users only for missing fields (`HKU UID`, `DOB`, `WhatsApp`, `Appendix E Waiver`); signed `HttpOnly` session cookies + server-side RBAC.
   - [ ] **Database (Cloudflare D1):** Unified schema for members, attendance, stunt groups, invoices, Q&A knowledge, and **Two-Ledger Finance Split** (`official_ledger` vs. `internal_ops_ledger` strictly `President + Fin Sec` only).
   - [ ] **Private Storage (Cloudflare R2):** Private bucket (no public URLs, 60-sec signed URLs only) for PayMe proofs, signed Appendix E health waivers, headshots, and locked CCSO submitted PDFs.
   - [ ] **Google Drive Read-Only Extraction:** Pull existing member/form/response data from messy Drive into D1 (keep inactive/past members as archive records with no login accounts; never move/delete Drive files).

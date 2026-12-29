@@ -1254,8 +1254,12 @@ function viewLogin() {
       <div class="grid grid-2" style="align-items:start">
       <div class="card">
         <h2>Simple Teammate &amp; Ops Login</h2>
-        <p class="muted">Auto-created on sign-up: <strong>Username = First Name</strong>, <strong>Initial Password = HKU UID</strong> (you can change it anytime in Profile).</p>
-        <form onsubmit="handleManualLogin(event)" style="margin-top:14px">
+        <p class="muted">1-tap <strong>Google Sign-In</strong> (recommended — works after graduation) or username login.</p>
+        <button type="button" class="btn" style="width:100%;justify-content:center;display:flex;align-items:center;gap:10px;background:#ffffff;color:#111116;border:1px solid #d4d4d8;padding:11px 14px;font-weight:700;margin:12px 0" onclick="handleGoogleSignInPreview('login')">
+          <span style="font-weight:900;color:#4285F4;font-size:16px">G</span> Continue with Google (1-Tap)
+        </button>
+        <div style="text-align:center;font-size:11.5px;color:var(--muted);margin:8px 0">— or sign in with demo username / Email OTP —</div>
+        <form onsubmit="handleManualLogin(event)" style="margin-top:10px">
           <div class="form-group">
             <label>Username (First Name)</label>
             <input id="loginUser" placeholder="e.g. alex, fishball, pat, admin" required />
@@ -1433,8 +1437,12 @@ function viewPublicSignup() {
     <div class="card" style="max-width:520px;margin:0 auto">
       <span class="pill pill-red">Step 1 of 3 · Basic Registration</span>
       <h2 style="margin-top:8px">Join HKU Cheerleading Society</h2>
-      <p class="muted">Create your member profile first — athletic details &amp; membership come next. (Your Appendix E Health Declaration &amp; Emergency Contact can be signed before your first taster or paid training.)</p>
-      <form onsubmit="handleSignupStep1(event)" style="margin-top:14px">
+      <p class="muted">Sign in with Google to auto-fill your name &amp; email (captured immediately so we can reach out), then fill only the missing HKU details.</p>
+      <button type="button" class="btn" style="width:100%;justify-content:center;display:flex;align-items:center;gap:10px;background:#ffffff;color:#111116;border:1px solid #d4d4d8;padding:11px 14px;font-weight:700;margin:12px 0" onclick="handleGoogleSignInPreview('signup')">
+        <span style="font-weight:900;color:#4285F4;font-size:16px">G</span> Continue with Google (Auto-fill Name &amp; Email)
+      </button>
+      <div style="text-align:center;font-size:11.5px;color:var(--muted);margin:8px 0">— or fill in manually below —</div>
+      <form onsubmit="handleSignupStep1(event)" style="margin-top:10px">
         <div class="form-group"><label>Full Name *</label><input id="suName" required placeholder="e.g. Jordan Mak" /></div>
         <div class="grid grid-2">
           <div class="form-group"><label>HKU UID *</label><input id="suUid" required placeholder="e.g. 3036123456" /></div>
@@ -4914,16 +4922,52 @@ function enhanceMobileTables() {
   });
 }
 
+window.handleGoogleSignInPreview = (mode) => {
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-blue">GOOGLE SIGN-IN (OAUTH 2.0 PREVIEW)</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <h3 style="margin:0 0 6px">${mode === "signup" ? "Sign up with Google" : "Sign in with Google"}</h3>
+    <p class="muted" style="font-size:13px">In Phase 2 (free Google Cloud OAuth Client ID — no paid Workspace Org needed), Google immediately returns your verified <strong>Email + Full Name</strong> and saves it to Cloudflare D1 before asking for missing fields (HKU UID, DOB, WhatsApp).</p>
+    <form onsubmit="completeGooglePreview(event,'${mode}')" style="margin-top:12px">
+      <div class="form-group"><label>Simulated Google Account Name *</label><input id="gPrevName" required value="Jordan Mak" /></div>
+      <div class="form-group"><label>Simulated Google Email *</label><input id="gPrevEmail" type="email" required value="jordan.mak@gmail.com" /></div>
+      <div class="row-actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-sm" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Continue as Google User →</button>
+      </div>
+    </form>
+  `);
+};
+
+window.completeGooglePreview = (e, mode) => {
+  e.preventDefault();
+  const name = document.getElementById("gPrevName").value.trim();
+  const email = document.getElementById("gPrevEmail").value.trim().toLowerCase();
+  closeModal();
+  const existing = state.db.people.find(p => (p.email || "").toLowerCase() === email);
+  if (existing && mode === "login") {
+    loginAs("member", existing.name);
+    return;
+  }
+  // Auto-capture email & name immediately, then let user fill only missing fields!
+  setTab("public_signup");
+  setTimeout(() => {
+    const nEl = document.getElementById("suName");
+    const eEl = document.getElementById("suEmail");
+    if (nEl) nEl.value = name;
+    if (eEl) eEl.value = email;
+    toast(`Google email (${email}) captured! Just fill your missing HKU UID, DOB & WhatsApp.`);
+  }, 40);
+};
+
 let _heroRaf = 0;
 function updateHeroScroll() {
   const stage = document.getElementById("hcHeroStage");
   if (!stage) return;
-  const rect = stage.getBoundingClientRect();
-  const stickyH = stage.querySelector(".hc-hero-sticky")?.offsetHeight || window.innerHeight;
-  const maxScroll = Math.max(1, stage.offsetHeight - stickyH);
-  const p = Math.min(1, Math.max(0, -rect.top / maxScroll));
-  stage.style.setProperty("--p", p.toFixed(3));
-  stage.classList.toggle("is-revealed", p > 0.28);
+  const shouldReveal = window.scrollY > 36;
+  stage.classList.toggle("is-revealed", shouldReveal);
 }
 window.addEventListener("scroll", () => {
   if (_heroRaf) return;
