@@ -309,5 +309,12 @@ window.FAKE_DB = {
     { id: "QA-11", scope: "exco", question: "CCSO & EGM constitution quorum", keys: ["ccso", "constitution", "egm", "quorum", "audit", "coach"], ans: "ExCo CCSO & Constitution SOP: EGM requires 24h notice + detailed proposal, quorum of 15 Full Members or 8% (whichever reached), 2/3 majority by show of hands, and submission to CCSO within 14 days. For CCSO funding audit, keep 3 coach quotations ($250–$350/hr), Attendance PDF with UID, and LCSD receipts.", active: true, updatedBy: "Gen Sec" },
     { id: "QA-12", scope: "exco", question: "Broadcast & newsletter opt-out rule", keys: ["broadcast", "blast", "newsletter", "email"], ans: "Send ExCo email/WhatsApp blasts from ExCo Ops → Broadcast & Newsletter. Members who unchecked Newsletter opt-in are skipped for marketing blasts, while essential training/fee notices always go out.", active: true, updatedBy: "Pub" }
   ],
-  qaBlockedTerms: ["password", "pin", "bank balance", "medical", "injury", "phone number", "address", "dob", "birthday", "grey area", "petty cash", "honorarium", "why wasn't i selected", "drama"]
+  qaBlockedTerms: ["password", "pin", "bank balance", "medical", "injury", "phone number", "address", "dob", "birthday", "grey area", "petty cash", "honorarium", "why wasn't i selected", "drama"],
+  crmFunnel: [
+    { id: "LD-01", name: "Jordan Mak", email: "jordan.mak@gmail.com", phone: "91234567", source: "Google Sign-In (Step 1)", stage: "lead_email", owner: "Unassigned", note: "Tapped Continue with Google — dropped off before UID/Step 2", updatedAt: "2026-12-29" },
+    { id: "LD-02", name: "Chloe Yeung (Exchange)", email: "chloe.y@gmail.com", phone: "62345678", source: "IG DM → Join", stage: "unpaid", owner: "Jacky (Fin)", note: "UK bank only — arranging HK$100 exact cash at Thu class", updatedAt: "2026-12-28" },
+    { id: "LD-03", name: "Marcus Kwok", email: "marcus.k@connect.hku.hk", phone: "98765432", source: "Winter Taster QR", stage: "waiver_pending", owner: "Chris Wong", note: "Interested in Main Base — needs Appendix E waiver signed", updatedAt: "2026-12-27" },
+    { id: "LD-04", name: "Alex Chan", email: "alex.chan@connect.hku.hk", phone: "94561234", source: "O-Day '26", stage: "active_class", owner: "TeamCo", note: "6-session streak — ready for Team trial invite", updatedAt: "2026-12-26" },
+    { id: "LD-05", name: "Jamie Lam", email: "jamie.lam@connect.hku.hk", phone: "93456789", source: "O-Day '26", stage: "team_squad", owner: "Liu Long Kiu (P)", note: "Hit First Clean Lib — Competition Squad EOI submitted", updatedAt: "2026-12-22" }
+  ]
 };
