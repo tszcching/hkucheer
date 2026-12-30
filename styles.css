@@ -1034,7 +1034,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   opacity: 1;
 }
 .hc-hero-video.is-crown-zoom {
-  animation: hcCrownPullback 2.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: hcCrownPullback 3.4s linear forwards;
 }
 .hc-hero-video.is-ended {
   opacity: 0;
@@ -1042,7 +1042,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 }
 @keyframes hcCrownPullback {
   0% { transform: scale(0.68) translateZ(0); }
-  100% { transform: scale(0.56) translateZ(0); }
+  100% { transform: scale(0.60) translateZ(0); }
 }
 .hc-hero-scrim {
   position: absolute;

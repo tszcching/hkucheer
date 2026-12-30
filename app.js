@@ -5700,7 +5700,7 @@ function initHeroVideoAutoplayGuard() {
   const watchCrown = () => {
     if (!document.body.contains(vid) || vid.classList.contains("is-ended")) return;
     if (vid.currentTime >= 5.65 && !vid.classList.contains("is-crown-zoom")) {
-      vid.playbackRate = 0.62;
+      vid.playbackRate = 0.55;
       vid.classList.add("is-crown-zoom");
       return;
     }
