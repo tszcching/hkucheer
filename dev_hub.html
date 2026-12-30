@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKU Cheer — Website &amp; CRM GI Command Hub</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  :root {
+    --background: #f5f5f7;
+    --card: #ffffff;
+    --border: #e4e5ea;
+    --foreground: #111116;
+    --muted-foreground: #5c5f6a;
+    --primary: #f31a1a;
+    --primary-foreground: #ffffff;
+    --success: #15803d;
+    --warning: #b45309;
+    --error: #dc2626;
+    --link: #1d4ed8;
+  }
+  body { font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Top Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">HKU Cheerleading Society · hkucheer.com</div>
+        <h1 class="text-2xl font-bold mt-1">Website &amp; CRM Command Hub (GI)</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">Interactive System Mindmap · CRM &amp; Role Flows · Launch Status &amp; Linear Roadmap</p>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <div class="px-3 py-1.5 rounded-md bg-[var(--card)] border border-[var(--border)]">
+          <span class="text-[var(--muted-foreground)]">Launch Progress:</span>
+          <strong id="topProgress" class="ml-1 tabular-nums text-[var(--primary)]">3 / 10</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Master Hub Tabs -->
+    <div class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1 text-xs">
+      <button onclick="setMainTab('mindmap')" data-mt="mindmap" class="mt-btn px-3.5 py-2 rounded-md border font-semibold cursor-pointer">1. Interactive System Mindmap</button>
+      <button onclick="setMainTab('flow')" data-mt="flow" class="mt-btn px-3.5 py-2 rounded-md border font-semibold cursor-pointer">2. CRM, Ops &amp; Role Flows</button>
+      <button onclick="setMainTab('launch')" data-mt="launch" class="mt-btn px-3.5 py-2 rounded-md border font-semibold cursor-pointer">3. Launch Status &amp; Linear Steps</button>
+    </div>
+
+    <!-- ===================== TAB 1: INTERACTIVE MINDMAP ===================== -->
+    <div id="view-mindmap" class="space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold">Full 3-Level System Architecture Mindmap (52 Nodes — Click Any Node)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Every public page, auth flow, CS funnel step, Hub tool, bilingual Coach screen, ExCo Ops page, DB table &amp; security guardrail.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <input id="mmSearch" oninput="mmQuery=this.value.trim().toLowerCase();renderMindmap()" placeholder="Search node (e.g. R2, waiver, stunt, uniform)..." class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs w-56 max-w-full" />
+            <div class="flex items-center gap-1">
+              <button onclick="mmZoom=Math.max(0.25,Math.round((mmZoom-0.12)*100)/100);renderMindmap()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] cursor-pointer font-bold">−</button>
+              <span id="mmZoomLabel" class="font-mono tabular-nums px-1.5 text-[var(--muted-foreground)]">Fit</span>
+              <button onclick="mmZoom=Math.min(1.6,Math.round((mmZoom+0.12)*100)/100);renderMindmap()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] cursor-pointer font-bold">+</button>
+              <button onclick="fitMindmap()" class="px-2 py-1 rounded border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] cursor-pointer font-semibold">Fit All</button>
+              <button onclick="mmZoom=1;mmBranch='all';mmQuery='';document.getElementById('mmSearch').value='';renderMindmap()" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] cursor-pointer">100%</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="mmFilters" class="flex flex-wrap gap-1.5 text-xs"></div>
+
+        <!-- Inspector Drawer / Card (Pinned above SVG so clicking any node shows full details immediately!) -->
+        <div id="mmInspector" class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs space-y-1.5"></div>
+
+        <!-- Scrollable & Zoomable Deep SVG Mindmap -->
+        <div id="mmScrollBox" class="w-full overflow-auto border border-[var(--border)] rounded-lg bg-[var(--background)] p-2" style="max-height: 760px;">
+          <div id="mmCanvasWrap" style="transform-origin: top left;">
+            <svg id="mindmapSvg" viewBox="0 0 1860 1480" class="block select-none" style="width: 1860px; height: 1480px;"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 2: CRM & ROLE FLOWS ===================== -->
+    <div id="view-flow" class="hidden space-y-4">
+      <!-- Lead -> Team -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <h2 class="text-base font-bold">Lead → Linear CS Funnel → Member → Competition Squad</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">1-tap Google capture · 6 CS micro-steps in /crm/growth/</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
+          <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-bold text-[var(--primary)]">A · Discovery</div>
+            <div class="font-semibold">IG / QR / Public Site</div>
+            <p class="text-[var(--muted-foreground)]">Browses Home, Team, News, History, Store, Partners, or asks Tier 1 Public Bot.</p>
+          </div>
+          <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-bold text-[var(--primary)]">B · Instant Capture</div>
+            <div class="font-semibold">Continue with Google</div>
+            <p class="text-[var(--muted-foreground)]">Free OAuth saves verified <strong>Email + Name</strong> into D1 immediately (creates <code>CHEER-XX</code> CS lead).</p>
+          </div>
+          <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-bold text-[var(--primary)]">C · Linear CS Chase</div>
+            <div class="font-semibold">6 Micro-Steps + Waiver</div>
+            <p class="text-[var(--muted-foreground)]">ExCo tracks Priority, Due Date, WhatsApp Intro, Appendix E Waiver, PayMe/Cash, WhatsApp Group, 1st Class.</p>
+          </div>
+          <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-bold text-[var(--primary)]">D · Progression</div>
+            <div class="font-semibold">Class → Team → Comp</div>
+            <p class="text-[var(--muted-foreground)]">Starts in Class → Invited to Trials → Promoted by Coach → EOI for Competition Squad.</p>
+          </div>
+          <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)] space-y-1">
+            <div class="font-bold text-[var(--primary)]">E · Archive</div>
+            <div class="font-semibold">Alumni / Inactive DB</div>
+            <p class="text-[var(--muted-foreground)]">Past/graduated members remain in D1 archive (no login required); personal Google login survives graduation.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Training & Finance Swimlanes -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3 text-xs">
+          <h2 class="text-base font-bold pb-2 border-b border-[var(--border)]">Training Ops: Sensing ≠ Attendance</h2>
+          <div class="space-y-2.5">
+            <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)]">
+              <div class="font-bold text-[var(--link)]">1. Teammate Hub (/hub/)</div>
+              <p class="text-[var(--muted-foreground)] mt-1">Volunteer for <strong>7 AM SmartPLAY LCSD Booking</strong> or upload winning slip (+5% helper bonus). Submit <strong>Sensing (RSVP)</strong> 2 days prior by 23:59.</p>
+            </div>
+            <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)]">
+              <div class="font-bold text-[var(--primary)]">2. Coach Portal 繁中/EN (/crm/coach/)</div>
+              <p class="text-[var(--muted-foreground)] mt-1">Sees live <strong>Sensing badges</strong> + height/weight/medical notes → filters <em>Only Sensed</em> → drags/moves <strong>Stunt Groups</strong> → clicks <em>Confirm for ExCo</em>.</p>
+            </div>
+            <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)]">
+              <div class="font-bold text-[var(--success)]">3. ExCo Attendance &amp; CCSO (/crm/attendance/)</div>
+              <p class="text-[var(--muted-foreground)] mt-1">Marks <strong>Actual Attendance</strong> live on the mat (Present/Late/Excused/Absent) → exports CCSO UID Attendance CSV + Training Hours CSV.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3 text-xs">
+          <h2 class="text-base font-bold pb-2 border-b border-[var(--border)]">Store, Uniforms &amp; Two-Ledger Finance</h2>
+          <div class="space-y-2.5">
+            <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)]">
+              <div class="font-bold">1. Store &amp; Auto-Filled Uniform Measurements</div>
+              <p class="text-[var(--muted-foreground)] mt-1">Buying/renting a <strong>Competition Uniform</strong> prompts &amp; auto-saves Chest/Waist/Hip/Girth/Shoe + date onto their profile → read-only in <code>/crm/people/</code> + 1-click vendor CSV in <code>/crm/locker/</code>.</p>
+            </div>
+            <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)]">
+              <div class="font-bold text-[var(--success)]">2. Official CCSO Ledger (BOCHK-Matched)</div>
+              <p class="text-[var(--muted-foreground)] mt-1">PayMe/FPS proofs stored in <strong>Private R2</strong> → Fin Sec clicks <em>View &amp; Approve</em> (President view-only oversight) → clean BOCHK/CCSO CSV export.</p>
+            </div>
+            <div class="p-3 rounded-md border border-[var(--border)] bg-[var(--background)]">
+              <div class="font-bold text-[var(--warning)]">3. Internal Ops / Petty Cash (P + Fin Only)</div>
+              <p class="text-[var(--muted-foreground)] mt-1">Physically separate D1 table for +5% LCSD helper bonuses &amp; ad-hoc honorariums — <strong>excluded from all CCSO exports</strong>, with annual handover archive/purge.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Interactive Role Access Matrix -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <h2 class="text-base font-bold">Interactive Role Access &amp; Chatbot Guardrail Matrix</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Tap any role to inspect permissions</span>
+        </div>
+        <div id="roleButtons" class="flex flex-wrap gap-2 text-xs"></div>
+        <div id="roleDetail" class="p-4 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs space-y-2"></div>
+      </section>
+    </div>
+
+    <!-- ===================== TAB 3: LAUNCH STATUS & LINEAR STEPS ===================== -->
+    <div id="view-launch" class="hidden space-y-4">
+      <!-- Automatic Daily Task Flagger -->
+      <div id="dailyFocusCard" class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-lg p-4 space-y-2"></div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Phase 1 · Pre-Launch (Public + Google Sign-In)</div>
+          <div class="text-xl font-bold mt-1 text-[var(--success)]">UI Complete</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">4 pre-launch steps left (photos, history, Google OAuth, domain)</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Phase 2 · Live Hub &amp; CRM Backend</div>
+          <div class="text-xl font-bold mt-1 text-[var(--warning)]">Flagged Queue</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">D1 + Private R2 + Drive extraction before real PII goes live</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+          <div class="text-xs text-[var(--muted-foreground)]">Granular Task Progress</div>
+          <div id="progressText" class="text-xl font-bold mt-1 tabular-nums">0 / 0 Sub-tasks</div>
+          <div class="w-full h-2 rounded-full bg-[var(--border)] mt-2 overflow-hidden">
+            <div id="progressBar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 30%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="setFilter('all')" data-f="all" class="flt-btn px-3 py-1.5 rounded-md border font-medium cursor-pointer">All Steps (10)</button>
+          <button onclick="setFilter('charlotte')" data-f="charlotte" class="flt-btn px-3 py-1.5 rounded-md border font-medium cursor-pointer">Needs Charlotte's Help</button>
+          <button onclick="setFilter('phase1')" data-f="phase1" class="flt-btn px-3 py-1.5 rounded-md border font-medium cursor-pointer">Phase 1 · Pre-Launch</button>
+          <button onclick="setFilter('phase2')" data-f="phase2" class="flt-btn px-3 py-1.5 rounded-md border font-medium cursor-pointer">Phase 2 · Backend</button>
+          <button onclick="setFilter('todo')" data-f="todo" class="flt-btn px-3 py-1.5 rounded-md border font-medium cursor-pointer">Remaining Only</button>
+        </div>
+        <button onclick="resetChecks()" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer">Reset Checkboxes</button>
+      </div>
+
+      <div id="stepsList" class="space-y-3"></div>
+    </div>
+
+  </div>
+
+  <script>
+    // ==================== MASTER TABS ====================
+    let mainTab = "mindmap";
+    function setMainTab(t) {
+      mainTab = t;
+      document.querySelectorAll(".mt-btn").forEach(b => {
+        const on = b.dataset.mt === t;
+        b.className = `mt-btn px-3.5 py-2 rounded-md border font-semibold cursor-pointer ${
+          on ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]"
+        }`;
+      });
+      ["mindmap", "flow", "launch"].forEach(k => {
+        document.getElementById("view-" + k).classList.toggle("hidden", k !== t);
+      });
+    }
+
+    // ==================== TAB 1: FULL 3-LEVEL DEEP MINDMAP (52 NODES) ====================
+    const MM_BRANCHES = [
+      { id: "all", label: "All 6 Branches (52 Nodes)" },
+      { id: "public", label: "1. Public Site" },
+      { id: "auth", label: "2. Auth & CS Funnel" },
+      { id: "hub", label: "3. Teammate Hub" },
+      { id: "coach", label: "4. Coach 繁中/EN" },
+      { id: "exco", label: "5. ExCo Ops" },
+      { id: "sec", label: "6. Finance & Security" }
+    ];
+
+    const MM_TREE = {
+      id: "core", branch: "all", title: "hkucheer.com", sub: "HKU Cheer Unified Platform",
+      route: "https://hkucheer.com", owner: "Webmaster (Charlotte)", status: "Phase 1 UI Done · Phase 2 Backend Queued",
+      detail: "Single Cloudflare Pages + Workers platform serving Public Website (8 SEO pages), Dark Teammate Hub, Bilingual Coach Portal, and White ExCo Ops CRM. 99% phone-first ExCo design (sticky bottom bar + stacked cards on phone, full sidebar + tables on laptop).",
+      left: [
+        {
+          id: "b_public", branch: "public", title: "1. Public Website", sub: "8 SEO Subpages · Mobile-First",
+          route: "/ · /team/ · /news/ · /history/", owner: "Pub / Webmaster", status: "Phase 1 Soft Launch",
+          detail: "Split-centered desktop header (Team · News · History | Logo | Store · Partners · Join/Login) + 3-slot mobile header (flat ☰ left-drawer · Crown Logo · Login). Zero standalone ACE labels; motto 'Keep The Faith, Be The ACE'.",
+          children: [
+            { id: "p_home", title: "Home (/)", sub: "60fps GPU Scroll Hero · Vibes", route: "/", owner: "Webmaster", status: "Live UI", detail: "100svh lower-third mobile title, smooth GPU scroll reveal, 3-row Progression Checkerboard (Class → Team → Comp Squad), Thu/Sun exam-friendly vibes, Action Mosaic." },
+            { id: "p_team", title: "Our Team (/team/)", sub: "ExCo · Coaches · Heritage", route: "/team/", owner: "Pub / P", status: "Live UI", detail: "Professional leadership & coaching core showcase for freshers, CCSO, and corporate partners." },
+            { id: "p_news", title: "News & History", sub: "/news/ · /history/ (2023–26)", route: "/news/ · /history/", owner: "Pub", status: "Needs History Fact-Check", detail: "Winter/Orientation/Summer intake announcements, IG highlights, and filterable 2023–2026 competition & showcase timeline." },
+            { id: "p_partners", title: "Partners & Welfare", sub: "Max ~3m Stunts · 4–5m Ceiling", route: "/partners/", owner: "P / Welfare Sec", status: "Wire Live Quote Endpoint", detail: "3–4 wks notice (subject to structure), flat floor + 4–5m ceiling, stunt-focused max ~3 min cap, plus Welfare Secretary routing for product giveaways & discounts." },
+            { id: "p_store", title: "Unified Store (/store/)", sub: "Guest Sticker · Member Kits", route: "/store/", owner: "ExCo / Fin", status: "Needs 4 Real Item Photos", detail: "Guests can order Sticker Pack ($20) with PayMe/FPS proof. Logged-in members unlock Kits, Bundles, live Locker stock, and Competition Uniforms." },
+            { id: "p_bot", title: "Public Bot & WhatsApp", sub: "Tier 1 FAQ · Hidden Number", route: "Global Widget + Footer", owner: "ExCo", status: "IG & DM Audit Synced", detail: "14 IG-verified Q&A cards (fees $70/$100, exchange cash fallback, exam load). Footer 'WhatsApp Us' links to wa.me with pre-filled text while hiding raw phone number." }
+          ]
+        },
+        {
+          id: "b_auth", branch: "auth", title: "2. Auth & Linear CS Funnel", sub: "Google OAuth → 6 CS Micro-Steps",
+          route: "/login/ · /join/ · /crm/growth/", owner: "Webmaster / TeamCo", status: "Pre-Launch: Free Google OAuth",
+          detail: "Seamless 1-tap Google Sign-In (free Google Cloud Project — NO paid Workspace Org needed) + Email OTP fallback. Captures email on tap 1 into D1 so zero freshers slip away.",
+          children: [
+            { id: "a_google", title: "Free Google OAuth", sub: "openid email profile · $0/mo", route: "/login/ · /join/", owner: "Charlotte (Step 6)", status: "Pre-Launch Requirement", detail: "Personal Gmail login survives graduation. Immediately writes verified email + full_name into D1 (status: lead_google) before asking for missing HKU details." },
+            { id: "a_otp", title: "Email 6-Digit OTP", sub: "Non-Gmail Backup · Passwordless", route: "/login/", owner: "Agent (Phase 2)", status: "Phase 2 Auth", detail: "Fallback for ~5% of students using Outlook/iCloud/HKU email. Zero forgotten passwords on phone." },
+            { id: "a_steps", title: "3-Step Join Flow", sub: "UID · Athletic · Appendix E", route: "/join/", owner: "ExCo", status: "Live UI", detail: "Step 1 captures basic info; Step 2 collects required Height/Weight, Market Research & optional cheer prefs; Step 3 signs real Appendix E 10-Q Health Waiver + $70/$100 fee." },
+            { id: "a_funnel", title: "Linear CS Funnel", sub: "CHEER-XX · Priority · Kanban", route: "/crm/growth/", owner: "TeamCo / ExCo", status: "Built in /crm/growth/", detail: "5 stages (Step 1 Lead → Waiver → Unpaid → Class → Team/Comp), clickable Priority cycling, Due Dates (OVERDUE alert), Assignee filter, List/Kanban toggle, 1-tap WhatsApp nudge." },
+            { id: "a_micro", title: "6 CS Micro-Steps", sub: "Checklist per Lead", route: "/crm/growth/", owner: "TeamCo / ExCo", status: "Built in /crm/growth/", detail: "Checkboxes per lead: Email Captured → WhatsApp Intro Sent → Appendix E Signed → Paid/Cash Verified → Added to Squad WhatsApp → Attended 1st Class / Headshot." }
+          ]
+        },
+        {
+          id: "b_hub", branch: "hub", title: "3. Teammate Hub (/hub/)", sub: "Dark Brand · 5-Tab Bottom Bar",
+          route: "/hub/*", owner: "All Teammates", status: "UI Complete",
+          detail: "Brand-aligned dark obsidian + crimson Hub with phone sticky bottom bar (Home · Schedule · Pay · Rules · Profile). Media Vault replaced by 1-tap Shared Drive Album card.",
+          children: [
+            { id: "h_dash", title: "Hub Dashboard", sub: "Venue Lock · Skills · Leaders", route: "/hub/", owner: "Teammates", status: "Live UI", detail: "Shows next training & venue lock (if unpaid), New Skill Alerts + Clip Submission, Team vs Class (Rookies) Attendance Leaderboard, and Shared Drive Album link." },
+            { id: "h_lcsd", title: "7 AM LCSD Helper", sub: "Volunteer · Slip Upload +5%", route: "/hub/", owner: "Teammates → ExCo", status: "Built in Hub", detail: "Teammates tap '✋ I Can Help Book' for 7 AM SmartPLAY slots or upload winning slip — auto-logs court cost to ExCo Bookings and +5% helper bonus to Internal Ops Ledger." },
+            { id: "h_sched", title: "Schedule & Sensing", sub: "2-Day 23:59 RSVP · Recaps", route: "/hub/schedule/", owner: "Teammates", status: "Live UI", detail: "Submit Going / Late / Can't Make It before 2-day 23:59 deadline (feeds directly into Coach Stunt Board!). Includes mobile-uniform calendar & past event recap links." },
+            { id: "h_pay", title: "Easy Pay & Receipts", sub: "PayMe/FPS · Exchange Cash", route: "/hub/pay/", owner: "Teammates / Fin", status: "Live UI", detail: "PayMe/FPS 67173754, BOCHK, locked proof upload modal (cannot dismiss accidentally), View Proof, and exact-cash fallback for exchange students." },
+            { id: "h_rules", title: "Rules & Appendix D/E", sub: "Late $5/5m · Ditch $80", route: "/hub/rules/", owner: "ExCo / Safety", status: "Live UI", detail: "Late HK$5/5m (max $50) + fitness sets, Ditch $80, Appendix D refunds (membership non-refundable, training max 60%, events >=48h)." },
+            { id: "h_uniform", title: "Uniform Measurements", sub: "Auto-Fill on Store Order", route: "/store/ → /crm/people/", owner: "Members → ExCo", status: "Built in Store + CRM", detail: "Hidden from Profile clutter; pops up when buying/renting a Competition Uniform, saves Chest/Waist/Hip/Girth/Shoe/Top/Bottom + updatedAt to Admin sizing sheet." },
+            { id: "h_profile", title: "Profile & Waiver", sub: "E-Signed PDF · Log Out", route: "/hub/profile/", owner: "Teammates", status: "Live UI", detail: "Emergency contact, Height/Weight (+ updated date), medical notes, printable signed Appendix E Waiver, Newsletter opt-out, and Log Out button." }
+          ]
+        }
+      ],
+      right: [
+        {
+          id: "b_coach", branch: "coach", title: "4. Coach Portal 繁中/EN", sub: "4 Bilingual Tabs · Zero Clutter",
+          route: "/crm/coach/*", owner: "Coaches", status: "UI Complete",
+          detail: "Dedicated bilingual (Traditional Chinese + English) portal with ZERO member Pay/Rules/ExCo Finance clutter. 4-button phone bottom bar.",
+          children: [
+            { id: "c_roster", title: "隊員名單 Roster", sub: "H/W · Medical · Class↔Team", route: "/crm/coach/", owner: "Coaches", status: "Live UI", detail: "Displays height, weight (+ updatedAt), multi-stunt roles, medical safety notes, and guarded Class ↔ Team internal promotion (not auto-notified)." },
+            { id: "c_stunts", title: "托舉分組 Stunt Board", sub: "Drag/Drop · Sensing Filter", route: "/crm/coach/stunts/", owner: "Coaches", status: "Live UI", detail: "Shows live Sensing RSVP badges on every athlete chip, 'Filter Only Sensed' toggle, drag/move/+★ duplicate, and 'Confirm & Share to ExCo' toggle." },
+            { id: "c_sched", title: "時間表 Sensing vs Att", sub: "RSVP Counts · Read-Only Att", route: "/crm/coach/schedule/", owner: "Coaches", status: "Live UI", detail: "Clearly separates Sensing (before training) from ExCo's live Actual Attendance (read-only view for Coach)." },
+            { id: "c_prof", title: "個人設定 Profile", sub: "Password · 登出 Log Out", route: "/crm/coach/profile/", owner: "Coaches", status: "Live UI", detail: "Bilingual coach account settings, password change, account switch, and Log Out." }
+          ]
+        },
+        {
+          id: "b_exco", branch: "exco", title: "5. ExCo Ops CRM (/crm/)", sub: "99% Phone · White Workspace",
+          route: "/crm/*", owner: "ExCo / GenSec / Pub", status: "UI Complete",
+          detail: "1-tap Hub|Ops pill toggle on phone topbar + 5-button sticky bottom bar (Ops · Attend · People · Finance/Locker · More) + auto-stacked card tables.",
+          children: [
+            { id: "e_dash", title: "ExCo Dashboard & DDL", sub: "Action Queue · Ops Cal", route: "/crm/ · /crm/ddl/", owner: "All ExCo", status: "Live UI", detail: "Live Action Queue (pending proofs, unassigned leads, flagged items) + DDL countdown calendar." },
+            { id: "e_book", title: "LCSD Court Bookings", sub: "7 AM Slips · WA Poll Draft", route: "/crm/bookings/", owner: "ExCo", status: "Live UI", detail: "Tracks 7 AM SmartPLAY bookers, receives teammate slip uploads, and auto-drafts WhatsApp training polls." },
+            { id: "e_att", title: "Actual Attendance", sub: "Mat Check-In · CCSO CSV", route: "/crm/attendance/", owner: "ExCo", status: "Live UI", detail: "Strictly for marking Present/Late/Excused/Absent on the mat (stunt editing removed to Coach). Displays read-only coach-confirmed stunt groups + CCSO UID CSV." },
+            { id: "e_people", title: "People & Sizing Box", sub: "Headshots · Multi-Roles", route: "/crm/people/", owner: "ExCo / P", status: "Live UI", detail: "Unified directory, ExCo-only headshot uploads, multi-stunt role checkboxes, read-only auto-filled Uniform Measurements summary box, and alumni archive." },
+            { id: "e_locker", title: "Locker & Vendor CSV", sub: "2nd Check · Uniform Export", route: "/crm/locker/", owner: "ExCo / P", status: "Live UI", detail: "Filter by type/location (Locker Top/Mid/Bottom, Char's Home), mandatory +/- reason log, Dual-Control 2nd Check, and 1-click Export Uniform Measurements CSV." },
+            { id: "e_qa", title: "Q&A Bot & Guardrails", sub: "Tier 0–3 · Phone Editable", route: "/crm/qa/", owner: "ExCo", status: "Live UI", detail: "Add/Edit/Pause Tier 1–3 Q&A entries from phone. Enforces Tier 0 hard-blocked red lines (PII, medical, passwords, petty cash) → WhatsApp Us." },
+            { id: "e_ccso", title: "CCSO Drive + R2", sub: "1 Folder + Signed Snapshots", route: "/crm/ccso/", owner: "Gen Sec", status: "Live UI", detail: "Working docs linked to 1 shared 'ExCo Governance' Google Drive folder (1-step yearly handover); locked final PDFs & signed waivers live in Private R2." },
+            { id: "e_gov", title: "News, Broadcast, Roles", sub: "/news · /broadcast · /roles · /flags", route: "/crm/roles/ · /crm/flags/", owner: "P / Pub", status: "Live UI", detail: "Public News CMS, Opt-in Newsletter Blasts, President-only Roles & Handover Revoke, and structured Flag/Audit logs." }
+          ]
+        },
+        {
+          id: "b_sec", branch: "sec", title: "6. Finance & Security", sub: "Two-Ledger · D1 · Private R2",
+          route: "/crm/finance/ · /api/*", owner: "Fin Sec / P / Webmaster", status: "Phase 2 Backend Build",
+          detail: "3-Layer Vault: Browser UI → Cloudflare Workers API (signed HttpOnly cookie + server-side RBAC) → Cloudflare D1 (SQL) + Private R2 (60s signed URLs).",
+          children: [
+            { id: "s_off", title: "Official CCSO Ledger", sub: "BOCHK-Matched · Visual Proof", route: "/crm/finance/", owner: "Fin Sec (Jacky)", status: "Built UI · Wire D1", detail: "Money In & Official Reimbursements. Fin Sec clicks View & Approve against screenshot; President has read-only proof oversight; General ExCo strictly blocked (403)." },
+            { id: "s_int", title: "Internal Ops Ledger", sub: "P+Fin Only · +5% LCSD · Purge", route: "/crm/finance/", owner: "Fin Sec + P Only", status: "Built UI · Separate D1 Table", detail: "Physically separate DB table (internal_ops_ledger) for +5% LCSD helper bonus & petty cash — NEVER included in CCSO CSV exports, with annual handover archive/purge." },
+            { id: "s_d1", title: "Cloudflare D1 (SQL)", sub: "9 Normalized Tables", route: "Cloudflare D1", owner: "Webmaster (Step 8)", status: "Phase 2 Queue", detail: "Tables: people, uniform_measurements, crm_funnel, sensing, attendance, official_ledger, internal_ops_ledger, qa_knowledge, audit_log. Zero real PII in static JS." },
+            { id: "s_r2", title: "Private R2 + PDPO", sub: "60s Signed URLs · No Public", route: "Cloudflare R2", owner: "Webmaster (Step 8)", status: "Phase 2 Queue", detail: "Private bucket storing PayMe proofs, signed Appendix E health waivers, headshots, and submitted CCSO audit PDFs — served only via 60-second signed links after role check." },
+            { id: "s_drive", title: "Read-Only Drive Sync", sub: "Archive Past Members", route: "Google Drive → D1", owner: "Together (Step 9)", status: "Phase 2 Queue", detail: "Read-only extraction of messy Google Drive forms/sheets into D1 (keeps past/inactive members as archive records without login accounts; never deletes/moves Drive files)." }
+          ]
+        }
+      ]
+    };
+
+    let mmBranch = "all";
+    let mmSelected = "core";
+    let mmZoom = 0.52;
+    let mmQuery = "";
+
+    function fitMindmap() {
+      const box = document.getElementById("mmScrollBox");
+      if (!box) return;
+      const availW = Math.max(300, box.clientWidth - 20);
+      mmZoom = Math.max(0.25, Math.min(1, Math.floor((availW / 1860) * 100) / 100));
+      renderMindmap();
+    }
+
+    function renderMindmap() {
+      document.getElementById("mmZoomLabel").textContent = Math.round(mmZoom * 100) + "%";
+      document.getElementById("mmCanvasWrap").style.transform = `scale(${mmZoom})`;
+      document.getElementById("mmCanvasWrap").style.width = `${Math.round(1860 * mmZoom)}px`;
+      document.getElementById("mmCanvasWrap").style.height = `${Math.round(1480 * mmZoom)}px`;
+
+      document.getElementById("mmFilters").innerHTML = MM_BRANCHES.map(b => `
+        <button onclick="mmBranch='${b.id}';renderMindmap()" class="px-2.5 py-1 rounded-md border font-medium cursor-pointer ${
+          mmBranch === b.id ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]"
+        }">${b.label}</button>
+      `).join("");
+
+      const nodes = [];
+      const edges = [];
+      const byId = {};
+
+      // Core node dead center
+      const coreNode = { ...MM_TREE, x: 930, y: 740, w: 196, h: 72, level: 0 };
+      nodes.push(coreNode); byId[coreNode.id] = coreNode;
+
+      // Layout helper for left (-1) and right (+1) trees
+      function layoutSide(branches, dir) {
+        const totalLeaves = branches.reduce((s, b) => s + b.children.length, 0);
+        const startY = 46;
+        const endY = 1434;
+        const stepY = (endY - startY) / Math.max(1, totalLeaves - 1);
+        let leafIdx = 0;
+
+        branches.forEach(b => {
+          const childYs = [];
+          b.children.forEach(c => {
+            const cy = startY + leafIdx * stepY;
+            leafIdx++;
+            childYs.push(cy);
+            const cn = { ...c, branch: b.branch, x: dir < 0 ? 155 : 1705, y: cy, w: 250, h: 48, level: 2, parent: b.id };
+            nodes.push(cn); byId[cn.id] = cn;
+          });
+          const by = (childYs[0] + childYs[childYs.length - 1]) / 2;
+          const bn = { ...b, x: dir < 0 ? 555 : 1305, y: by, w: 220, h: 56, level: 1, parent: "core" };
+          nodes.push(bn); byId[bn.id] = bn;
+          edges.push({ from: coreNode, to: bn, branch: b.branch });
+          b.children.forEach(c => edges.push({ from: bn, to: byId[c.id], branch: b.branch }));
+        });
+      }
+
+      layoutSide(MM_TREE.left, -1);
+      layoutSide(MM_TREE.right, 1);
+
+      const matchesSearch = (n) => {
+        if (!mmQuery) return true;
+        return `${n.title} ${n.sub} ${n.detail} ${n.route || ""} ${n.owner || ""}`.toLowerCase().includes(mmQuery);
+      };
+
+      let svgHtml = "";
+      edges.forEach(e => {
+        const dimBranch = mmBranch !== "all" && e.branch !== mmBranch;
+        const dimSearch = mmQuery && !matchesSearch(e.to) && !matchesSearch(e.from);
+        const dim = dimBranch || dimSearch;
+        const x1 = e.from.x + (e.to.x > e.from.x ? e.from.w / 2 : -e.from.w / 2);
+        const x2 = e.to.x + (e.to.x > e.from.x ? -e.to.w / 2 : e.to.w / 2);
+        const cx = (x1 + x2) / 2;
+        svgHtml += `<path d="M ${x1} ${e.from.y} C ${cx} ${e.from.y}, ${cx} ${e.to.y}, ${x2} ${e.to.y}" fill="none" stroke="${!dim && (mmBranch !== 'all' || mmQuery) ? 'var(--primary)' : 'var(--border)'}" stroke-width="${dim ? 1.1 : 2.1}" opacity="${dim ? 0.2 : 0.85}" />`;
+      });
+
+      nodes.forEach(n => {
+        const isSel = n.id === mmSelected;
+        const dimBranch = mmBranch !== "all" && n.id !== "core" && n.branch !== mmBranch;
+        const hitSearch = mmQuery && matchesSearch(n);
+        const dimSearch = mmQuery && !hitSearch && n.id !== "core";
+        const dim = dimBranch || dimSearch;
+        const rx = n.x - n.w / 2;
+        const ry = n.y - n.h / 2;
+        const fill = n.level === 0 ? "var(--primary)" : "var(--card)";
+        const stroke = isSel || hitSearch ? "var(--primary)" : "var(--border)";
+        const sw = isSel || hitSearch ? 2.8 : (n.level === 1 ? 1.8 : 1.2);
+        const tc = n.level === 0 ? "var(--primary-foreground)" : "var(--foreground)";
+        const sc = n.level === 0 ? "var(--primary-foreground)" : "var(--muted-foreground)";
+        svgHtml += `
+          <g onclick="mmSelected='${n.id}';renderMindmap()" style="cursor:pointer;opacity:${dim ? 0.2 : 1}">
+            <rect x="${rx}" y="${ry}" width="${n.w}" height="${n.h}" rx="${n.level === 0 ? 14 : 9}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />
+            <text x="${n.x}" y="${n.y - 4}" text-anchor="middle" font-size="${n.level === 0 ? 14 : n.level === 1 ? 13 : 12.5}" font-weight="700" fill="${tc}">${n.title}</text>
+            <text x="${n.x}" y="${n.y + 13}" text-anchor="middle" font-size="11.5" fill="${sc}" opacity="0.88">${n.sub}</text>
+          </g>`;
+      });
+
+      document.getElementById("mindmapSvg").innerHTML = svgHtml;
+
+      const cur = byId[mmSelected] || byId.core;
+      document.getElementById("mmInspector").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <div>
+            <span class="font-bold text-sm">${cur.title}</span>
+            <span class="text-[var(--muted-foreground)] ml-2">${cur.sub}</span>
+            ${cur.route ? `<code class="ml-2 px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--link)]">${cur.route}</code>` : ""}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-semibold">Owner: ${cur.owner}</span>
+            <span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-semibold text-[var(--primary)]">${cur.status}</span>
+          </div>
+        </div>
+        <p class="text-[var(--muted-foreground)] leading-relaxed">${cur.detail}</p>
+      `;
+    }
+
+    // ==================== TAB 2: ROLE MATRIX ====================
+    const ROLES = [
+      { id: "public", label: "Public / Partner", bot: "Tier 1 (Public)", can: ["Home, Team, News, History, Store (Sticker Pack), Partners, Join/Login", "1-tap Continue with Google (captures email) & Partner Quote", "Tier 1 Public Chatbot"], cannot: ["Member Store Kits/Uniforms", "Venues, Hub, or any /crm/* page"] },
+      { id: "member", label: "Teammate", bot: "Tier 1 + 2", can: ["Teammate Hub (Home · Schedule · Pay · Rules · Profile)", "Sensing RSVP, 7 AM SmartPLAY Helper & Slip Upload", "Member Store + auto-saved Uniform Measurements on purchase", "Signed Appendix E Waiver & PayMe/FPS proofs"], cannot: ["Other members' profiles, medical info, or measurements", "Any /crm/* page or ExCo SOPs"] },
+      { id: "coach", label: "Coach (繁中/EN)", bot: "Tier 1 + 2", can: ["4 Bilingual Coach Tabs ONLY (名單 Roster, 托舉分組 Stunts, 時間表 Schedule, 個人設定 Profile)", "Height/weight (+ updated date) & medical notes", "Live Sensing badges + Drag/Drop Stunt Board + Confirm to ExCo", "Guarded Class ↔ Team internal progression"], cannot: ["Member Pay/Rules pages or ExCo Finance / CCSO / Roles", "Trigger late/ditch fines"] },
+      { id: "exco", label: "ExCo / TeamCo / GenSec", bot: "Tier 1–3", can: ["1-tap Hub|Ops phone toggle", "Dashboard, DDL, LCSD Bookings, Actual Attendance, Locker (+/- & Uniform CSV), People, Linear CS Funnel, News CMS, Q&A Bot, Broadcast, CCSO, Flags", "Read-only view of Coach-confirmed stunt groups"], cannot: ["Access /crm/finance/ (Official or Internal Ledgers)", "Edit Roles & Access (President only)"] },
+      { id: "fin", label: "Fin Sec (Jacky)", bot: "Tier 1–3", can: ["All ExCo Ops + Full /crm/finance/ control", "Visual Proof Review & Approve, Custom Invoices", "Two-Ledger Split: Official CCSO Ledger (BOCHK CSV) + Internal Ops (+5% LCSD bonus, handover purge)"], cannot: ["Edit Roles & Access", "Export Internal Ops rows into CCSO CSV"] },
+      { id: "president", label: "President (P)", bot: "Tier 1–3", can: ["Full ExCo Ops + Roles & Access (incl. yearly handover revoke)", "Finance Oversight: View Proofs (read-only) + Internal Ops Ledger + Dual-Control 2nd Check"], cannot: ["Self-approve own store/price edits without 2nd Check"] },
+      { id: "admin", label: "Webmaster / Admin", bot: "Tier 1–3", can: ["Full access across every Public, Hub, Coach, Finance, Roles, Q&A & Governance screen", "Manage Cloudflare D1, Private R2, Free Google Cloud OAuth & hkucheer.com DNS"], cannot: ["Bypass Tier 0 Chatbot privacy blocks or store real PII in static JS"] }
+    ];
+    let activeRole = "exco";
+    function renderRoles() {
+      document.getElementById("roleButtons").innerHTML = ROLES.map(r => `
+        <button onclick="activeRole='${r.id}';renderRoles()" class="px-3 py-1.5 rounded-md border font-semibold cursor-pointer ${
+          r.id === activeRole ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]"
+        }">${r.label}</button>
+      `).join("");
+      const r = ROLES.find(x => x.id === activeRole);
+      document.getElementById("roleDetail").innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <div class="font-bold text-sm">${r.label}</div>
+          <span class="font-semibold text-[var(--primary)]">Chatbot Access: ${r.bot}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div><div class="font-bold text-[var(--success)] mb-1">Can Access &amp; Do</div><ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">${r.can.map(c => `<li>${c}</li>`).join("")}</ul></div>
+          <div><div class="font-bold text-[var(--error)] mb-1">Restricted / Blocked</div><ul class="list-disc pl-4 space-y-1 text-[var(--muted-foreground)]">${r.cannot.map(c => `<li>${c}</li>`).join("")}</ul></div>
+        </div>`;
+    }
+
+    // ==================== TAB 3: GRANULAR LINEAR ROADMAP + DAILY FOCUS ====================
+    const STORAGE_KEY = "hkucheer_launch_subchecks_v2";
+    const STEPS = [
+      {
+        id: "s1", num: 1, day: "Completed", phase: "phase1", owner: "Agent", needsCharlotte: false,
+        title: "Public Website & 60fps Mobile-First Frontend",
+        desc: "All 8 public SEO subpages, 60fps GPU scroll hero, 3-slot mobile header, left slide-in drawer, unified Join/Login page.",
+        subtasks: [
+          { id: "s1_1", text: "60fps GPU scroll hero + 100svh lower-third mobile positioning", done: true },
+          { id: "s1_2", text: "Desktop spread header (Team · News · History | Logo | Store · Partners · Join/Login)", done: true },
+          { id: "s1_3", text: "Mobile 3-slot header (flat ☰ left drawer · centered Crown Logo · Login)", done: true }
+        ]
+      },
+      {
+        id: "s2", num: 2, day: "Completed", phase: "phase1", owner: "Agent", needsCharlotte: false,
+        title: "Teammate Hub, ExCo CRM (Linear CS Funnel) & Bilingual Coach UI",
+        desc: "Mobile bottom bar, card-stacked phone tables, 1-tap Hub|Ops toggle, Two-Ledger Finance, Drive/R2 CCSO, Coach 繁中/EN portal, Uniform Measurements auto-fill.",
+        subtasks: [
+          { id: "s2_1", text: "Sticky mobile bottom bar + auto-stacked card tables (<=760px)", done: true },
+          { id: "s2_2", text: "Bilingual Coach Portal (4 tabs: Roster, Stunts w/ Sensing filter, Schedule, Profile)", done: true },
+          { id: "s2_3", text: "Linear CS Funnel in /crm/growth/ (CHEER-XX, Priority, Due Dates, 6 CS micro-steps, Kanban/List)", done: true },
+          { id: "s2_4", text: "Auto-filled Uniform Measurements on Store uniform order → read-only in /crm/people/ + CSV in /crm/locker/", done: true }
+        ]
+      },
+      {
+        id: "s3", num: 3, day: "Completed", phase: "phase1", owner: "Together", needsCharlotte: false,
+        title: "IG @hkucheerleading Q&A & DM Audit",
+        desc: "Synced real DM & Highlight Q&As into the 14-card Tier 0–3 Q&A database.",
+        subtasks: [
+          { id: "s3_1", text: "Updated Fees ($70 O-Peak / $100 Year-Round + 2-month training cycle pro-rata)", done: true },
+          { id: "s3_2", text: "Added Exchange Student exact-cash fallback & Thu/Sun exam-friendly load (no Level 5)", done: true },
+          { id: "s3_3", text: "Added max ~3 min stunt showcase cap & Welfare Secretary sponsorship routing", done: true }
+        ]
+      },
+      {
+        id: "s4", num: 4, day: "Day 1 · 15 mins", phase: "phase1", owner: "Charlotte", needsCharlotte: true,
+        title: "Swap 6 Flagged Placeholder Photos + Optional Hero Video",
+        desc: "Drop real photos into /Users/tszcching/Documents/GitHub/hkucheer so zero temporary photos go live.",
+        subtasks: [
+          { id: "s4_1", text: "Swap MED-001 (Superpass Dinner 2025 photo)", done: false },
+          { id: "s4_2", text: "Swap MED-006 (2026 Sai Kung Comp 🥈 photo)", done: false },
+          { id: "s4_3", text: "Swap 4 Store photos: Sticker Pack, Sports Tape, Basic Cheer Shoes, Event Skirt", done: false },
+          { id: "s4_4", text: "(Optional) Drop looping hero_loop.mp4 clip for Home hero", done: false }
+        ]
+      },
+      {
+        id: "s5", num: 5, day: "Day 2 · 15 mins", phase: "phase1", owner: "Charlotte", needsCharlotte: true,
+        title: "Fact-Check History (2023–2026) + Clean 2 Stale IG Highlights",
+        desc: "Ensure zero factual clashes between /history/ and Instagram before Winter Intake.",
+        subtasks: [
+          { id: "s5_1", text: "Run quick /grill-me fact check on 2023–2024 History entries", done: false },
+          { id: "s5_2", text: "Run quick /grill-me fact check on 2025–2026 History entries", done: false },
+          { id: "s5_3", text: "Clean up stale IG 'info💭' highlight (old 2023–25 O-Day prices/dates) & 'collab' (2024 only)", done: false }
+        ]
+      },
+      {
+        id: "s6", num: 6, day: "Day 3 · 10 mins", phase: "phase1", owner: "Charlotte", needsCharlotte: true,
+        title: "Create Free Google Cloud OAuth Client ID (Pre-Launch Google Sign-In)",
+        desc: "FREE standard Google Cloud Project (NO paid Workspace Org needed!) for 1-tap Continue with Google.",
+        subtasks: [
+          { id: "s6_1", text: "Create free project 'hkucheer-auth' in console.cloud.google.com", done: false },
+          { id: "s6_2", text: "Configure OAuth Consent Screen: External audience, scopes = openid, email, profile ONLY", done: false },
+          { id: "s6_3", text: "Create OAuth 2.0 Web Client ID & add redirect URI (https://hkucheer.com/api/auth/google/callback)", done: false },
+          { id: "s6_4", text: "Store GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in Cloudflare Workers Secrets", done: false }
+        ]
+      },
+      {
+        id: "s7", num: 7, day: "Day 4 · 20 mins", phase: "phase1", owner: "Together", needsCharlotte: true,
+        title: "Connect hkucheer.com Domain + Live Lead Capture (Soft Launch!)",
+        desc: "Go live with Public Website + real Google Sign-In email capture & Partner quote capture.",
+        subtasks: [
+          { id: "s7_1", text: "Connect custom domain hkucheer.com in Cloudflare Pages/Workers DNS", done: false },
+          { id: "s7_2", text: "Wire Google Sign-In & /join/ Step 1 to live Cloudflare D1 leads table (zero lost leads)", done: false },
+          { id: "s7_3", text: "Wire /partners/ quote form to live D1 + email/WhatsApp alert", done: false },
+          { id: "s7_4", text: "Final iPhone + Desktop smoke test → Share hkucheer.com in IG bio!", done: false }
+        ]
+      },
+      {
+        id: "s8", num: 8, day: "Day 5 · Agent Build", phase: "phase2", owner: "Agent", needsCharlotte: false,
+        title: "Build Phase 2 Backend: Cloudflare D1 + Private R2 + Workers RBAC",
+        desc: "Replace demo fake_data.js with real secured Cloudflare D1 SQL & Private R2 storage.",
+        subtasks: [
+          { id: "s8_1", text: "Create 9 D1 tables (people, uniform_measurements, crm_funnel, sensing, attendance, official_ledger, internal_ops_ledger, qa_knowledge, audit_log)", done: false },
+          { id: "s8_2", text: "Create Private R2 bucket (no public access) + 60-second signed URL endpoint for proofs/waivers/headshots", done: false },
+          { id: "s8_3", text: "Implement signed HttpOnly session cookies + server-side RBAC (403 on unauthorized /api/crm/*)", done: false },
+          { id: "s8_4", text: "Add 6-digit Email OTP fallback for non-Gmail users", done: false }
+        ]
+      },
+      {
+        id: "s9", num: 9, day: "Day 6 · 20 mins", phase: "phase2", owner: "Together", needsCharlotte: true,
+        title: "Read-Only Google Drive Extraction + 1 Shared ExCo Governance Folder",
+        desc: "Pull existing Drive roster/responses into D1 without moving or deleting any Drive files.",
+        subtasks: [
+          { id: "s9_1", text: "Group CCSO working docs into 1 shared 'ExCo Governance' Google Drive folder & paste link in /crm/ccso/", done: false },
+          { id: "s9_2", text: "Confirm which Drive sheets/forms to import read-only into D1", done: false },
+          { id: "s9_3", text: "Import active members + past/inactive members as archive records (no login accounts for inactive)", done: false }
+        ]
+      },
+      {
+        id: "s10", num: 10, day: "Day 7 · Launch Gate", phase: "phase2", owner: "Together", needsCharlotte: false,
+        title: "Security, PDPO & Handover Stress-Test → Full Live Hub & CRM",
+        desc: "Final cybersecurity verification before opening Hub & CRM to all teammates, Coach & ExCo.",
+        subtasks: [
+          { id: "s10_1", text: "Verify General ExCo gets 403 on /api/crm/finance & Internal Ops rows never appear in CCSO CSV", done: false },
+          { id: "s10_2", text: "Verify Tier 0 Chatbot guardrails block PII/medical/passwords/petty cash", done: false },
+          { id: "s10_3", text: "Test yearly handover 'Transfer President / Revoke Old ExCo' flow", done: false },
+          { id: "s10_4", text: "Onboard Coach (繁中/EN) & ExCo onto phone bottom-bar CRM → Full Live Launch!", done: false }
+        ]
+      }
+    ];
+
+    let currentFilter = "all";
+    let savedSub = {};
+    try { savedSub = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
+
+    function isSubDone(sub) { return savedSub[sub.id] !== undefined ? savedSub[sub.id] : sub.done; }
+    function isStepDone(step) { return step.subtasks.every(isSubDone); }
+    function toggleSub(subId, defVal) {
+      savedSub[subId] = !(savedSub[subId] !== undefined ? savedSub[subId] : defVal);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedSub)); } catch {}
+      renderLaunch();
+    }
+    function resetChecks() {
+      savedSub = {};
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      renderLaunch();
+    }
+    function setFilter(f) { currentFilter = f; renderLaunch(); }
+
+    function renderLaunch() {
+      const allSubs = STEPS.flatMap(s => s.subtasks.map(sub => ({ ...sub, step: s })));
+      const doneSubs = allSubs.filter(isSubDone).length;
+      const doneSteps = STEPS.filter(isStepDone).length;
+      document.getElementById("topProgress").textContent = `${doneSubs} / ${allSubs.length} tasks`;
+      document.getElementById("progressText").textContent = `${doneSubs} / ${allSubs.length} Sub-tasks (${doneSteps}/10 steps)`;
+      document.getElementById("progressBar").style.width = `${Math.round((doneSubs / allSubs.length) * 100)}%`;
+
+      // Daily Focus Banner: auto-pick next 3 unchecked tasks needing Charlotte!
+      const nextCharTasks = allSubs.filter(x => x.step.needsCharlotte && !isSubDone(x)).slice(0, 3);
+      document.getElementById("dailyFocusCard").innerHTML = nextCharTasks.length
+        ? `<div class="flex flex-wrap items-center justify-between gap-2">
+             <div>
+               <span class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Today's Flagged Focus (Next 3 Quick Wins for Charlotte)</span>
+               <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Tick these off as you go — this box automatically updates with your next day's tasks.</div>
+             </div>
+             <span class="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)]">${nextCharTasks[0].step.day}</span>
+           </div>
+           <div class="space-y-1.5 pt-1">
+             ${nextCharTasks.map(t => `
+               <label class="flex items-start gap-2 text-xs cursor-pointer p-2 rounded bg-[var(--background)] border border-[var(--border)]">
+                 <input type="checkbox" onchange="toggleSub('${t.id}',${t.done})" class="mt-0.5 accent-[var(--primary)] cursor-pointer" />
+                 <span><strong class="text-[var(--primary)]">Step ${t.step.num}:</strong> ${t.text}</span>
+               </label>
+             `).join("")}
+           </div>`
+        : `<div class="text-xs font-bold text-[var(--success)]">All Charlotte tasks complete! Ready for Agent Phase 2 build &amp; final launch.</div>`;
+
+      document.querySelectorAll(".flt-btn").forEach(btn => {
+        const active = btn.dataset.f === currentFilter;
+        btn.className = `flt-btn px-3 py-1.5 rounded-md border text-xs font-medium cursor-pointer ${
+          active ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]"
+        }`;
+      });
+
+      const list = STEPS.filter(s => {
+        if (currentFilter === "charlotte") return s.needsCharlotte;
+        if (currentFilter === "phase1") return s.phase === "phase1";
+        if (currentFilter === "phase2") return s.phase === "phase2";
+        if (currentFilter === "todo") return !isStepDone(s);
+        return true;
+      });
+
+      document.getElementById("stepsList").innerHTML = list.map(s => {
+        const done = isStepDone(s);
+        const subDoneCount = s.subtasks.filter(isSubDone).length;
+        const phaseLabel = s.phase === "phase1" ? "Phase 1 · Pre-Launch" : "Phase 2 · Backend";
+        const ownerColor = s.owner === "Charlotte" ? "text-[var(--warning)]" : s.owner === "Together" ? "text-[var(--link)]" : "text-[var(--muted-foreground)]";
+        return `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 ${done ? "opacity-75" : ""}">
+            <div class="flex flex-wrap items-center gap-2 text-xs mb-1">
+              <span class="font-mono font-bold text-[var(--primary)]">Step ${s.num}</span>
+              <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-semibold">${s.day}</span>
+              <span class="text-[var(--muted-foreground)]">${phaseLabel}</span>
+              <span class="text-[var(--muted-foreground)]">·</span>
+              <span class="font-semibold ${ownerColor}">Owner: ${s.owner}</span>
+              <span class="ml-auto font-mono font-semibold ${done ? "text-[var(--success)]" : "text-[var(--warning)]"}">${subDoneCount}/${s.subtasks.length} ${done ? "Done" : "Open"}</span>
+            </div>
+            <div class="font-semibold text-sm ${done ? "line-through text-[var(--muted-foreground)]" : ""}">${s.title}</div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1 mb-3">${s.desc}</p>
+            <div class="space-y-1.5 pl-1 border-t border-[var(--border)] pt-2.5">
+              ${s.subtasks.map(sub => {
+                const sd = isSubDone(sub);
+                return `
+                  <label class="flex items-start gap-2.5 text-xs cursor-pointer py-0.5">
+                    <input type="checkbox" ${sd ? "checked" : ""} onchange="toggleSub('${sub.id}',${sub.done})" class="mt-0.5 accent-[var(--primary)] cursor-pointer" />
+                    <span class="${sd ? "line-through text-[var(--muted-foreground)]" : "text-[var(--foreground)]"}">${sub.text}</span>
+                  </label>`;
+              }).join("")}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    setMainTab("mindmap");
+    setTimeout(fitMindmap, 30);
+    renderRoles();
+    renderLaunch();
+  </script>
+</body>
+</html>

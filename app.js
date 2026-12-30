@@ -116,7 +116,8 @@ const ROLE_TABS = {
     { id: "crm_public_cms", label: "Public Site & News", group: "All Ops" },
     { id: "crm_qa", label: "Q&A Bot & Guardrails", group: "All Ops" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "All Ops" },
-    { id: "crm_coach", label: "Coach-Only Roster", group: "All Ops" }
+    { id: "crm_coach", label: "Coach-Only Roster", group: "All Ops" },
+    { id: "crm_dev", label: "Webmaster Dev Hub (Charlotte Only)", group: "Webmaster Only" }
   ]
 };
 
@@ -202,7 +203,8 @@ const ALL_ROUTES = {
   crm_coach: "/crm/coach/",
   crm_coach_stunts: "/crm/coach/stunts/",
   crm_coach_cal: "/crm/coach/schedule/",
-  crm_coach_profile: "/crm/coach/profile/"
+  crm_coach_profile: "/crm/coach/profile/",
+  crm_dev: "/crm/dev/"
 };
 
 function syncUrlForTab(id) {
@@ -507,6 +509,7 @@ function render() {
     crm_coach_stunts: viewCrmCoachStunts,
     crm_coach_cal: viewCrmCoachCal,
     crm_coach_profile: viewCrmCoachProfile,
+    crm_dev: viewCrmDev,
     crm_ccso: viewCrmCcso,
     crm_audit: viewCrmAudit
   };
@@ -3880,6 +3883,27 @@ function viewCrmAttendance() {
             </div>
           </div>`;
       }).join("")}
+    </div>
+  `;
+}
+
+function viewCrmDev() {
+  if (state.role !== "admin") {
+    return `<div class="card"><h2>Restricted — Webmaster (Charlotte) Only</h2><p class="muted">This Developer &amp; Architecture Command Hub is strictly restricted to the Webmaster (<code>admin</code>) account.</p></div>`;
+  }
+  return `
+    <div class="card" style="padding:14px 16px;margin-bottom:14px">
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div>
+          <span class="pill pill-red">WEBMASTER ONLY · CHARLOTTE</span>
+          <h2 style="margin:6px 0 2px">Developer GI Command Hub</h2>
+          <span class="muted" style="font-size:12.5px">Live interactive System Mindmap (42 nodes, Fit/Zoom), CRM &amp; Role Flows, and Granular 35-Task Linear Launch Roadmap.</span>
+        </div>
+        <a class="btn btn-primary btn-sm" href="dev_hub.html" target="_blank" rel="noopener" style="text-decoration:none">Open Fullscreen ↗</a>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <iframe src="dev_hub.html" title="HKU Cheer Webmaster Dev Hub" style="width:100%;height:82vh;min-height:680px;border:none;display:block;background:#f8fafc"></iframe>
     </div>
   `;
 }
