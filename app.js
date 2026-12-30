@@ -1767,7 +1767,7 @@ function viewMemberDash() {
     </div>
 
     <div class="grid grid-2" style="margin-bottom:18px">
-      <div class="card">
+      <div class="card ${hasPaidSeason ? 'bento-teal' : 'bento-rose'}">
         ${hasPaidSeason ? `
           <div class="row-actions" style="justify-content:space-between;margin-bottom:6px">
             <h3 style="margin:0">Next Confirmed Training</h3>
@@ -1797,7 +1797,7 @@ function viewMemberDash() {
           <button class="btn btn-primary btn-sm" onclick="setTab('member_pay')">Settle Season Fee in Easy Pay →</button>
         `}
       </div>
-      <div class="card">
+      <div class="card bento-amber">
         <span class="pill pill-gold">🏆 Comp Countdown</span>
         <h3 style="margin-top:8px">2027 HK Cheerleading Championships</h3>
         <div class="kpi-val" style="font-size:24px;color:var(--primary)">108 Days to Go</div>
@@ -1806,7 +1806,7 @@ function viewMemberDash() {
     </div>
 
     <div class="grid grid-2">
-      <div class="card" style="padding:22px">
+      <div class="card bento-pink" style="padding:22px">
         <div class="row-actions" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px">
           <div>
             <h3 style="margin:0;font-size:18px">New Skill Alert</h3>
@@ -1832,7 +1832,7 @@ function viewMemberDash() {
         </div>
       </div>
 
-      <div class="card" style="padding:22px">
+      <div class="card bento-emerald" style="padding:22px">
         <div class="row-actions" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px">
           <div>
             <h3 style="margin:0;font-size:18px">Highest Attendance</h3>
@@ -1857,7 +1857,7 @@ function viewMemberDash() {
                 <strong style="color:var(--primary);font-size:14px">${a.sessions} sessions</strong>
               </div>
               <div style="height:6px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;margin-bottom:5px">
-                <div style="height:100%;width:${pct}%;background:${idx === 0 ? "var(--primary)" : "#ffffff"};border-radius:999px"></div>
+                <div class="${idx === 0 ? 'bento-progress' : ''}" style="height:100%;width:${pct}%;background:${idx === 0 ? 'var(--primary)' : 'rgba(255,255,255,0.55)'};border-radius:999px"></div>
               </div>
               <div class="muted" style="font-size:11.5px">${a.streak}</div>
             </div>`;
@@ -1866,7 +1866,7 @@ function viewMemberDash() {
       </div>
     </div>
 
-    <div class="card" style="margin-top:18px">
+    <div class="card bento-rose" style="margin-top:18px">
       <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px">
         <div>
           <span class="pill pill-red">🏟️ 7:00 AM SmartPLAY Helper</span>
@@ -1890,10 +1890,10 @@ function viewMemberDash() {
       </div>
     </div>
 
-    <div class="card" style="margin-top:18px">
+    <div class="card bento-violet" style="margin-top:18px">
       <div class="row-actions" style="justify-content:space-between">
         <div>
-          <span class="pill pill-blue">🎥 Shared Video Album</span>
+          <span class="pill pill-purple">🎥 Shared Video Album</span>
           <h3 style="margin:6px 0 2px">${state.db.sharedAlbum.name}</h3>
           <div class="muted">Owner: <strong>${state.db.sharedAlbum.owner}</strong> · ${state.db.sharedAlbum.platform}</div>
         </div>
@@ -3066,7 +3066,7 @@ function viewCrmDash() {
   ];
 
   return `
-    <div class="card card-dark" style="margin-bottom:18px">
+    <div class="card bento-aurora" style="margin-bottom:18px">
       <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
         <div>
           <h2 style="margin:0 0 4px;color:#fff">ExCo Ops Dashboard</h2>

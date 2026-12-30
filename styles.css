@@ -2381,3 +2381,115 @@ html { scroll-behavior: smooth; }
   .v4-marquee-track { animation: none !important; }
   .v4-flip-inner { transition: none !important; }
 }
+
+/* === v5 Dark-Mode Luminous Bento UI — Teammate Hub Only (Linear / Raycast / VisionOS Feel) === */
+body.is-hub {
+  background:
+    radial-gradient(ellipse 60% 300px at 15% 0%, rgba(244, 63, 94, 0.14), transparent 65%),
+    radial-gradient(ellipse 50% 280px at 55% 0%, rgba(245, 158, 11, 0.10), transparent 65%),
+    radial-gradient(ellipse 55% 300px at 90% 0%, rgba(20, 184, 166, 0.12), transparent 65%),
+    #07080d !important;
+  color: #f4f4f5;
+  font-size: 13.5px;
+}
+body.is-hub .sidebar {
+  background: rgba(11, 13, 20, 0.88) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+body.is-hub .side-btn.active {
+  background: linear-gradient(135deg, #f43f5e 0%, #f59e0b 100%) !important;
+  color: #ffffff !important;
+  border-radius: 12px !important;
+  box-shadow: 0 6px 20px rgba(244, 63, 94, 0.35) !important;
+}
+body.is-hub .card {
+  border-radius: 16px !important;
+  background: rgba(17, 19, 28, 0.84) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+body.is-hub .card h2, body.is-hub .card h3 {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+body.is-hub .card h2 {
+  font-size: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 10px;
+}
+
+/* Aurora Hero Bento Card */
+body.is-hub .bento-aurora {
+  background:
+    linear-gradient(125deg, rgba(244, 63, 94, 0.16) 0%, rgba(245, 158, 11, 0.14) 50%, rgba(20, 184, 166, 0.16) 100%),
+    rgba(17, 19, 28, 0.88) !important;
+  border: 1px solid rgba(251, 113, 133, 0.36) !important;
+  box-shadow: 0 16px 40px rgba(244, 63, 94, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Color-Coded Translucent Neon Bento Domains (15% fill + 35% hairline border) */
+body.is-hub .bento-rose {
+  background: linear-gradient(155deg, rgba(244, 63, 94, 0.15), rgba(17, 19, 28, 0.88) 72%) !important;
+  border: 1px solid rgba(251, 113, 133, 0.35) !important;
+}
+body.is-hub .bento-teal {
+  background: linear-gradient(155deg, rgba(20, 184, 166, 0.15), rgba(17, 19, 28, 0.88) 72%) !important;
+  border: 1px solid rgba(45, 212, 191, 0.35) !important;
+}
+body.is-hub .bento-amber {
+  background: linear-gradient(155deg, rgba(245, 158, 11, 0.15), rgba(17, 19, 28, 0.88) 72%) !important;
+  border: 1px solid rgba(251, 191, 36, 0.35) !important;
+}
+body.is-hub .bento-pink {
+  background: linear-gradient(155deg, rgba(236, 72, 153, 0.15), rgba(17, 19, 28, 0.88) 72%) !important;
+  border: 1px solid rgba(244, 114, 182, 0.35) !important;
+}
+body.is-hub .bento-emerald {
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.15), rgba(17, 19, 28, 0.88) 72%) !important;
+  border: 1px solid rgba(52, 211, 153, 0.35) !important;
+}
+body.is-hub .bento-violet {
+  background: linear-gradient(155deg, rgba(139, 92, 246, 0.15), rgba(17, 19, 28, 0.88) 72%) !important;
+  border: 1px solid rgba(167, 139, 250, 0.35) !important;
+}
+
+/* Luminous Tinted Pill Badges inside Hub */
+body.is-hub .pill { border-radius: 999px; font-weight: 700; font-size: 11px; padding: 3px 10px; }
+body.is-hub .pill-red { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.38); }
+body.is-hub .pill-green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.38); }
+body.is-hub .pill-amber, body.is-hub .pill-gold { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.38); }
+body.is-hub .pill-blue { background: rgba(20, 184, 166, 0.18); color: #5eead4; border: 1px solid rgba(45, 212, 191, 0.38); }
+body.is-hub .pill-purple { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.38); }
+
+/* Luminous Glass Subcards & Multi-Stop Progress Bar */
+body.is-hub .hub-subcard {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px !important;
+}
+body.is-hub .bento-progress {
+  background: linear-gradient(90deg, #f43f5e 0%, #f59e0b 52%, #14b8a6 100%) !important;
+}
+body.is-hub .kpi-val {
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+body.is-hub .mob-bottom-bar {
+  background: rgba(11, 13, 20, 0.86) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+body.is-hub .mob-bt-btn.active {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.25), rgba(245, 158, 11, 0.18)) !important;
+  color: #ffffff !important;
+}
+body.is-hub .mob-bt-btn.active::before {
+  background: linear-gradient(90deg, #f43f5e, #f59e0b, #14b8a6) !important;
+}
