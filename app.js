@@ -521,7 +521,7 @@ function viewPublicHome() {
     <section class="hc-hero-stage" id="hcHeroStage">
       <div class="hc-hero-sticky">
         <div class="hc-hero-bg"></div>
-        <video class="hc-hero-video" autoplay muted playsinline preload="auto" poster="hero.jpg" onended="this.classList.add('is-ended')" onerror="this.classList.add('is-ended')">
+        <video class="hc-hero-video" muted playsinline preload="auto" onended="handleHeroVideoEnded(this)" onerror="handleHeroVideoFallback(this)">
           <source src="media/2026_hk_champs/hkucheer_hero_intro_6s.mp4" type="video/mp4" />
         </video>
         <div class="hc-hero-scrim"></div>
@@ -5374,6 +5374,45 @@ window.completeGooglePreview = (e, mode) => {
   }, 40);
 };
 
+window.handleHeroVideoEnded = (vid) => {
+  vid.classList.add("is-ended");
+  setTimeout(() => {
+    const st = document.getElementById("hcHeroStage");
+    if (st) st.classList.add("is-photo-ready");
+  }, 650);
+};
+
+window.handleHeroVideoFallback = (vid) => {
+  vid.classList.add("is-ended");
+  const st = document.getElementById("hcHeroStage");
+  if (st) st.classList.add("is-photo-ready");
+};
+
+let _heroStartTimer = null;
+let _heroRampTimer = null;
+function initHeroVideoAutoplayGuard() {
+  const vid = document.querySelector("#hcHeroStage .hc-hero-video");
+  if (!vid) return;
+  clearTimeout(_heroStartTimer);
+  clearTimeout(_heroRampTimer);
+  vid.pause();
+  try { vid.currentTime = 0; } catch (e) {}
+  _heroStartTimer = setTimeout(() => {
+    if (!document.body.contains(vid)) return;
+    vid.defaultPlaybackRate = 0.2;
+    vid.playbackRate = 0.2;
+    const p = vid.play && vid.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => handleHeroVideoFallback(vid));
+    }
+    _heroRampTimer = setTimeout(() => {
+      if (!document.body.contains(vid)) return;
+      vid.defaultPlaybackRate = 0.82;
+      vid.playbackRate = 0.82;
+    }, 500);
+  }, 500);
+}
+
 let _heroRaf = 0;
 function updateHeroScroll() {
   const stage = document.getElementById("hcHeroStage");
@@ -5387,7 +5426,8 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 
 const _origRender = render;
-render = function () { _origRender(); enhanceMobileTables(); renderBotWidget(); updateHeroScroll(); };
+render = function () { _origRender(); enhanceMobileTables(); renderBotWidget(); updateHeroScroll(); initHeroVideoAutoplayGuard(); };
 enhanceMobileTables();
 renderBotWidget();
 updateHeroScroll();
+initHeroVideoAutoplayGuard();

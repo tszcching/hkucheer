@@ -982,9 +982,13 @@ html, body { max-width: 100%; overflow-x: clip; }
   position: absolute;
   inset: 0;
   background: url("/hero.jpg") center 25% / cover no-repeat;
+  opacity: 0;
   transform: scale(1) translateZ(0);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  transition: opacity 1.15s ease-out, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.hc-hero-stage.is-photo-ready .hc-hero-bg {
+  opacity: 1;
 }
 .hc-hero-stage.is-revealed .hc-hero-bg {
   transform: scale(1.045) translateZ(0);
@@ -999,7 +1003,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   pointer-events: none;
   z-index: 1;
   opacity: 1;
-  transition: opacity 0.9s ease;
+  transition: opacity 0.85s ease;
   will-change: opacity;
 }
 .hc-hero-video.is-ended {
