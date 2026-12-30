@@ -15,8 +15,9 @@
     - [ ] Clean up stale IG Highlights on Instagram (`info💭` still mixes 2023–2025 O-Day fees/dates/Booth #6; `collab` only shows 2024 promos).
     - [ ] Swap the 6 flagged placeholder photos (`MED-001` Superpass 2025, `MED-006` Sai Kung Comp, Sticker Pack, Sports Tape, Basic Cheer Shoes, Event Skirt) + optional `hero_loop.mp4`.
     - [ ] Fact-check **History (2023–2026)** entries via `/grill-me`.
+    - [ ] **Create Free Google Cloud OAuth Client ID (Pre-Launch):** Free standard Google Cloud Project (`openid email profile` scope, no paid Workspace Org needed) so 1-tap **Continue with Google** immediately captures verified `email + full_name` into D1 on Day 1.
     - [ ] Connect `hkucheer.com` custom domain in Cloudflare.
-    - [ ] Wire `/join/` (Step 1 lead capture) and `/partners/` quote form to a live backend endpoint (Cloudflare Worker + D1 or webhook) so zero real Winter Intake leads are lost.
+    - [ ] Wire Google Sign-In, `/join/` (Step 1 lead capture), and `/partners/` quote form to a live Cloudflare Worker + D1 endpoint so zero real Winter Intake leads are lost.
     - [ ] Keep `/hub/` and `/crm/` clearly marked as **ExCo/Member Preview** (or behind Phase 2) until real auth + DB are live — **NEVER put real member PII/waivers/payments into static `fake_data.js`**.
 
 - **Phase 2 — Live Teammate Hub & ExCo Ops CRM (FLAGGED QUEUE — Target: Mid-Jan 2027, before Sem 2)**
@@ -26,6 +27,7 @@
   - [ ] **Google Drive Read-Only Extraction:** Pull existing member/form/response data from messy Drive into D1 (keep inactive/past members as archive records with no login accounts; never move/delete Drive files).
   - [ ] **CCSO Working Docs:** Link `/crm/ccso/` to 1 shared `ExCo Governance` Google Drive folder for 1-step annual handover.
   - [ ] **Security & PDPO Audit:** Verify `403 Forbidden` on all `/api/crm/*` routes for non-ExCo, verify Tier 0 Chatbot guardrails, and test `Transfer President / Revoke Old ExCo` handover flow.
+  - [ ] **Uniform Measurements (Phase 2 D1 Persistence):** CRM UI & CSV export are built (`/crm/people/` Edit modal + `/crm/locker/` CSV export); wire `uniform_measurements` columns to D1 + add optional direct member-submission link (`/hub/measurements/`) when an order window opens.
   - [ ] **Future Backlog:** PWA install banner (`manifest.json`), S&C / Rugby 7s coaching plans & homework tracker.
 
 ---

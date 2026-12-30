@@ -2172,12 +2172,15 @@ function viewMemberShop() {
 window.openProductModal = (itemId) => {
   const item = state.db.shopItems.find(x => x.id === itemId);
   if (!item) return;
+  const isUniform = /uniform/i.test(item.name || "");
+  const m = currentMember();
+  const meas = (m && m.measurements) || {};
   showModal(`
     <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
       <span class="pill pill-red">${item.tag}</span>
       <button class="btn btn-sm" onclick="closeModal()">✕</button>
     </div>
-    <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" style="width:100%;height:200px;object-fit:cover;border-radius:10px;margin-bottom:12px" />
+    <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" style="width:100%;height:190px;object-fit:cover;border-radius:10px;margin-bottom:12px" />
     <h2 style="margin:0 0 4px">${item.name}</h2>
     <div class="kpi-val" style="font-size:22px;margin-bottom:10px">HK$${item.priceHkd}</div>
     <div class="notice" style="margin-bottom:10px"><strong>👥 Who Can Buy:</strong> ${item.whoCanBuy || "Active HKU Cheer Members"}</div>
@@ -2192,6 +2195,25 @@ window.openProductModal = (itemId) => {
         }).join("")}
       </select>
     </div>
+    ${isUniform ? `
+      <div style="border-top:1px solid var(--border);margin:12px 0;padding-top:12px">
+        <div class="row-actions" style="justify-content:space-between;margin-bottom:6px">
+          <strong style="font-size:13px">📏 Uniform Measurements (Auto-Saved to Admin Sizing Sheet)</strong>
+          <span class="muted" style="font-size:11px">${meas.updatedAt ? `Last updated: ${meas.updatedAt}` : "First time — please fill in"}</span>
+        </div>
+        <div class="grid grid-2" style="gap:8px">
+          <div class="form-group" style="margin-bottom:6px"><label style="font-size:11.5px">Chest / Bust (cm) *</label><input id="uChest" value="${meas.chestCm || ""}" placeholder="e.g. 88" /></div>
+          <div class="form-group" style="margin-bottom:6px"><label style="font-size:11.5px">Waist (cm) *</label><input id="uWaist" value="${meas.waistCm || ""}" placeholder="e.g. 70" /></div>
+          <div class="form-group" style="margin-bottom:6px"><label style="font-size:11.5px">Hip (cm) *</label><input id="uHip" value="${meas.hipCm || ""}" placeholder="e.g. 92" /></div>
+          <div class="form-group" style="margin-bottom:6px"><label style="font-size:11.5px">Torso / Girth (cm) *</label><input id="uGirth" value="${meas.girthCm || ""}" placeholder="e.g. 148" /></div>
+        </div>
+        <div class="grid grid-3" style="gap:8px">
+          <div class="form-group" style="margin-bottom:4px"><label style="font-size:11.5px">Shoe (EU)</label><input id="uShoe" value="${meas.shoeEu || ""}" placeholder="e.g. 39" /></div>
+          <div class="form-group" style="margin-bottom:4px"><label style="font-size:11.5px">Top Size</label><input id="uTop" value="${meas.topSize || ""}" placeholder="XS–XL" /></div>
+          <div class="form-group" style="margin-bottom:4px"><label style="font-size:11.5px">Skirt/Shorts Size</label><input id="uBottom" value="${meas.bottomSize || ""}" placeholder="XS–XL" /></div>
+        </div>
+      </div>
+    ` : ""}
     <div class="row-actions" style="justify-content:flex-end;margin-top:14px">
       <button class="btn btn-sm" onclick="closeModal()">Cancel</button>
       <button class="btn btn-primary btn-sm" onclick="addProductToCart('${item.id}')">Add to Cart (HK$${item.priceHkd})</button>
@@ -2240,9 +2262,30 @@ window.openBundleModal = (bundleId) => {
 window.addProductToCart = (itemId) => {
   const item = state.db.shopItems.find(x => x.id === itemId);
   const size = document.getElementById("prodSize")?.value || item.size;
+  if (/uniform/i.test(item.name || "")) {
+    const chestCm = document.getElementById("uChest")?.value.trim() || "";
+    const waistCm = document.getElementById("uWaist")?.value.trim() || "";
+    const hipCm = document.getElementById("uHip")?.value.trim() || "";
+    const girthCm = document.getElementById("uGirth")?.value.trim() || "";
+    const shoeEu = document.getElementById("uShoe")?.value.trim() || "";
+    const topSize = document.getElementById("uTop")?.value.trim() || size;
+    const bottomSize = document.getElementById("uBottom")?.value.trim() || size;
+    if (!chestCm || !waistCm || !hipCm) {
+      toast("Please fill in Chest, Waist & Hip measurements before ordering uniform.");
+      return;
+    }
+    const m = currentMember();
+    if (m) {
+      m.measurements = {
+        chestCm, waistCm, hipCm, girthCm, shoeEu, topSize, bottomSize,
+        updatedAt: new Date().toISOString().slice(0, 10)
+      };
+      logAudit(m.name, `Submitted uniform measurements via Store order (Chest ${chestCm} / Waist ${waistCm} / Hip ${hipCm})`, "Stock");
+    }
+  }
   state.cart.push({ id: "C-" + Date.now(), itemId: item.id, name: item.name, size, priceHkd: item.priceHkd });
   closeModal();
-  toast(`Added ${item.name} (${size}) to Cart! 🛒`);
+  toast(`Added ${item.name} (${size}) to Cart! 🛒${/uniform/i.test(item.name || "") ? " Measurements auto-saved." : ""}`);
   render();
 };
 
@@ -2505,7 +2548,10 @@ function viewCrmShopOrders() {
           <h2 style="margin:0">Locker Storage, Inventory &amp; Store Catalog</h2>
           <span class="muted">Filter by item type or storage location. Every <strong>-/+</strong> adjustment requires a reason; store/price edits require a <strong>Second Check</strong> (even when edited by P).</span>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="openEditStoreItemModal(null)">+ Add Item / Storage Entry</button>
+        <div class="row-actions" style="gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="exportUniformMeasurementsCsv()">📏 Export Uniform Measurements CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="openEditStoreItemModal(null)">+ Add Item / Storage Entry</button>
+        </div>
       </div>
       <div class="row-actions" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
         <strong style="font-size:12px;color:var(--muted)">Type:</strong>
@@ -2993,6 +3039,18 @@ function viewCrmPeople() {
               <label>Medical Notes / Allergies (Coach &amp; ExCo Safety)</label>
               <input id="epMed" class="search-input" style="width:100%" value="${ep.medicalInfo || ""}" placeholder="e.g. Asthma, ankle sprain, none" />
             </div>
+            <div style="border-top:1px solid var(--border);margin:14px 0 10px;padding-top:12px">
+              <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
+                <strong style="font-size:13px">📏 Uniform Measurements (Auto-Filled on Uniform Purchase)</strong>
+                <span class="muted" style="font-size:11.5px">Updated: ${(ep.measurements && ep.measurements.updatedAt) || "Not submitted yet"}</span>
+              </div>
+              ${ep.measurements && ep.measurements.updatedAt ? `
+                <div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:12.5px;line-height:1.7">
+                  <strong>Chest/Bust:</strong> ${ep.measurements.chestCm || "—"} cm · <strong>Waist:</strong> ${ep.measurements.waistCm || "—"} cm · <strong>Hip:</strong> ${ep.measurements.hipCm || "—"} cm · <strong>Girth:</strong> ${ep.measurements.girthCm || "—"} cm<br/>
+                  <strong>Shoe (EU):</strong> ${ep.measurements.shoeEu || "—"} · <strong>Top:</strong> ${ep.measurements.topSize || "—"} · <strong>Bottom:</strong> ${ep.measurements.bottomSize || "—"}
+                </div>
+              ` : `<div class="muted" style="font-size:12.5px;padding:8px 10px;border-radius:8px;background:var(--bg)">No uniform measurements on file yet — auto-populates with updated date when ${ep.name} purchases/rents a Competition Uniform in Store.</div>`}
+            </div>
             ${ep.isUnder18 ? `
               <div class="form-group">
                 <label>Under-18 Parent Consent</label>
@@ -3075,12 +3133,44 @@ window.saveEditPerson = (id) => {
   if (emergEl) p.emergencyContact = emergEl.value.trim() || "TBD";
   const medEl = document.getElementById("epMed");
   if (medEl) p.medicalInfo = medEl.value.trim() || "None";
+  const chestVal = document.getElementById("epChest")?.value.trim() || "";
+  const waistVal = document.getElementById("epWaist")?.value.trim() || "";
+  const hipVal = document.getElementById("epHip")?.value.trim() || "";
+  const girthVal = document.getElementById("epGirth")?.value.trim() || "";
+  const shoeVal = document.getElementById("epShoe")?.value.trim() || "";
+  const topVal = document.getElementById("epTop")?.value.trim() || "";
+  const bottomVal = document.getElementById("epBottom")?.value.trim() || "";
+  if (chestVal || waistVal || hipVal || girthVal || shoeVal || topVal || bottomVal) {
+    p.measurements = {
+      chestCm: chestVal, waistCm: waistVal, hipCm: hipVal, girthCm: girthVal,
+      shoeEu: shoeVal, topSize: topVal, bottomSize: bottomVal,
+      updatedAt: new Date().toISOString().slice(0, 10)
+    };
+  }
   const cEl = document.getElementById("epConsent");
   if (cEl) p.parentConsent = cEl.value;
   state.editPersonId = null;
-  logAudit(state.userName || state.role, `Updated profile for ${p.name} (${p.group}, ${p.stuntRoles.join("/")}, ${p.status})`);
+  logAudit(state.userName || state.role, `Updated profile & measurements for ${p.name} (${p.group}, ${p.stuntRoles.join("/")}, ${p.status})`);
   toast(`Saved changes for ${p.name}!`);
   render();
+};
+
+window.exportUniformMeasurementsCsv = () => {
+  const rows = [
+    ["Name", "HKU_UID", "Group", "StuntRole", "Chest_cm", "Waist_cm", "Hip_cm", "Girth_cm", "Shoe_EU", "Top_Size", "Bottom_Size", "UpdatedAt"],
+    ...state.db.people.map(p => {
+      const m = p.measurements || {};
+      return [p.name, p.hkuUid || "", p.group || "", p.stuntRole || "", m.chestCm || "", m.waistCm || "", m.hipCm || "", m.girthCm || "", m.shoeEu || "", m.topSize || "", m.bottomSize || "", m.updatedAt || ""];
+    })
+  ];
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "hku_cheer_uniform_measurements.csv";
+  a.click();
+  logAudit(state.userName || state.role, "Exported Internal Uniform Measurements CSV", "Stock");
+  toast("Exported Uniform Measurements CSV!");
 };
 window.quickAddMember = () => {
   const name = prompt("Fake member full name (e.g. Sam Lau):");
