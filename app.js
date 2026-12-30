@@ -5397,20 +5397,24 @@ function initHeroVideoAutoplayGuard() {
   clearTimeout(_heroRampTimer);
   vid.pause();
   try { vid.currentTime = 0; } catch (e) {}
-  _heroStartTimer = setTimeout(() => {
-    if (!document.body.contains(vid)) return;
-    vid.defaultPlaybackRate = 0.2;
-    vid.playbackRate = 0.2;
-    const p = vid.play && vid.play();
-    if (p && typeof p.catch === "function") {
-      p.catch(() => handleHeroVideoFallback(vid));
-    }
-    _heroRampTimer = setTimeout(() => {
+  const startSmooth = () => {
+    _heroStartTimer = setTimeout(() => {
       if (!document.body.contains(vid)) return;
-      vid.defaultPlaybackRate = 0.8;
-      vid.playbackRate = 0.8;
-    }, 500);
-  }, 700);
+      vid.defaultPlaybackRate = 1.0;
+      vid.playbackRate = 1.0;
+      vid.classList.add("is-playing");
+      const p = vid.play && vid.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => handleHeroVideoFallback(vid));
+      }
+    }, 550);
+  };
+  if (vid.readyState >= 3) {
+    startSmooth();
+  } else {
+    vid.addEventListener("canplay", startSmooth, { once: true });
+    vid.load();
+  }
 }
 
 let _heroRaf = 0;
