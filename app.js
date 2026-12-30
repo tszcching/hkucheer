@@ -738,15 +738,20 @@ function viewPublicNews() {
       ` : ""}
 
       ${rest.length ? `
-        <div class="grid grid-2" style="gap:24px;margin-bottom:44px">
+        <div class="ed-news-list">
           ${rest.map((n, idx) => `
-            <article style="border-top:1px solid rgba(255,255,255,0.14);padding-top:18px">
-              <div style="aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#14141a;margin-bottom:14px">
-                <img src="${imgs[idx + 1] || 'booth.jpg'}" alt="${n.title}" style="width:100%;height:100%;object-fit:cover;display:block" />
+            <article class="ed-news-row">
+              <div class="ed-news-meta">
+                <strong>${n.tag}</strong>
+                <span>${n.date}</span>
               </div>
-              <div style="font-size:12px;color:#a1a1aa;margin-bottom:6px"><strong style="color:var(--primary)">${n.tag}</strong> · ${n.date}</div>
-              <h3 style="color:#ffffff;margin:0 0 6px;font-size:19px">${n.title}</h3>
-              <p class="muted" style="margin:0;font-size:14.5px;line-height:1.6">${n.body}</p>
+              <div>
+                <h3 style="color:#ffffff;margin:0 0 6px;font-size:20px;line-height:1.25">${n.title}</h3>
+                <p class="muted" style="margin:0;font-size:14.5px;line-height:1.6">${n.body}</p>
+              </div>
+              <div class="ed-news-thumb">
+                <img src="${imgs[idx + 1] || 'media/2025_regday/regday_2025_booth.jpg'}" alt="${n.title}" />
+              </div>
             </article>
           `).join("")}
         </div>
@@ -791,7 +796,7 @@ function viewPublicStore() {
       <div class="ace-shop-grid">
         <div class="ace-shop-tile" onclick="openGuestStickerOrderModal()">
           <div class="ace-shop-img-wrap">
-            <img src="booth.jpg" alt="HKU Cheer Sticker Pack" />
+            <img src="media/2025_regday/regday_2025_booth.jpg" alt="HKU Cheer Sticker Pack" />
             <span class="ace-shop-badge" style="background:var(--primary)">Public · Order Online</span>
           </div>
           <div class="ace-shop-meta">
@@ -907,21 +912,19 @@ function viewPublicHistory() {
         `).join("")}
       </div>
 
-      <div style="margin-bottom:44px">
+      <div class="ed-timeline">
         ${years.map(y => `
-          <div class="ace-hist-row">
-            <div class="ace-hist-year">${y.year}</div>
-            <div class="ace-hist-body">
-              <h3>${y.headline}</h3>
-              <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
-                ${y.items.map(it => `
-                  <div style="display:flex;gap:14px;align-items:baseline;flex-wrap:wrap">
-                    <span style="min-width:118px;font-size:13px;font-weight:700;color:#ffffff">${it.date}</span>
-                    <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:${it.cat === "Competitions" ? "rgba(243,26,26,0.22)" : "rgba(255,255,255,0.08)"};color:${it.cat === "Competitions" ? "#fca5a5" : "#d4d4d8"}">${it.cat}</span>
-                    <span style="flex:1;min-width:220px;color:#d4d4d8;font-size:14.5px;line-height:1.55">${it.text}</span>
-                  </div>
-                `).join("")}
-              </div>
+          <div class="ed-tl-block">
+            <div class="ed-tl-dot"></div>
+            <div class="ed-tl-year">${y.year}</div>
+            <div class="ed-tl-headline">${y.headline}</div>
+            <div>
+              ${y.items.map(it => `
+                <div class="ed-tl-item">
+                  <div class="ed-tl-date">${it.date}<div style="color:#71717a;font-size:10px;margin-top:2px">${it.cat}</div></div>
+                  <div>${it.text}</div>
+                </div>
+              `).join("")}
             </div>
           </div>
         `).join("")}
@@ -1022,11 +1025,9 @@ function viewPublicTeam() {
       <div class="ace-editorial-head" style="margin-bottom:16px">
         <h2>FOUNDING GENERATION (EST. APRIL 2023)</h2>
       </div>
-      <div style="border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:24px;background:#14141a;margin-bottom:40px">
-        <p style="margin:0 0 12px;color:#e4e4e7;font-size:15px;line-height:1.65">
-          Founded at the University of Hong Kong in <strong>April 2023</strong> and officially recognised on <strong>7 September 2023</strong>, HKU Cheerleading Society was built from the ground up by students determined to bring competitive coed cheerleading to HKU.
-        </p>
-        <p class="muted" style="margin:0;font-size:13.5px">Honoring our founding committee who launched HKU Cheerleading Society and built the squad's culture from day one.</p>
+      <div class="ed-founding-quote">
+        <p>"Founded at the University of Hong Kong in April 2023 and officially recognised on 7 September 2023 — built from the ground up by students determined to bring competitive coed cheerleading to HKU."</p>
+        <div class="muted" style="font-size:13px">Honoring our founding committee who launched HKU Cheerleading Society and built the squad's culture from day one.</div>
       </div>
     </div>
   `;
@@ -1045,18 +1046,21 @@ function viewPublicPartners() {
         </div>
       </div>
 
-      <div class="ace-faq" style="margin-bottom:32px">
-        <div class="ace-faq-card">
-          <h3>⏰ 3–4 Weeks Advance Notice</h3>
-          <p>As a full-time HKU student squad, we generally require 3–4 weeks' advance notice to coordinate around exam periods and training schedules — <strong>subject to performance structure, routine complexity, and specific event requirements</strong>.</p>
+      <div class="ed-spec-strip">
+        <div class="ed-spec-col">
+          <div class="ed-spec-num">01</div>
+          <h3>3–4 Weeks Advance Notice</h3>
+          <p>As a full-time HKU student squad, we generally require 3–4 weeks' advance notice to coordinate around exam periods and training — <strong>subject to performance structure, routine complexity, and event requirements</strong>.</p>
         </div>
-        <div class="ace-faq-card">
-          <h3>🛡️ Safe Performance Space</h3>
+        <div class="ed-spec-col">
+          <div class="ed-spec-num">02</div>
+          <h3>Safe Performance Space</h3>
           <p>Requires a flat, non-slip floor and a minimum <strong>4–5m ceiling height</strong> for stunts and basket tosses (or safety mats provided).</p>
         </div>
-        <div class="ace-faq-card">
-          <h3>💬 Stunt-Focused (Max ~3 Mins) &amp; Welfare</h3>
-          <p>We are a competitive cheerleading squad — performances are <strong>stunt-focused and max ~3 minutes</strong> (custom quote per event). For <strong>product giveaways, member welfare discounts, or O-Day sponsorships</strong>, submit below or WhatsApp our Welfare Secretary.</p>
+        <div class="ed-spec-col">
+          <div class="ed-spec-num">03</div>
+          <h3>Max ~3 Min Stunts &amp; Welfare</h3>
+          <p>Competitive cheerleading — <strong>stunt-focused and max ~3 minutes</strong> (custom quote per event). For <strong>product giveaways, member welfare discounts, or O-Day sponsorships</strong>, submit below or WhatsApp our Welfare Secretary.</p>
         </div>
       </div>
 
@@ -1070,20 +1074,20 @@ function viewPublicPartners() {
         <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="outdoor_pyramid.jpg" alt="2025 Debut Competition" /><div class="ace-mosaic-cap">2025 Debut Competition</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg" alt="Pocari Sweat 2025 O-Day" style="object-position:center 68%" /><div class="ace-mosaic-cap">Pocari Sweat × HKU Cheer</div></div>
       </div>
-      <div style="margin-bottom:40px;padding:20px 24px;border:1px solid rgba(255,255,255,0.1);border-radius:12px;background:#111116">
-        <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a1a1aa;margin-bottom:12px">Selected Partners &amp; Past Events</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <div class="ed-partner-wall">
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:#71717a;margin-bottom:14px">Selected Partners &amp; Past Events</div>
+        <div class="ed-partner-names">
           ${[
             "Commercial Radio (商台) × Gin Lee",
-            "CEDARS × Starbucks",
+            "CEDARS × Starbucks (MERRIER TOGETHER)",
+            "Pocari Sweat HK",
+            "Lucozade HK",
             "TeamHKU 10th Anniversary",
             "2025新春籃球賀歲盃",
-            "Lucozade HK",
-            "Pocari Sweat HK",
             "Havaianas",
             "s/ash 5G",
             "@costs_official"
-          ].map(p => `<span style="padding:6px 12px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:13px;color:#f4f4f5;font-weight:500">${p}</span>`).join("")}
+          ].map((p, idx, arr) => `<span>${p}</span>${idx < arr.length - 1 ? `<span class="ed-partner-sep">/</span>` : ""}`).join("")}
         </div>
       </div>
 
