@@ -5407,10 +5407,10 @@ function initHeroVideoAutoplayGuard() {
     }
     _heroRampTimer = setTimeout(() => {
       if (!document.body.contains(vid)) return;
-      vid.defaultPlaybackRate = 0.82;
-      vid.playbackRate = 0.82;
+      vid.defaultPlaybackRate = 0.8;
+      vid.playbackRate = 0.8;
     }, 500);
-  }, 500);
+  }, 700);
 }
 
 let _heroRaf = 0;
