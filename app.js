@@ -567,7 +567,7 @@ function viewPublicHome() {
 
       <div class="hc-checker">
         <div class="hc-checker-row">
-          <div class="hc-checker-img"><img src="training_mats.jpg" alt="HKU Cheer Beginner Class" /></div>
+          <div class="hc-checker-img"><img src="media/2025_regday/regday_2025_booth.jpg" alt="HKU Cheer Beginner Class &amp; Recruitment" /></div>
           <div class="hc-checker-card">
             <div class="hc-checker-tag"><span>01</span> CLASS</div>
             <h3>Everyone starts here.</h3>
@@ -652,13 +652,13 @@ function viewPublicHome() {
 }
 
 const HOME_STORIES = [
-  { img: "stage_toss.jpg", title: "Commercial Radio (商台) Showcase", date: "Nov 2024", story: "HKU Cheer small-group stunt showcase performed live on stage for Commercial Radio (商台 廣東歌關注組) — alongside our full-group stage performance with Gin Lee." },
-  { img: "toss.jpg", title: "2026 HK Championships Toss", date: "Mar 2026", story: "From our 2026 Hong Kong Cheerleading Championships routine at Sham Shui Po Sports Centre — winning 3rd Place in the Open Group!" },
-  { img: "outdoor_pyramid.jpg", title: "2025 Debut Competition Squad", date: "Mar 2025", story: "From our 2025 debut competition season — winning two 1st Runner-Up trophies (🥈🥈) and 4th Place." },
-  { img: "hku_podium.jpg", title: "MERRIER TOGETHER (CEDARS × Starbucks)", date: "Nov 2024", story: "CEDARS × Starbucks 'MERRIER TOGETHER' live showcase right outside SU Canteen at Haking Wong Podium." },
-  { img: "social_beach.jpg", title: "Squad Socials & O-Day", date: "Aug – Sep 2026", story: "Water games at Discovery Bay, Joint HKU–HKUST Boat Parties, and Superpass Dinners — cheer is family." },
+  { img: "media/2024_commercial_radio/radio_2024_small_group_toss.jpg", title: "Commercial Radio (商台) Showcase", date: "Nov 2024", story: "HKU Cheer small-group stunt showcase performed live on stage for Commercial Radio (商台 廣東歌關注組) — alongside our full-group stage performance with Gin Lee." },
+  { img: "media/2025_sai_kung_comp/saikung_2025_kick_full_toss.jpg", title: "2025 Sai Kung Kick Full Toss", date: "2025", story: "High-flying kick full basket toss from our 2025 Sai Kung District competition performance." },
+  { img: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg", title: "2025 Debut Competition Ending Pose", date: "Mar 2025", story: "Outdoor ending pose pyramid with medals from our 2025 debut competition — winning two 1st Runner-Up trophies (🥈🥈) and 4th Place." },
+  { img: "media/2024_merrier_together/merrier_together_2024_podium_toss.jpg", title: "MERRIER TOGETHER (CEDARS × Starbucks)", date: "Nov 2024", story: "CEDARS × Starbucks 'MERRIER TOGETHER' live showcase right outside SU Canteen at Haking Wong Podium." },
+  { img: "media/2025_oday/oday_2025_exco_beach.jpg", title: "2025 O-Day ExCo & Socials", date: "Aug 2025", story: "O-Day 2025 at Discovery Bay, Joint HKU–HKUST Boat Parties, and Superpass Dinners — cheer is family." },
   { img: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", title: "Pocari Sweat × HKU Cheer (2025 O-Day)", date: "Aug 2025", story: "'WATER YOUR DAY' — Pocari Sweat × HKU Cheerleading Society brand collaboration at 2025 O-Day." },
-  { img: "gin_lee.jpg", title: "Commercial Radio × Gin Lee Showcase", date: "Nov 2024", story: "Full-group stage showcase performing alongside Gin Lee for Commercial Radio (商台 廣東歌關注組)!" }
+  { img: "media/2024_commercial_radio/radio_2024_gin_lee_full.jpg", title: "Commercial Radio × Gin Lee Showcase", date: "Nov 2024", story: "Full-group stage showcase performing alongside Gin Lee for Commercial Radio (商台 廣東歌關注組)!" }
 ];
 
 window.openStoryModal = (idx) => {
@@ -680,7 +680,7 @@ window.openStoryModal = (idx) => {
 };
 
 function viewPublicNews() {
-  const imgs = ["training_mats.jpg", "stage_toss.jpg", "outdoor_pyramid.jpg", "booth.jpg"];
+  const imgs = ["media/2025_regday/regday_2025_booth.jpg", "media/2026_sai_kung_comp/saikung_2026_lib_stunt.jpg", "media/2024_commercial_radio/radio_2024_small_group_toss.jpg", "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg"];
   const [lead, ...rest] = state.db.publicNews;
   return `
     <section class="hc-hero-stage" id="hcHeroStage" style="height:135vh">
