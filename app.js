@@ -1756,7 +1756,7 @@ function viewMemberDash() {
   const hasPaidSeason = myInvs.some(i => i.itemType === "Fee" && i.status === "verified_paid");
   return `
     ${m.isUnder18 && m.parentConsent === "pending" ? `<div class="warn"><strong>Action Needed (Under-18):</strong> Your parent consent form is <strong>Pending</strong>. Please submit it to the committee before training.</div>` : ""}
-    <div class="card card-dark" style="margin-bottom:18px">
+    <div class="card card-dark bento-aurora" style="margin-bottom:18px">
       <div class="row-actions" style="justify-content:space-between">
         <div>
           <h2 style="margin:0 0 6px;color:#fff">Welcome back, ${m.name}</h2>
@@ -2047,8 +2047,28 @@ window.setRsvp = (pid, val) => {
 function viewMemberPay() {
   const m = currentMember();
   const myInvs = state.db.invoices.filter(i => i.personId === m.id);
+  const unpaidAmt = myInvs.filter(i => i.status !== "verified_paid").reduce((s, i) => s + i.amountHkd + (i.lateFeeHkd || 0), 0);
+  const paidAmt = myInvs.filter(i => i.status === "verified_paid").reduce((s, i) => s + i.amountHkd + (i.lateFeeHkd || 0), 0);
+  const receiptCount = myInvs.filter(i => i.status === "verified_paid").length;
   return `
-    <div class="card">
+    <div class="grid grid-3" style="margin-bottom:16px">
+      <div class="card ${unpaidAmt > 0 ? 'bento-crimson' : 'bento-emerald'}">
+        <div class="muted" style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em">Balance Due</div>
+        <div class="kpi-val" style="font-size:26px;margin-top:4px;color:${unpaidAmt > 0 ? '#fca5a5' : '#6ee7b7'}">HK$${unpaidAmt}</div>
+        <div class="muted" style="font-size:12px;margin-top:2px">${unpaidAmt > 0 ? 'Upload PayMe / FPS proof below' : 'All settled — ready for mat ✓'}</div>
+      </div>
+      <div class="card bento-emerald">
+        <div class="muted" style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em">Verified Paid</div>
+        <div class="kpi-val" style="font-size:26px;margin-top:4px;color:#6ee7b7">HK$${paidAmt}</div>
+        <div class="muted" style="font-size:12px;margin-top:2px">2026–27 Session total</div>
+      </div>
+      <div class="card bento-gold">
+        <div class="muted" style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em">Official Receipts</div>
+        <div class="kpi-val" style="font-size:26px;margin-top:4px;color:#fde047">${receiptCount}</div>
+        <div class="muted" style="font-size:12px;margin-top:2px">Auto-issued upon Fin Sec approval</div>
+      </div>
+    </div>
+    <div class="card bento-silver">
       <h2>Easy Pay &amp; Receipts</h2>
       <p class="muted">Each item has a direct payment upload link. Upload your PayMe / FPS / Cash screenshot → P/Fin visually approves → get your in-app &amp; email receipt.</p>
       <div class="table-wrap" style="margin-top:12px">
