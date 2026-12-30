@@ -1745,3 +1745,131 @@ body:not(.is-public):not(.is-hub) .table-wrap td .btn-sm { white-space: nowrap; 
   .table-wrap tbody td .row-actions { justify-content: flex-end; }
   .table-wrap tbody td .btn-sm { min-height: 36px; padding: 7px 12px; }
 }
+
+/* === UI/UX Pro Max Polish Layer (100% Reversible — Backup in scratch/hkucheer_backup_pre_uiux_20261231) === */
+
+/* 1. Keyboard Accessibility: Crisp Visible Focus Rings */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(243, 26, 26, 0.14);
+  outline: none;
+}
+
+/* 2. Tactile Micro-Interactions & Smooth Transitions (150-220ms) */
+.btn, .side-btn, .mob-bt-btn, .nav-link, .flat-tab, .demo-card {
+  transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+.btn:active, .mob-bt-btn:active, .side-btn:active {
+  transform: scale(0.97);
+}
+.btn-primary:hover {
+  box-shadow: 0 6px 18px rgba(243, 26, 26, 0.3);
+}
+
+/* 3. Financial & KPI Precision: Tabular Numerals + Clean Desktop CRM Table Hover */
+.kpi-val, table td, code {
+  font-variant-numeric: tabular-nums;
+}
+body:not(.is-public):not(.is-hub) .card {
+  border: 1px solid rgba(17, 17, 22, 0.08);
+  box-shadow: 0 1px 3px rgba(17, 17, 22, 0.04), 0 6px 20px rgba(17, 17, 22, 0.03);
+}
+@media (min-width: 761px) {
+  body:not(.is-public):not(.is-hub) table tbody tr {
+    transition: background-color 0.14s ease;
+  }
+  body:not(.is-public):not(.is-hub) table tbody tr:hover {
+    background-color: rgba(243, 26, 26, 0.03);
+  }
+  body.is-hub table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+}
+
+/* 4. Native-Grade Mobile Bottom Tab Bar (Crisp SVG Icons + Top Active Indicator) */
+.mob-bt-btn {
+  position: relative;
+  gap: 3px !important;
+  min-height: 48px !important;
+}
+.mob-bt-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+.mob-bt-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mob-bt-btn.active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24%;
+  right: 24%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+/* 5. Mobile 44px Touch Targets & >=8px Spacing */
+@media (max-width: 760px) {
+  .btn:not(.btn-sm) { min-height: 44px; }
+  .btn-sm { min-height: 38px; }
+  .row-actions { gap: 8px; }
+  .table-wrap tbody tr {
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 10px rgba(17, 17, 22, 0.05);
+  }
+}
+
+/* 6. Subtle Scroll Cue on Home Hero (Fades Out Once Scrolled) */
+.hc-scroll-cue {
+  position: absolute;
+  right: 24px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  pointer-events: none;
+  opacity: 0.9;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.hc-hero-stage.is-revealed .hc-scroll-cue {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* 7. Accessibility: Respect Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  .hc-hero-bg, .hc-hero-left, .hc-hero-details, .hc-hero-card, .hc-hero-video, .mob-drawer, .mob-drawer-bg {
+    transition: none !important;
+    animation: none !important;
+  }
+  .hc-hero-stage .hc-hero-bg { opacity: 1 !important; transform: none !important; }
+  .hc-hero-stage .hc-hero-left { transform: none !important; }
+  .hc-hero-stage .hc-hero-details, .hc-hero-stage .hc-hero-card { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+  .hc-hero-video { display: none !important; }
+}

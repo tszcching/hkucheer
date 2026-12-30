@@ -439,27 +439,41 @@ function renderChrome() {
   } else {
     barEl.style.display = "";
     const canFin = ["fin", "president", "p_fin", "admin"].includes(state.role);
+    const SVG_ICONS = {
+      home: `<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>`,
+      cal: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+      pay: `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>`,
+      rules: `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>`,
+      profile: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>`,
+      ops: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+      attend: `<svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+      people: `<svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 20c1-3.5 4-5.5 7-5.5s6 2 7 5.5"/><circle cx="17" cy="8" r="2.5"/><path d="M18 14.5c2 .5 3.5 2 4 4.5"/></svg>`,
+      finance: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c0-1.1-1.1-2-2.5-2s-2.5.9-2.5 2 1.1 2 2.5 2 2.5.9 2.5 2-1.1 2-2.5 2-2.5-.9-2.5-2M12 6v12"/></svg>`,
+      locker: `<svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 7.2L12 12l8.7-4.8M12 22V12"/></svg>`,
+      stunts: `<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M5 10l7 2 7-2M12 12v9M8 21l4-4 4 4"/></svg>`,
+      more: `<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`
+    };
     const items = inHub
       ? [
-          { id: "member_dash", icon: "🏠", label: "Home" },
-          { id: "member_cal", icon: "📅", label: "Schedule" },
-          { id: "member_pay", icon: "💳", label: "Pay" },
-          { id: "member_rules", icon: "📜", label: "Rules" },
-          { id: "member_profile", icon: "👤", label: "Profile" }
+          { id: "member_dash", icon: SVG_ICONS.home, label: "Home" },
+          { id: "member_cal", icon: SVG_ICONS.cal, label: "Schedule" },
+          { id: "member_pay", icon: SVG_ICONS.pay, label: "Pay" },
+          { id: "member_rules", icon: SVG_ICONS.rules, label: "Rules" },
+          { id: "member_profile", icon: SVG_ICONS.profile, label: "Profile" }
         ]
       : isCoach
       ? [
-          { id: "crm_coach", icon: "📋", label: "名單 Roster" },
-          { id: "crm_coach_stunts", icon: "🤸", label: "分組 Stunts" },
-          { id: "crm_coach_cal", icon: "📅", label: "時間表" },
-          { id: "crm_coach_profile", icon: "👤", label: "設定 Profile" }
+          { id: "crm_coach", icon: SVG_ICONS.people, label: "名單 Roster" },
+          { id: "crm_coach_stunts", icon: SVG_ICONS.stunts, label: "分組 Stunts" },
+          { id: "crm_coach_cal", icon: SVG_ICONS.cal, label: "時間表" },
+          { id: "crm_coach_profile", icon: SVG_ICONS.profile, label: "設定 Profile" }
         ]
       : [
-          { id: "crm_dash", icon: "⚡", label: "Ops" },
-          { id: "crm_attendance", icon: "✅", label: "Attend" },
-          { id: "crm_people", icon: "👥", label: "People" },
-          canFin ? { id: "crm_finance", icon: "💰", label: "Finance" } : { id: "crm_shop_orders", icon: "📦", label: "Locker" },
-          { id: "_more", icon: "☰", label: "More" }
+          { id: "crm_dash", icon: SVG_ICONS.ops, label: "Ops" },
+          { id: "crm_attendance", icon: SVG_ICONS.attend, label: "Attend" },
+          { id: "crm_people", icon: SVG_ICONS.people, label: "People" },
+          canFin ? { id: "crm_finance", icon: SVG_ICONS.finance, label: "Finance" } : { id: "crm_shop_orders", icon: SVG_ICONS.locker, label: "Locker" },
+          { id: "_more", icon: SVG_ICONS.more, label: "More" }
         ];
     barEl.style.gridTemplateColumns = `repeat(${items.length}, 1fr)`;
     barEl.innerHTML = items.map(it =>
@@ -525,6 +539,7 @@ function viewPublicHome() {
           <source src="media/2026_hk_champs/hkucheer_hero_intro_6s.mp4" type="video/mp4" />
         </video>
         <div class="hc-hero-scrim"></div>
+        <div class="hc-scroll-cue" aria-hidden="true">Scroll ↓</div>
 
         <div class="hc-hero-content">
           <div class="hc-hero-grid">
@@ -687,6 +702,7 @@ function viewPublicNews() {
       <div class="hc-hero-sticky">
         <div class="hc-hero-bg" style="background-image:url('/stage_toss.jpg')"></div>
         <div class="hc-hero-scrim"></div>
+        <div class="hc-scroll-cue" aria-hidden="true">Scroll ↓</div>
         <div class="hc-hero-content">
           <div class="hc-hero-grid" style="grid-template-columns:1fr">
             <div class="hc-hero-left">
@@ -868,6 +884,7 @@ function viewPublicHistory() {
       <div class="hc-hero-sticky">
         <div class="hc-hero-bg" style="background-image:url('/gin_lee.jpg')"></div>
         <div class="hc-hero-scrim"></div>
+        <div class="hc-scroll-cue" aria-hidden="true">Scroll ↓</div>
         <div class="hc-hero-content">
           <div class="hc-hero-grid" style="grid-template-columns:1fr">
             <div class="hc-hero-left">
@@ -953,6 +970,7 @@ function viewPublicTeam() {
       <div class="hc-hero-sticky">
         <div class="hc-hero-bg" style="background-image:url('/ace_kit_squad.jpg')"></div>
         <div class="hc-hero-scrim"></div>
+        <div class="hc-scroll-cue" aria-hidden="true">Scroll ↓</div>
         <div class="hc-hero-content">
           <div class="hc-hero-grid" style="grid-template-columns:1fr">
             <div class="hc-hero-left">
