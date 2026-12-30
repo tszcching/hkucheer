@@ -216,20 +216,19 @@ window.FAKE_DB = {
     },
     {
       year: "2024",
-      headline: "Guangzhou camp, Gin Lee & CEDARS × Starbucks",
+      headline: "Guangzhou camp, Gin Lee & Merrier Together",
       items: [
-        { date: "Nov 2024", cat: "Showcases", text: "CEDARS × Starbucks Campus Music Tour and our first-ever stage showcase for Commercial Radio × Gin Lee." },
+        { date: "Nov 2024", cat: "Showcases", text: "Merrier Together (CEDARS × Starbucks) and our first-ever stage showcase for Commercial Radio × Gin Lee." },
         { date: "Sep 2024", cat: "Milestones", text: "Guangzhou Summer Overseas Camp at Guangzhou Sport University with @legos_cheer; Havaianas and s/ash 5G collabs." },
         { date: "Jun – Aug 2024", cat: "Milestones", text: "AGM 23–24 handover, RegDay '24 (Booth #6), and O-Day '24 at Discovery Bay." }
       ]
     },
     {
       year: "2023",
-      headline: "Founding, first trials & early campus shows",
+      headline: "Founding & first-ever training sessions",
       items: [
-        { date: "Sep – Oct 2023", cat: "Showcases", text: "Early campus showcases and Halloween Waltz performance." },
-        { date: "May 2023", cat: "Milestones", text: "First trial practices at Smithfield Sports Centre." },
-        { date: "Apr 2023", cat: "Milestones", text: "Founded HKU Cheerleading Society (港大競技啦啦隊學會), launched @hkucheerleading and the CRLD 1001 intro series." }
+        { date: "May 2023", cat: "Milestones", text: "First-ever trial practices and founding squad sessions." },
+        { date: "Apr 2023", cat: "Milestones", text: "Founded HKU Cheerleading Society (港大競技啦啦隊學會) and launched @hkucheerleading." }
       ]
     }
   ],

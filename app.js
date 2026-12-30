@@ -489,6 +489,7 @@ function render() {
   const isHubPage = state.tab.startsWith("member_");
   document.body.classList.toggle("is-public", isPublicPage);
   document.body.classList.toggle("is-hub", isHubPage);
+  document.body.classList.toggle("is-crm", !isPublicPage && !isHubPage);
   renderChrome();
   const app = document.getElementById("app");
   const views = {
@@ -1756,14 +1757,13 @@ function viewMemberDash() {
   const hasPaidSeason = myInvs.some(i => i.itemType === "Fee" && i.status === "verified_paid");
   return `
     ${m.isUnder18 && m.parentConsent === "pending" ? `<div class="warn"><strong>Action Needed (Under-18):</strong> Your parent consent form is <strong>Pending</strong>. Please submit it to the committee before training.</div>` : ""}
-    <div class="card card-dark bento-aurora" style="margin-bottom:18px">
-      <div class="row-actions" style="justify-content:space-between">
-        <div>
-          <h2 style="margin:0 0 6px;color:#fff">Welcome back, ${m.name}</h2>
-          <div style="color:#a1a1aa;font-size:13.5px">Session 2026–27 · ${m.group} · Member since ${m.memberSince} · Usual availability: ${m.usualAvail}</div>
-        </div>
-        <button class="btn btn-primary" onclick="setTab('member_pay')">Pay Fees / View Receipts (${unpaid})</button>
+    <div class="hub-hero-flat">
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fca5a5;margin-bottom:4px">Teammate Hub · Session 2026–27</div>
+        <h2 style="margin:0 0 4px;color:#fff;font-size:24px;letter-spacing:-0.02em">Welcome back, ${m.name}</h2>
+        <div style="color:#a1a1aa;font-size:13px">${m.group} · Member since ${m.memberSince} · Usual availability: ${m.usualAvail}</div>
       </div>
+      <button class="btn btn-primary" onclick="setTab('member_pay')">Pay Fees / View Receipts (${unpaid})</button>
     </div>
 
     <div class="grid grid-2" style="margin-bottom:18px">
@@ -1805,16 +1805,16 @@ function viewMemberDash() {
       </div>
     </div>
 
-    <div class="grid grid-2">
-      <div class="card bento-pink" style="padding:22px">
-        <div class="row-actions" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+    <div class="grid grid-2 hub-open-grid" style="margin-top:26px;gap:32px">
+      <section class="hub-open-col">
+        <div class="row-actions" style="justify-content:space-between;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.12);margin-bottom:8px">
           <div>
-            <h3 style="margin:0;font-size:18px">New Skill Alert</h3>
-            <div class="muted" style="font-size:12.5px;margin-top:2px">Submit a skill clip (投稿) for squad shoutouts &amp; Coach review</div>
+            <div style="font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a1a1aa;margin-bottom:3px">Squad Highlights</div>
+            <h3 style="margin:0;font-size:18px;color:#fff">New Skill Alert</h3>
           </div>
           <button class="btn btn-sm btn-primary" onclick="openSkillSubmitModal()">+ Submit Clip</button>
         </div>
-        <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;flex-direction:column">
           ${state.db.skillAlerts.map(s => `
             <div class="hub-subcard" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
               <div>
@@ -1830,20 +1830,20 @@ function viewMemberDash() {
             </div>
           `).join("")}
         </div>
-      </div>
+      </section>
 
-      <div class="card bento-emerald" style="padding:22px">
-        <div class="row-actions" style="justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <section class="hub-open-col">
+        <div class="row-actions" style="justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.12);margin-bottom:8px">
           <div>
-            <h3 style="margin:0;font-size:18px">Highest Attendance</h3>
-            <div class="muted" style="font-size:12.5px;margin-top:2px">Auto-tallied from official training check-ins</div>
+            <div style="font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a1a1aa;margin-bottom:3px">Official Check-ins</div>
+            <h3 style="margin:0;font-size:18px;color:#fff">Highest Attendance</h3>
           </div>
           <div class="row-actions" style="gap:4px">
             <button class="btn btn-sm ${(window._attBoardTier || 'team') === 'team' ? 'btn-primary' : ''}" onclick="window._attBoardTier='team';render()">Team</button>
             <button class="btn btn-sm ${window._attBoardTier === 'class' ? 'btn-primary' : ''}" onclick="window._attBoardTier='class';render()">Class (Rookies)</button>
           </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;flex-direction:column">
           ${((window._attBoardTier === "class" ? state.db.attendanceBoardClass : state.db.attendanceBoard) || []).map((a, idx) => {
             const pct = Math.min(100, Math.round((a.sessions / 18) * 100));
             return `
@@ -1863,44 +1863,40 @@ function viewMemberDash() {
             </div>`;
           }).join("")}
         </div>
-      </div>
+      </section>
     </div>
 
-    <div class="card bento-rose" style="margin-top:18px">
-      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+    <div class="card bento-crimson" style="margin-top:24px">
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <div>
           <span class="pill pill-red">🏟️ 7:00 AM SmartPLAY Helper</span>
-          <h3 style="margin:6px 0 2px">Help Book Upcoming LCSD Courts (+${window._lcsdBonusPct ?? 5}% Bonus)</h3>
-          <div class="muted" style="font-size:13px">Volunteer for 7:00 AM LCSD court booking or upload your winning booking slip directly to ExCo &amp; Fin Sec.</div>
+          <h3 style="margin:6px 0 2px">Help Book LCSD Courts (+${window._lcsdBonusPct ?? 5}% Helper Bonus)</h3>
         </div>
         <button class="btn btn-sm" onclick="openMemberSlipUploadModal()">📎 Upload Winning Slip</button>
       </div>
-      <div class="grid grid-2" style="gap:10px">
+      <div class="grid grid-2" style="gap:20px">
         ${(state.db.bookings || []).slice(0, 2).map(b => {
           const helped = (window._myCourtHelps || []).includes(b.id);
           return `
-          <div class="hub-subcard" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="hub-subcard" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:none !important;padding:6px 0 !important">
             <div>
               <strong>${b.slot}</strong>
               <div class="muted" style="font-size:12px">${b.venue} · ${b.bookerStatus || "Need 3 bookers"}</div>
             </div>
-            <button class="btn ${helped ? 'btn-sm' : 'btn-primary btn-sm'}" onclick="toggleHelpBookCourt('${b.id}')">${helped ? "✓ Volunteered (7 AM)" : "✋ I Can Help Book"}</button>
+            <button class="btn ${helped ? 'btn-sm' : 'btn-primary btn-sm'}" onclick="toggleHelpBookCourt('${b.id}')">${helped ? "✓ Volunteered" : "✋ Help Book"}</button>
           </div>`;
         }).join("")}
       </div>
     </div>
 
-    <div class="card bento-violet" style="margin-top:18px">
-      <div class="row-actions" style="justify-content:space-between">
-        <div>
-          <span class="pill pill-purple">🎥 Shared Video Album</span>
-          <h3 style="margin:6px 0 2px">${state.db.sharedAlbum.name}</h3>
-          <div class="muted">Owner: <strong>${state.db.sharedAlbum.owner}</strong> · ${state.db.sharedAlbum.platform}</div>
-        </div>
-        <div class="row-actions">
-          <a class="btn btn-sm" href="${state.db.sharedAlbum.url}" target="_blank" rel="noopener" style="text-decoration:none">Open Shared Album ↗</a>
-          <button class="btn btn-primary btn-sm" onclick="requestAlbumJoin()">${state.db.sharedAlbum.requested ? "Requested ✓" : "Request to Join Album"}</button>
-        </div>
+    <div class="hub-album-strip">
+      <div>
+        <div style="font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a1a1aa">Shared Video Album · ${state.db.sharedAlbum.platform}</div>
+        <div style="font-size:14.5px;font-weight:700;color:#fff;margin-top:2px">${state.db.sharedAlbum.name} <span class="muted" style="font-weight:400;font-size:12.5px">· Owner: ${state.db.sharedAlbum.owner}</span></div>
+      </div>
+      <div class="row-actions">
+        <a class="btn btn-sm" href="${state.db.sharedAlbum.url}" target="_blank" rel="noopener" style="text-decoration:none">Open Album ↗</a>
+        <button class="btn btn-primary btn-sm" onclick="requestAlbumJoin()">${state.db.sharedAlbum.requested ? "Requested ✓" : "Request Access"}</button>
       </div>
     </div>
   `;
@@ -2068,10 +2064,13 @@ function viewMemberPay() {
         <div class="muted" style="font-size:12px;margin-top:2px">Auto-issued upon Fin Sec approval</div>
       </div>
     </div>
-    <div class="card bento-silver">
-      <h2>Easy Pay &amp; Receipts</h2>
-      <p class="muted">Each item has a direct payment upload link. Upload your PayMe / FPS / Cash screenshot → P/Fin visually approves → get your in-app &amp; email receipt.</p>
-      <div class="table-wrap" style="margin-top:12px">
+    <section class="hub-open-section" style="margin-top:24px">
+      <div style="padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.12);margin-bottom:8px">
+        <div style="font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a1a1aa;margin-bottom:3px">Payment Ledger</div>
+        <h2 style="margin:0;font-size:20px;color:#fff">Easy Pay &amp; Receipts</h2>
+        <p class="muted" style="margin:4px 0 0;font-size:13px">Upload your PayMe / FPS / Cash screenshot → P/Fin visually approves → receive your official receipt.</p>
+      </div>
+      <div class="table-wrap" style="margin-top:6px">
         <table>
           <thead><tr><th>Item</th><th>Ref / Direct Link</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
           <tbody>
@@ -2097,7 +2096,7 @@ function viewMemberPay() {
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   `;
 }
 
@@ -5560,11 +5559,11 @@ window.completeGooglePreview = (e, mode) => {
 };
 
 window.handleHeroVideoEnded = (vid) => {
-  vid.classList.add("is-ended");
+  vid.classList.add("is-crown-zoom", "is-ended");
   setTimeout(() => {
     const st = document.getElementById("hcHeroStage");
     if (st) st.classList.add("is-photo-ready");
-  }, 650);
+  }, 600);
 };
 
 window.handleHeroVideoFallback = (vid) => {
@@ -5581,7 +5580,13 @@ function initHeroVideoAutoplayGuard() {
   clearTimeout(_heroStartTimer);
   clearTimeout(_heroRampTimer);
   vid.pause();
+  vid.classList.remove("is-playing", "is-crown-zoom", "is-ended");
   try { vid.currentTime = 0; } catch (e) {}
+  vid.ontimeupdate = () => {
+    if (vid.currentTime >= 5.65 && !vid.classList.contains("is-crown-zoom")) {
+      vid.classList.add("is-crown-zoom");
+    }
+  };
   const startSmooth = () => {
     _heroStartTimer = setTimeout(() => {
       if (!document.body.contains(vid)) return;
@@ -5615,24 +5620,42 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 
 let _v4Observer = null;
+let _v4TlObserver = null;
 function initScrollReveals() {
   const els = document.querySelectorAll(".v4-reveal");
   if (!els.length) return;
   if (_v4Observer) _v4Observer.disconnect();
+  if (_v4TlObserver) _v4TlObserver.disconnect();
   if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     els.forEach(el => el.classList.add("is-in"));
     return;
   }
-  _v4Observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, idx) => {
-      if (entry.isIntersecting) {
-        entry.target.style.transitionDelay = `${Math.min(idx * 55, 220)}ms`;
-        entry.target.classList.add("is-in");
-        _v4Observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
-  els.forEach(el => _v4Observer.observe(el));
+  const tlEls = [];
+  const stdEls = [];
+  els.forEach(el => (el.classList.contains("ed-tl-block") ? tlEls : stdEls).push(el));
+
+  if (stdEls.length) {
+    _v4Observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, idx) => {
+        if (entry.isIntersecting) {
+          entry.target.style.transitionDelay = `${Math.min(idx * 55, 220)}ms`;
+          entry.target.classList.add("is-in");
+          _v4Observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+    stdEls.forEach(el => _v4Observer.observe(el));
+  }
+
+  if (tlEls.length) {
+    _v4TlObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        entry.target.style.transitionDelay = "0ms";
+        entry.target.classList.toggle("is-in", entry.isIntersecting);
+      });
+    }, { threshold: 0.12, rootMargin: "-6% 0px -14% 0px" });
+    tlEls.forEach(el => _v4TlObserver.observe(el));
+  }
 }
 
 const _origRender = render;
