@@ -694,11 +694,35 @@ window.openStoryModal = (idx) => {
   `);
 };
 
+window._newsFilter = "All";
+window.openNewsArticleModal = (idx) => {
+  const imgs = ["media/2025_regday/regday_2025_booth.jpg", "media/2026_sai_kung_comp/saikung_2026_lib_stunt.jpg", "media/2024_commercial_radio/radio_2024_small_group_toss.jpg", "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg"];
+  const n = state.db.publicNews[idx];
+  if (!n) return;
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-red">${n.tag} · ${n.date}</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <img src="${imgs[idx] || imgs[0]}" alt="${n.title}" style="width:100%;max-height:260px;object-fit:cover;border-radius:6px;margin-bottom:14px" />
+    <h2 style="margin:0 0 10px;line-height:1.15">${n.title}</h2>
+    <p style="font-size:14.5px;line-height:1.7;margin:0 0 16px">${n.body}</p>
+    <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <button class="btn btn-primary btn-sm" onclick="closeModal();setTab('public_signup')">Join HKU Cheer</button>
+      <a class="btn btn-sm" href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener" style="text-decoration:none">See More on IG ↗</a>
+    </div>
+  `);
+};
+
 function viewPublicNews() {
   const imgs = ["media/2025_regday/regday_2025_booth.jpg", "media/2026_sai_kung_comp/saikung_2026_lib_stunt.jpg", "media/2024_commercial_radio/radio_2024_small_group_toss.jpg", "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg"];
-  const [lead, ...rest] = state.db.publicNews;
+  const tags = ["All", ...Array.from(new Set(state.db.publicNews.map(n => n.tag)))];
+  const f = window._newsFilter || "All";
+  const list = state.db.publicNews.map((n, idx) => ({ ...n, origIdx: idx })).filter(n => f === "All" || n.tag === f);
+  const [lead, ...rest] = list;
+  const tickerItems = ["WINTER INTAKE OPEN", "2026 SAI KUNG COMP 🥈", "2026 HK CHAMPS 🥉", "COMMERCIAL RADIO × GIN LEE", "POCARI SWEAT × HKU CHEER", "@HKUCHEERLEADING"];
   return `
-    <section class="hc-hero-stage" id="hcHeroStage" style="height:135vh">
+    <section class="hc-hero-stage" id="hcHeroStage" style="height:128vh">
       <div class="hc-hero-sticky">
         <div class="hc-hero-bg" style="background-image:url('/stage_toss.jpg')"></div>
         <div class="hc-hero-scrim"></div>
@@ -721,26 +745,38 @@ function viewPublicNews() {
       </div>
     </section>
 
+    <div class="v4-marquee" aria-hidden="true">
+      <div class="v4-marquee-track">
+        ${[...tickerItems, ...tickerItems].map(t => `<span class="v4-marquee-item">${t}<span class="v4-marquee-dot">✦</span></span>`).join("")}
+      </div>
+    </div>
+
     <div class="ace-ed-section">
+      <div class="flat-tabs" style="margin-bottom:28px">
+        ${tags.map(t => `<button class="flat-tab ${f === t ? 'active' : ''}" onclick="window._newsFilter='${t}';render()">${t}</button>`).join("")}
+      </div>
 
       ${lead ? `
-        <article style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:center;padding-bottom:36px;margin-bottom:36px;border-bottom:1px solid rgba(255,255,255,0.12)">
-          <div style="aspect-ratio:16/10;overflow:hidden;border-radius:6px;background:#14141a">
-            <img src="${imgs[0]}" alt="${lead.title}" style="width:100%;height:100%;object-fit:cover;display:block" />
+        <article class="v4-reveal" onclick="openNewsArticleModal(${lead.origIdx})" style="cursor:pointer;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:center;padding-bottom:36px;margin-bottom:36px;border-bottom:1px solid rgba(255,255,255,0.12)">
+          <div style="aspect-ratio:16/10;overflow:hidden;border-radius:4px;background:#14141a">
+            <img src="${imgs[lead.origIdx] || imgs[0]}" alt="${lead.title}" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.45s ease" />
           </div>
           <div>
-            <div style="font-size:12px;color:var(--primary);font-weight:700;letter-spacing:0.06em;margin-bottom:8px">${lead.tag} · ${lead.date}</div>
+            <div style="font-size:12px;color:var(--primary);font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px">${lead.tag} · ${lead.date}</div>
             <h2 style="font-family:var(--font-title);font-size:clamp(30px,3.6vw,44px);line-height:1.02;color:#ffffff;margin:0 0 12px">${lead.title}</h2>
             <p class="muted" style="font-size:15.5px;line-height:1.65;margin:0 0 18px;max-width:52ch">${lead.body}</p>
-            <button class="btn btn-primary btn-sm" onclick="setTab('public_signup')">Join HKU Cheer</button>
+            <div class="row-actions" style="gap:10px">
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openNewsArticleModal(${lead.origIdx})">Read Full Story →</button>
+              <button class="btn btn-sm" onclick="event.stopPropagation();setTab('public_signup')">Join HKU Cheer</button>
+            </div>
           </div>
         </article>
       ` : ""}
 
       ${rest.length ? `
         <div class="ed-news-list">
-          ${rest.map((n, idx) => `
-            <article class="ed-news-row">
+          ${rest.map(n => `
+            <article class="ed-news-row v4-reveal" onclick="openNewsArticleModal(${n.origIdx})">
               <div class="ed-news-meta">
                 <strong>${n.tag}</strong>
                 <span>${n.date}</span>
@@ -748,9 +784,10 @@ function viewPublicNews() {
               <div>
                 <h3 style="color:#ffffff;margin:0 0 6px;font-size:20px;line-height:1.25">${n.title}</h3>
                 <p class="muted" style="margin:0;font-size:14.5px;line-height:1.6">${n.body}</p>
+                <div style="color:var(--primary);font-size:12px;font-weight:700;margin-top:8px">Tap to read →</div>
               </div>
               <div class="ed-news-thumb">
-                <img src="${imgs[idx + 1] || 'media/2025_regday/regday_2025_booth.jpg'}" alt="${n.title}" />
+                <img src="${imgs[n.origIdx] || 'media/2025_regday/regday_2025_booth.jpg'}" alt="${n.title}" />
               </div>
             </article>
           `).join("")}
@@ -775,26 +812,44 @@ function viewPublicNews() {
   `;
 }
 
+window._storeFilter = "All";
 function viewPublicStore() {
   if (state.role !== "public") {
     return `<div class="ace-ed-section">${viewMemberShop()}</div>`;
   }
+  const sf = window._storeFilter || "All";
   const uniqueItems = [];
   state.db.shopItems.filter(i => !i.internalOnly && i.approvalStatus !== "pending_p").forEach(item => {
     if (!uniqueItems.some(x => x.name === item.name)) uniqueItems.push(item);
   });
+  const showSticker = sf === "All" || sf === "Public";
+  const filteredItems = sf === "Public" ? [] : sf === "All" ? uniqueItems : uniqueItems.filter(i => (i.tag || "").toLowerCase().includes(sf.toLowerCase()) || (sf === "Training" && !/comp|event/i.test(i.name)));
+
   return `
     <div class="ace-ed-section">
-      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap">
+      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
         <div>
           <h1 class="ace-ed-title">HKU CHEER STORE</h1>
-          <p class="ace-ed-sub" style="margin-bottom:0">Public merch available to everyone. Log in as a member for official HKU Cheer training kits and gear.</p>
+          <p class="ace-ed-sub" style="margin-bottom:0">Public merch available to everyone. Log in as a member for official HKU Cheer training kits, bundles &amp; locker stock.</p>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="setTab('login')">Member login for kits</button>
+        <button class="btn btn-primary btn-sm" onclick="setTab('login')">Member Login for Kits →</button>
+      </div>
+
+      <div class="v4-reveal" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-top:1px solid rgba(255,255,255,0.14);border-bottom:1px solid rgba(255,255,255,0.14);margin-bottom:26px">
+        <div>
+          <span style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--primary)">NEW MEMBER STARTER BUNDLE</span>
+          <div style="font-size:16px;font-weight:700;color:#ffffff;margin-top:2px">Training Tee ($150) + Cheer Shorts ($180) = <span style="color:var(--primary)">HK$300</span> <span class="muted" style="font-size:13px">(Save HK$30 inside Member Store)</span></div>
+        </div>
+        <button class="btn btn-sm" onclick="setTab('login')">Unlock Member Bundle</button>
+      </div>
+
+      <div class="flat-tabs" style="margin-bottom:24px">
+        ${["All", "Public", "Training", "Uniform"].map(t => `<button class="flat-tab ${sf === t ? 'active' : ''}" onclick="window._storeFilter='${t}';render()">${t === "All" ? "All Gear" : t === "Public" ? "Public Merch" : t === "Training" ? "Training Kits" : "Performance / Uniform"}</button>`).join("")}
       </div>
 
       <div class="ace-shop-grid">
-        <div class="ace-shop-tile" onclick="openGuestStickerOrderModal()">
+        ${showSticker ? `
+        <div class="ace-shop-tile v4-reveal" onclick="openGuestStickerOrderModal()">
           <div class="ace-shop-img-wrap">
             <img src="media/2025_regday/regday_2025_booth.jpg" alt="HKU Cheer Sticker Pack" />
             <span class="ace-shop-badge" style="background:var(--primary)">Public · Order Online</span>
@@ -804,12 +859,12 @@ function viewPublicStore() {
             <span class="ace-shop-price">HK$20</span>
           </div>
           <div class="muted" style="font-size:13px;margin-top:2px">Red Crown, HKU Cheer, Metal 港大競啦, Est. 2023</div>
-        </div>
+        </div>` : ""}
 
-        ${uniqueItems.map(item => `
-          <div class="ace-shop-tile" onclick="setTab('login')">
+        ${filteredItems.map(item => `
+          <div class="ace-shop-tile v4-reveal" onclick="setTab('login')">
             <div class="ace-shop-img-wrap">
-              <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" style="filter:saturate(0.85)" />
+              <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" style="filter:saturate(0.88)" />
               <span class="ace-shop-badge">Members only</span>
             </div>
             <div class="ace-shop-meta">
@@ -906,15 +961,29 @@ function viewPublicHistory() {
     </section>
 
     <div class="ace-ed-section">
-      <div class="flat-tabs">
-        ${cats.map(c => `
-          <button class="flat-tab ${filter === c ? "active" : ""}" onclick="window._histFilter='${c}';render()">${c}</button>
-        `).join("")}
+      <div class="v4-score-strip v4-reveal">
+        <div class="v4-score-cell"><div class="v4-score-num">4</div><div class="v4-score-lbl">Seasons Strong</div></div>
+        <div class="v4-score-cell"><div class="v4-score-num">4+</div><div class="v4-score-lbl">HK Comp Trophies</div></div>
+        <div class="v4-score-cell"><div class="v4-score-num">10+</div><div class="v4-score-lbl">Stage &amp; Brand Shows</div></div>
+        <div class="v4-score-cell"><div class="v4-score-num">2023</div><div class="v4-score-lbl">Founded at HKU</div></div>
+      </div>
+
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        <div class="flat-tabs" style="margin-bottom:0">
+          ${cats.map(c => `
+            <button class="flat-tab ${filter === c ? "active" : ""}" onclick="window._histFilter='${c}';render()">${c}</button>
+          `).join("")}
+        </div>
+        <div class="v4-year-jump" style="margin-bottom:0">
+          ${years.map(y => `<button class="v4-year-pill" onclick="document.getElementById('hist-y-${y.year}')?.scrollIntoView({behavior:'smooth',block:'start'})">${y.year}</button>`).join("")}
+        </div>
       </div>
 
       <div class="ed-timeline">
-        ${years.map(y => `
-          <div class="ed-tl-block">
+        ${years.map(y => {
+          const yPhotos = (state.db.mediaLibrary || []).filter(m => String(m.year) === String(y.year) && m.type === "photo" && m.category !== "archive").slice(0, 3);
+          return `
+          <div class="ed-tl-block v4-reveal" id="hist-y-${y.year}">
             <div class="ed-tl-dot"></div>
             <div class="ed-tl-year">${y.year}</div>
             <div class="ed-tl-headline">${y.headline}</div>
@@ -926,8 +995,17 @@ function viewPublicHistory() {
                 </div>
               `).join("")}
             </div>
-          </div>
-        `).join("")}
+            ${yPhotos.length ? `
+              <div class="v4-hist-photo-strip">
+                ${yPhotos.map(ph => `
+                  <div class="v4-hist-photo" onclick="showModal('<div class=\\'row-actions\\' style=\\'justify-content:space-between;margin-bottom:10px\\'><strong>${ph.title.replace(/'/g, '')}</strong><button class=\\'btn btn-sm\\' onclick=\\'closeModal()\\'>✕</button></div><img src=\\'${ph.src}\\' style=\\'width:100%;max-height:70vh;object-fit:contain;border-radius:6px\\' />')">
+                    <img src="${ph.src}" alt="${ph.title}" />
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>`;
+        }).join("")}
       </div>
 
       <div class="ace-editorial-head" style="margin-bottom:18px">
@@ -957,21 +1035,50 @@ function evPillClass(type) {
   return "pill-green";
 }
 
+window._teamFilter = "All";
 function viewPublicTeam() {
+  const tf = window._teamFilter || "All";
   const coaches = [
-    { role: "Coaching Core", name: "Head Coach & Stunt Coaches", img: "training_mats.jpg", bio: "Experienced Hong Kong competitive cheerleading coaches leading coed stunting, safety progression, and championship choreography." },
-    { role: "Strength & Conditioning", name: "S&C & Athlete Prep", img: "squad_mat.jpg", bio: "Role-specific strength, flyer stability, and injury-prevention programming built for university student-athletes." }
+    { role: "Coaching Core", group: "Coaches", name: "Head Coach & Stunt Coaches", img: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", focus: "Coed Stunting · Safety Progression · Routine Choreography", bio: "Experienced Hong Kong competitive cheerleading coaches leading coed stunting, safety progression, and championship choreography." },
+    { role: "Strength & Conditioning", group: "Coaches", name: "S&C & Athlete Prep", img: "media/2025_sai_kung_comp/saikung_2025_kick_full_toss.jpg", focus: "Flyer Stability · Base Power · Injury Prevention", bio: "Role-specific strength, flyer stability, and injury-prevention programming built for university student-athletes." }
   ];
   const exco = [
-    { role: "President (P)", name: "Liu Long Kiu", img: "ace_kit_squad.jpg", bio: "Chief executive representing HKU Cheerleading Society across HKU, CCSO, and external partners." },
-    { role: "General Secretary (Gen Sec)", name: "Muzambli Mikail Muzafar Bin", img: "outdoor_pyramid.jpg", bio: "Oversees governance, CCSO compliance, AGM/EGM records, and regular training logistics." },
-    { role: "Financial Secretary (Fin Sec)", name: "Jacky", img: "regday_booth.jpg", bio: "Manages society budgeting, sponsorships, transparent fee records, and annual financial auditing." },
-    { role: "Team Coordinator & Publicity", name: "Executive Committee — Ops & Pub", img: "social_beach.jpg", bio: "Leads squad welfare, socials, recruitment campaigns, and @hkucheerleading media." }
+    { role: "President (P)", group: "ExCo", name: "Liu Long Kiu", img: "media/2026_sai_kung_comp/saikung_2026_double_ext_hero.jpg", focus: "Strategy · External Partners · Society Governance", bio: "Chief executive representing HKU Cheerleading Society across HKU, CCSO, and external partners." },
+    { role: "General Secretary (Gen Sec)", group: "ExCo", name: "Muzambli Mikail Muzafar Bin", img: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg", focus: "CCSO Compliance · AGM/EGM · Training Logistics", bio: "Oversees governance, CCSO compliance, AGM/EGM records, and regular training logistics." },
+    { role: "Financial Secretary (Fin Sec)", group: "ExCo", name: "Jacky", img: "media/2025_regday/regday_2025_booth.jpg", focus: "Budgeting · Sponsorships · Transparent Audits", bio: "Manages society budgeting, sponsorships, transparent fee records, and annual financial auditing." },
+    { role: "Team Coordinator & Publicity", group: "ExCo", name: "Executive Committee — Ops & Pub", img: "media/2025_oday/oday_2025_exco_beach.jpg", focus: "Squad Welfare · Socials · @hkucheerleading Media", bio: "Leads squad welfare, socials, recruitment campaigns, and @hkucheerleading media." }
   ];
+  const renderFlipCard = (c) => `
+    <div class="team-card v4-flip-card v4-reveal" onclick="this.classList.toggle('is-flipped')">
+      <div class="v4-flip-inner">
+        <div class="v4-flip-front">
+          <img src="${c.img}" alt="${c.name}" />
+          <span class="v4-flip-cue">Tap to Flip ↻</span>
+        </div>
+        <div class="v4-flip-back">
+          <div>
+            <div class="team-card-role">${c.role}</div>
+            <h3 style="color:#ffffff;font-size:20px;margin:4px 0 10px">${c.name}</h3>
+            <p style="color:#d4d4d8;font-size:13.5px;line-height:1.6;margin:0">${c.bio}</p>
+          </div>
+          <div style="border-top:1px solid rgba(255,255,255,0.14);padding-top:10px">
+            <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--primary);margin-bottom:3px">CORE FOCUS</div>
+            <div style="font-size:12px;color:#f4f4f5;font-weight:600">${c.focus}</div>
+          </div>
+        </div>
+      </div>
+      <div class="team-card-body">
+        <div class="team-card-role">${c.role}</div>
+        <h3>${c.name}</h3>
+        <p>${c.focus}</p>
+      </div>
+    </div>`;
+
+  const ribbon = ["EST. APRIL 2023", "香港大學競技啦啦隊學會", "KEEP THE FAITH, BE THE ACE", "COED STUNTING & PYRAMIDS"];
   return `
-    <section class="hc-hero-stage" id="hcHeroStage" style="height:135vh">
+    <section class="hc-hero-stage" id="hcHeroStage" style="height:128vh">
       <div class="hc-hero-sticky">
-        <div class="hc-hero-bg" style="background-image:url('/ace_kit_squad.jpg')"></div>
+        <div class="hc-hero-bg" style="background-image:url('/media/2026_sai_kung_comp/saikung_2026_squad_group.jpg')"></div>
         <div class="hc-hero-scrim"></div>
         <div class="hc-scroll-cue" aria-hidden="true">Scroll ↓</div>
         <div class="hc-hero-content">
@@ -981,7 +1088,7 @@ function viewPublicTeam() {
               <h1>OUR TEAM</h1>
               <div class="hc-hero-serif">Coaches, Executive Committee &amp; Founding Heritage.</div>
               <div class="hc-hero-details">
-                <p>Meet the student leaders, coaches, and founders behind <strong>HKU Cheerleading Society (香港大學競技啦啦隊學會)</strong>.</p>
+                <p>Tap any portrait card below to flip for role focus and athletic background.</p>
               </div>
             </div>
           </div>
@@ -989,54 +1096,67 @@ function viewPublicTeam() {
       </div>
     </section>
 
+    <div class="v4-marquee" aria-hidden="true">
+      <div class="v4-marquee-track">
+        ${[...ribbon, ...ribbon].map(t => `<span class="v4-marquee-item">${t}<span class="v4-marquee-dot">✦</span></span>`).join("")}
+      </div>
+    </div>
+
     <div class="ace-ed-section">
-      <div class="ace-editorial-head" style="margin-bottom:20px">
-        <h2>COACHING CORE</h2>
-      </div>
-      <div class="team-grid" style="margin-bottom:48px">
-        ${coaches.map(c => `
-          <div class="team-card">
-            <div class="team-card-img"><img src="${c.img}" alt="${c.name}" /></div>
-            <div class="team-card-body">
-              <div class="team-card-role">${c.role}</div>
-              <h3>${c.name}</h3>
-              <p>${c.bio}</p>
-            </div>
-          </div>
-        `).join("")}
+      <div class="flat-tabs" style="margin-bottom:28px">
+        ${["All", "Coaches", "ExCo", "Founding"].map(t => `<button class="flat-tab ${tf === t ? 'active' : ''}" onclick="window._teamFilter='${t}';render()">${t === "All" ? "All Leadership" : t === "Coaches" ? "Coaching Core" : t === "ExCo" ? "ExCo 2026–27" : "Founding (2023)"}</button>`).join("")}
       </div>
 
-      <div class="ace-editorial-head" style="margin-bottom:20px">
-        <h2>EXECUTIVE COMMITTEE (SESSION 2026–27)</h2>
-      </div>
-      <div class="team-grid" style="margin-bottom:48px">
-        ${exco.map(e => `
-          <div class="team-card">
-            <div class="team-card-img"><img src="${e.img}" alt="${e.name}" /></div>
-            <div class="team-card-body">
-              <div class="team-card-role">${e.role}</div>
-              <h3>${e.name}</h3>
-              <p>${e.bio}</p>
-            </div>
-          </div>
-        `).join("")}
-      </div>
+      ${tf === "All" || tf === "Coaches" ? `
+        <div class="ace-editorial-head" style="margin-bottom:20px"><h2>COACHING CORE</h2></div>
+        <div class="team-grid" style="margin-bottom:48px">${coaches.map(renderFlipCard).join("")}</div>
+      ` : ""}
 
-      <div class="ace-editorial-head" style="margin-bottom:16px">
-        <h2>FOUNDING GENERATION (EST. APRIL 2023)</h2>
-      </div>
-      <div class="ed-founding-quote">
-        <p>"Founded at the University of Hong Kong in April 2023 and officially recognised on 7 September 2023 — built from the ground up by students determined to bring competitive coed cheerleading to HKU."</p>
-        <div class="muted" style="font-size:13px">Honoring our founding committee who launched HKU Cheerleading Society and built the squad's culture from day one.</div>
-      </div>
+      ${tf === "All" || tf === "ExCo" ? `
+        <div class="ace-editorial-head" style="margin-bottom:20px"><h2>EXECUTIVE COMMITTEE (SESSION 2026–27)</h2></div>
+        <div class="team-grid" style="margin-bottom:48px">${exco.map(renderFlipCard).join("")}</div>
+      ` : ""}
+
+      ${tf === "All" || tf === "Founding" ? `
+        <div class="ace-editorial-head" style="margin-bottom:16px"><h2>FOUNDING GENERATION (EST. APRIL 2023)</h2></div>
+        <div class="ed-founding-quote v4-reveal">
+          <p>"Founded at the University of Hong Kong in April 2023 and officially recognised on 7 September 2023 — built from the ground up by students determined to bring competitive coed cheerleading to HKU."</p>
+          <div class="muted" style="font-size:13px">Honoring our founding committee who launched HKU Cheerleading Society and built the squad's culture from day one.</div>
+        </div>
+      ` : ""}
     </div>
   `;
 }
 
+window._pfType = "Brand / Mall Activation";
+window._pfCeil = "4–5m+ Ceiling";
+window._pfLead = "3–4+ Weeks";
+window.applyFitToQuote = () => {
+  const vEl = document.getElementById("pqVenue");
+  if (vEl) vEl.value = `${window._pfType} · ${window._pfCeil} (${window._pfLead})`;
+  document.getElementById("partnerQuoteCard")?.scrollIntoView({ behavior: "smooth" });
+  toast("Pre-filled your event specs into the Quote Form below!");
+};
+
 function viewPublicPartners() {
+  const pNames = ["Commercial Radio (商台) × Gin Lee", "CEDARS × Starbucks (MERRIER TOGETHER)", "Pocari Sweat HK", "Lucozade HK", "TeamHKU 10th Anniversary", "2025新春籃球賀歲盃", "Havaianas", "s/ash 5G"];
+  const isLowCeil = window._pfCeil.includes("Under 4m");
+  const isRush = window._pfLead.includes("Rush");
+  const fitMsg = isLowCeil
+    ? "Low ceiling detected — we can adapt with partner stunts, low pyramids & high-energy crowd choreography (no high basket tosses)."
+    : isRush
+    ? "Short notice (< 3 weeks) — availability depends on HKU exam schedules & routine complexity. Submit below so ExCo can check fast!"
+    : "Great fit! Full coed stunts, pyramids & basket tosses unlocked (max ~3 min high-impact showcase).";
+
   return `
+    <div class="v4-marquee" aria-hidden="true" style="margin-bottom:0">
+      <div class="v4-marquee-track">
+        ${[...pNames, ...pNames].map(t => `<span class="v4-marquee-item">${t}<span class="v4-marquee-dot">✦</span></span>`).join("")}
+      </div>
+    </div>
+
     <div class="ace-ed-section">
-      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap">
+      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:12px">
         <div>
           <h1 class="ace-ed-title">FOR BUSINESS &amp; PARTNERS</h1>
           <p class="ace-ed-sub" style="margin-bottom:0">Book HKU Cheerleading Society (港大競技啦啦隊學會) for live stunt &amp; pyramid showcases, brand collaborations, and campus or corporate events.</p>
@@ -1046,7 +1166,7 @@ function viewPublicPartners() {
         </div>
       </div>
 
-      <div class="ed-spec-strip">
+      <div class="ed-spec-strip v4-reveal">
         <div class="ed-spec-col">
           <div class="ed-spec-num">01</div>
           <h3>3–4 Weeks Advance Notice</h3>
@@ -1061,6 +1181,29 @@ function viewPublicPartners() {
           <div class="ed-spec-num">03</div>
           <h3>Max ~3 Min Stunts &amp; Welfare</h3>
           <p>Competitive cheerleading — <strong>stunt-focused and max ~3 minutes</strong> (custom quote per event). For <strong>product giveaways, member welfare discounts, or O-Day sponsorships</strong>, submit below or WhatsApp our Welfare Secretary.</p>
+        </div>
+      </div>
+
+      <div class="v4-fit-box v4-reveal">
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--primary);margin-bottom:6px">INTERACTIVE SHOWCASE FIT CHECKER</div>
+        <h2 style="font-family:var(--font-title);font-size:30px;color:#ffffff;margin:0 0 14px">Check Your Venue &amp; Timeline in 3 Taps</h2>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
+          <div class="row-actions" style="flex-wrap:wrap;gap:8px">
+            <span class="muted" style="font-size:12px;min-width:92px">Event Type:</span>
+            ${["Brand / Mall Activation", "Campus / Gala", "Sports Halftime", "Product / Welfare Collab"].map(v => `<button type="button" class="v4-chip ${window._pfType === v ? 'active' : ''}" onclick="window._pfType='${v}';render()">${v}</button>`).join("")}
+          </div>
+          <div class="row-actions" style="flex-wrap:wrap;gap:8px">
+            <span class="muted" style="font-size:12px;min-width:92px">Ceiling / Floor:</span>
+            ${["4–5m+ Ceiling", "Outdoor Open Air", "Under 4m (Adapted)"].map(v => `<button type="button" class="v4-chip ${window._pfCeil === v ? 'active' : ''}" onclick="window._pfCeil='${v}';render()">${v}</button>`).join("")}
+          </div>
+          <div class="row-actions" style="flex-wrap:wrap;gap:8px">
+            <span class="muted" style="font-size:12px;min-width:92px">Notice Window:</span>
+            ${["3–4+ Weeks", "Rush (< 3 Weeks)"].map(v => `<button type="button" class="v4-chip ${window._pfLead === v ? 'active' : ''}" onclick="window._pfLead='${v}';render()">${v}</button>`).join("")}
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:rgba(255,255,255,0.04);border-left:3px solid var(--primary)">
+          <div style="font-size:13.5px;color:#f4f4f5;max-width:64ch">${fitMsg}</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="applyFitToQuote()">Pre-Fill Quote Form ↓</button>
         </div>
       </div>
 
@@ -5451,9 +5594,31 @@ window.addEventListener("scroll", () => {
   _heroRaf = requestAnimationFrame(() => { _heroRaf = 0; updateHeroScroll(); });
 }, { passive: true });
 
+let _v4Observer = null;
+function initScrollReveals() {
+  const els = document.querySelectorAll(".v4-reveal");
+  if (!els.length) return;
+  if (_v4Observer) _v4Observer.disconnect();
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    els.forEach(el => el.classList.add("is-in"));
+    return;
+  }
+  _v4Observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, idx) => {
+      if (entry.isIntersecting) {
+        entry.target.style.transitionDelay = `${Math.min(idx * 55, 220)}ms`;
+        entry.target.classList.add("is-in");
+        _v4Observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+  els.forEach(el => _v4Observer.observe(el));
+}
+
 const _origRender = render;
-render = function () { _origRender(); enhanceMobileTables(); renderBotWidget(); updateHeroScroll(); initHeroVideoAutoplayGuard(); };
+render = function () { _origRender(); enhanceMobileTables(); renderBotWidget(); updateHeroScroll(); initHeroVideoAutoplayGuard(); initScrollReveals(); };
 enhanceMobileTables();
 renderBotWidget();
 updateHeroScroll();
 initHeroVideoAutoplayGuard();
+initScrollReveals();
