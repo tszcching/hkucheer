@@ -42,10 +42,10 @@
   --blue-soft: #dbeafe;
   --radius: 14px;
   --shadow: 0 4px 20px rgba(12, 12, 15, 0.05);
-  /* Typography: ROYALS (titles), RQND Pro Condensed (UI/subheadings), Plus Jakarta Sans (clean body) */
-  --font-title: "ROYALS", "Bebas Neue", "Barlow Condensed", sans-serif;
-  --font-condensed: "RQND Pro Condensed", "Barlow Condensed", sans-serif;
-  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Typography: ROYALS + Ma Shan Zheng (energetic brush display), Plus Jakarta Sans + Noto Sans TC (clean body) */
+  --font-title: "ROYALS", "Ma Shan Zheng", "Bebas Neue", sans-serif;
+  --font-cn-brush: "Ma Shan Zheng", "Noto Sans TC", sans-serif;
+  --font-body: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -521,6 +521,11 @@ th { color: var(--muted); font-weight: 700; font-size: 11px; text-transform: upp
     height: auto !important;
     aspect-ratio: 16 / 10;
   }
+  .ace-mosaic-cap {
+    padding: 22px 10px 9px !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+  }
 }
 
 /* === Editorial Studio Finish (Apple / Verve / Ketnipz / Unseen inspired) === */
@@ -868,11 +873,11 @@ body.is-public .card {
   font-display: swap;
 }
 .ace-hero h1, .ace-ed-title, .ace-hist-year {
-  font-family: "ROYALS", var(--font-title) !important;
+  font-family: "ROYALS", "Ma Shan Zheng", var(--font-title) !important;
   letter-spacing: 0.02em;
 }
 .ace-editorial-head h2, .ace-tl-month, .ace-step-num {
-  font-family: "ROYALS RushItalic", "ROYALS Rush", var(--font-title) !important;
+  font-family: "ROYALS RushItalic", "ROYALS Rush", "Ma Shan Zheng", var(--font-title) !important;
   letter-spacing: 0.02em;
 }
 /* Sleek Logged-In Teammate Hub & ExCo Ops UI */
@@ -998,13 +1003,13 @@ html, body { max-width: 100%; overflow-x: clip; }
   position: absolute;
   inset: 0;
   background: url("/hero.jpg") center 25% / cover no-repeat;
-  opacity: 0;
+  opacity: 1;
   transform: scale(1) translateZ(0);
   transition: opacity 1.15s ease-out, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
-.hc-hero-stage.is-photo-ready .hc-hero-bg {
-  opacity: 1;
+.hc-hero-stage.has-video:not(.is-photo-ready) .hc-hero-bg {
+  opacity: 0;
 }
 .hc-hero-stage.is-revealed .hc-hero-bg {
   transform: scale(1.045) translateZ(0);

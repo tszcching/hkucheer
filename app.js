@@ -518,7 +518,7 @@ function render() {
 
 function viewPublicHome() {
   return `
-    <section class="hc-hero-stage" id="hcHeroStage">
+    <section class="hc-hero-stage has-video" id="hcHeroStage">
       <div class="hc-hero-sticky">
         <div class="hc-hero-bg"></div>
         <video class="hc-hero-video" muted playsinline preload="auto" onended="handleHeroVideoEnded(this)" onerror="handleHeroVideoFallback(this)">
@@ -652,13 +652,13 @@ function viewPublicHome() {
 }
 
 const HOME_STORIES = [
-  { img: "stage_toss.jpg", title: "HKU Cheer Stage Showcase", date: "Nov 2024 – Oct 2026", story: "High-energy coed basket tosses and pyramids performed live on stage for HKU campus events and external showcases." },
-  { img: "toss.jpg", title: "Competition Basket Toss", date: "Mar 2026", story: "From our 2026 Hong Kong Cheerleading Championships routine at Sham Shui Po Sports Centre — winning 3rd Place in the Open Group!" },
-  { img: "outdoor_pyramid.jpg", title: "Outdoor Pyramid Showcase", date: "Oct 2026", story: "Performed at HKU Happy Park for TeamHKU's 10th Anniversary Exercise Is Medicine (EIM) Opening Ceremony." },
-  { img: "hku_podium.jpg", title: "HKU Campus Showcase", date: "Nov 2024", story: "CEDARS × Starbucks Campus Music Tour 'MERRIER TOGETHER' right outside SU Canteen at Haking Wong Podium." },
+  { img: "stage_toss.jpg", title: "Commercial Radio (商台) Showcase", date: "Nov 2024", story: "HKU Cheer small-group stunt showcase performed live on stage for Commercial Radio (商台 廣東歌關注組) — alongside our full-group stage performance with Gin Lee." },
+  { img: "toss.jpg", title: "2026 HK Championships Toss", date: "Mar 2026", story: "From our 2026 Hong Kong Cheerleading Championships routine at Sham Shui Po Sports Centre — winning 3rd Place in the Open Group!" },
+  { img: "outdoor_pyramid.jpg", title: "2025 Debut Competition Squad", date: "Mar 2025", story: "From our 2025 debut competition season — winning two 1st Runner-Up trophies (🥈🥈) and 4th Place." },
+  { img: "hku_podium.jpg", title: "MERRIER TOGETHER (CEDARS × Starbucks)", date: "Nov 2024", story: "CEDARS × Starbucks 'MERRIER TOGETHER' live showcase right outside SU Canteen at Haking Wong Podium." },
   { img: "social_beach.jpg", title: "Squad Socials & O-Day", date: "Aug – Sep 2026", story: "Water games at Discovery Bay, Joint HKU–HKUST Boat Parties, and Superpass Dinners — cheer is family." },
-  { img: "ace_kit_squad.jpg", title: "HKU Cheerleading Squad", date: "Est. 2023", story: "Keep The Faith, Be The ACE. Recruiting bases, flyers, and beginners every season — no experience required!" },
-  { img: "gin_lee.jpg", title: "Commercial Radio × Gin Lee Stage Showcase", date: "Nov 2024", story: "Our first-ever major stage showcase performing alongside Gin Lee for Commercial Radio (商台 廣東歌關注組)!" }
+  { img: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", title: "Pocari Sweat × HKU Cheer (2025 O-Day)", date: "Aug 2025", story: "'WATER YOUR DAY' — Pocari Sweat × HKU Cheerleading Society brand collaboration at 2025 O-Day." },
+  { img: "gin_lee.jpg", title: "Commercial Radio × Gin Lee Showcase", date: "Nov 2024", story: "Full-group stage showcase performing alongside Gin Lee for Commercial Radio (商台 廣東歌關注組)!" }
 ];
 
 window.openStoryModal = (idx) => {
@@ -1043,14 +1043,14 @@ function viewPublicPartners() {
       </div>
 
       <div class="ace-editorial-head">
-        <h2>PAST SHOWCASES &amp; BRAND PARTNERS</h2>
+        <h2>PAST SHOWCASES &amp; BRAND COLLABS</h2>
       </div>
       <div class="ace-mosaic" style="margin-bottom:24px">
-        <div class="ace-mosaic-item featured" onclick="openStoryModal(6)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee Stage Showcase</div></div>
-        <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="outdoor_pyramid.jpg" alt="TeamHKU 10th Anniversary EIM" /><div class="ace-mosaic-cap">TeamHKU 10th Anniversary EIM Showcase</div></div>
-        <div class="ace-mosaic-item" onclick="openStoryModal(3)"><img src="hku_podium.jpg" alt="CEDARS x Starbucks" /><div class="ace-mosaic-cap">CEDARS × Starbucks Campus Music Tour</div></div>
-        <div class="ace-mosaic-item" onclick="openStoryModal(1)"><img src="stage_toss.jpg" alt="2025新春籃球賀歲盃" /><div class="ace-mosaic-cap">2025新春籃球賀歲盃 &amp; Stage Showcases</div></div>
-        <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg" alt="Pocari Sweat &amp; Brand Collaborations" /><div class="ace-mosaic-cap">Pocari Sweat · Lucozade · Havaianas · s/ash 5G</div></div>
+        <div class="ace-mosaic-item featured" onclick="openStoryModal(6)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(0)"><img src="stage_toss.jpg" alt="Commercial Radio Solo Set" /><div class="ace-mosaic-cap">Commercial Radio (商台) Set</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(3)"><img src="hku_podium.jpg" alt="MERRIER TOGETHER" /><div class="ace-mosaic-cap">MERRIER TOGETHER (Starbucks)</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="outdoor_pyramid.jpg" alt="2025 Debut Competition" /><div class="ace-mosaic-cap">2025 Debut Competition</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg" alt="Pocari Sweat 2025 O-Day" style="object-position:center 68%" /><div class="ace-mosaic-cap">Pocari Sweat × HKU Cheer</div></div>
       </div>
       <div style="margin-bottom:40px;padding:20px 24px;border:1px solid rgba(255,255,255,0.1);border-radius:12px;background:#111116">
         <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a1a1aa;margin-bottom:12px">Selected Partners &amp; Past Events</div>
