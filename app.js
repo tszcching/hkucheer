@@ -5400,8 +5400,8 @@ function initHeroVideoAutoplayGuard() {
   const startSmooth = () => {
     _heroStartTimer = setTimeout(() => {
       if (!document.body.contains(vid)) return;
-      vid.defaultPlaybackRate = 1.0;
-      vid.playbackRate = 1.0;
+      vid.defaultPlaybackRate = 0.9;
+      vid.playbackRate = 0.9;
       vid.classList.add("is-playing");
       const p = vid.play && vid.play();
       if (p && typeof p.catch === "function") {
