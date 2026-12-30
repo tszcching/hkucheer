@@ -4378,6 +4378,8 @@ window.toggleDdlFlag = (id) => {
 window._growthDetail = "quiet";
 window._funnelStage = "all";
 window._funnelOwner = "all";
+window._funnelView = "list";
+window._funnelOpenId = null;
 const FUNNEL_STAGES = [
   { id: "lead_email", label: "1. Google / Step 1 Lead", short: "Step 1 Lead", color: "pill-red" },
   { id: "waiver_pending", label: "2. Waiver Pending", short: "Waiver", color: "pill-amber" },
@@ -4386,14 +4388,48 @@ const FUNNEL_STAGES = [
   { id: "team_squad", label: "5. Team / Comp", short: "Team / Comp", color: "pill-green" }
 ];
 const FUNNEL_OWNERS = ["Unassigned", "Chris Wong", "Jacky (Fin)", "Liu Long Kiu (P)", "TeamCo"];
+const FUNNEL_PRIORITIES = ["Urgent", "High", "Normal", "Low"];
+const CS_MICRO_STEPS = [
+  { key: "email", label: "Email / Step 1 Captured" },
+  { key: "waIntro", label: "WhatsApp Intro Sent" },
+  { key: "waiver", label: "Appendix E Waiver Signed" },
+  { key: "paid", label: "Membership Paid / Cash Verified" },
+  { key: "waGroup", label: "Added to Squad WhatsApp Group" },
+  { key: "firstClass", label: "Attended 1st Class / Headshot" }
+];
+
+function priorityBadge(p) {
+  if (p === "Urgent") return `<span class="pill pill-red">🔴 Urgent</span>`;
+  if (p === "High") return `<span class="pill pill-amber">🟠 High</span>`;
+  if (p === "Low") return `<span class="pill pill-gray">⚪ Low</span>`;
+  return `<span class="pill pill-blue">🟡 Normal</span>`;
+}
+
+window.cycleFunnelPriority = (id) => {
+  const row = (state.db.crmFunnel || []).find(x => x.id === id);
+  if (!row) return;
+  row.priority = FUNNEL_PRIORITIES[(FUNNEL_PRIORITIES.indexOf(row.priority || "Normal") + 1) % FUNNEL_PRIORITIES.length];
+  row.updatedAt = new Date().toISOString().slice(0, 10);
+  render();
+};
+
+window.toggleFunnelStep = (id, key) => {
+  const row = (state.db.crmFunnel || []).find(x => x.id === id);
+  if (!row) return;
+  row.steps = row.steps || {};
+  row.steps[key] = !row.steps[key];
+  row.updatedAt = new Date().toISOString().slice(0, 10);
+  logAudit(state.userName || "ExCo", `Toggled CS step "${key}" (${row.steps[key] ? "Done" : "Open"}) for ${row.id} ${row.name}`, "Growth");
+  render();
+};
 
 window.updateFunnelStage = (id, stage) => {
   const row = (state.db.crmFunnel || []).find(x => x.id === id);
   if (!row) return;
   row.stage = stage;
   row.updatedAt = new Date().toISOString().slice(0, 10);
-  logAudit(state.userName || "ExCo", `Moved lead ${row.name} to stage "${stage}"`, "Growth");
-  toast(`Updated ${row.name} stage!`);
+  logAudit(state.userName || "ExCo", `Moved lead ${row.id} ${row.name} to stage "${stage}"`, "Growth");
+  toast(`Updated ${row.id} (${row.name}) stage!`);
   render();
 };
 
@@ -4402,27 +4438,27 @@ window.updateFunnelOwner = (id, owner) => {
   if (!row) return;
   row.owner = owner;
   row.updatedAt = new Date().toISOString().slice(0, 10);
-  logAudit(state.userName || "ExCo", `Assigned follow-up for ${row.name} to ${owner}`, "Growth");
-  toast(`Assigned ${row.name} to ${owner}!`);
+  logAudit(state.userName || "ExCo", `Assigned follow-up for ${row.id} ${row.name} to ${owner}`, "Growth");
+  toast(`Assigned ${row.id} to ${owner}!`);
   render();
 };
 
 window.logFunnelNote = (id) => {
   const row = (state.db.crmFunnel || []).find(x => x.id === id);
   if (!row) return;
-  const note = prompt(`Follow-up note for ${row.name}:`, row.note || "");
+  const note = prompt(`Follow-up note for ${row.id} ${row.name}:`, row.note || "");
   if (note === null) return;
   row.note = note.trim();
   row.updatedAt = new Date().toISOString().slice(0, 10);
-  logAudit(state.userName || "ExCo", `Logged funnel note for ${row.name}: "${row.note}"`, "Growth");
-  toast(`Saved follow-up note for ${row.name}!`);
+  logAudit(state.userName || "ExCo", `Logged CS note for ${row.id} ${row.name}: "${row.note}"`, "Growth");
+  toast(`Saved note for ${row.id}!`);
   render();
 };
 
 window.addFunnelLeadModal = () => {
   showModal(`
     <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
-      <h3 style="margin:0">+ Add Lead to CRM Funnel</h3>
+      <h3 style="margin:0">+ Add CS Lead / Issue to Funnel</h3>
       <button class="btn btn-sm" onclick="closeModal()">✕</button>
     </div>
     <form onsubmit="saveNewFunnelLead(event)">
@@ -4434,7 +4470,7 @@ window.addFunnelLeadModal = () => {
         <div class="form-group"><label>Email</label><input id="flEmail" type="email" placeholder="sam@gmail.com" /></div>
         <div class="form-group"><label>WhatsApp Phone</label><input id="flPhone" placeholder="e.g. 91234567" /></div>
       </div>
-      <div class="grid grid-2">
+      <div class="grid grid-3">
         <div class="form-group">
           <label>Stage</label>
           <select id="flStage" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
@@ -4442,16 +4478,28 @@ window.addFunnelLeadModal = () => {
           </select>
         </div>
         <div class="form-group">
+          <label>Priority</label>
+          <select id="flPrio" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
+            ${FUNNEL_PRIORITIES.map(p => `<option ${p === "High" ? "selected" : ""}>${p}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Follow-Up Due</label>
+          <input id="flDue" type="date" value="2027-01-03" />
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
           <label>Follow-Up Owner</label>
           <select id="flOwner" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
             ${FUNNEL_OWNERS.map(o => `<option>${o}</option>`).join("")}
           </select>
         </div>
+        <div class="form-group"><label>Follow-Up Note</label><input id="flNote" placeholder="e.g. Asked about Thursday taster" /></div>
       </div>
-      <div class="form-group"><label>Follow-Up Note</label><input id="flNote" placeholder="e.g. Asked about Thursday taster" /></div>
       <div class="row-actions" style="justify-content:flex-end;margin-top:12px">
         <button class="btn btn-sm" type="button" onclick="closeModal()">Cancel</button>
-        <button class="btn btn-primary btn-sm" type="submit">Add to Funnel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Create Lead Issue</button>
       </div>
     </form>
   `);
@@ -4461,23 +4509,27 @@ window.saveNewFunnelLead = (e) => {
   e.preventDefault();
   const list = state.db.crmFunnel || (state.db.crmFunnel = []);
   list.unshift({
-    id: "LD-" + String(list.length + 1).padStart(2, "0"),
+    id: "CHEER-" + String(list.length + 1).padStart(2, "0"),
     name: document.getElementById("flName").value.trim(),
     source: document.getElementById("flSrc").value.trim() || "Manual",
     email: document.getElementById("flEmail").value.trim(),
     phone: document.getElementById("flPhone").value.trim(),
     stage: document.getElementById("flStage").value,
+    priority: document.getElementById("flPrio").value,
+    dueDate: document.getElementById("flDue").value || "2027-01-03",
     owner: document.getElementById("flOwner").value,
     note: document.getElementById("flNote").value.trim(),
-    updatedAt: new Date().toISOString().slice(0, 10)
+    updatedAt: new Date().toISOString().slice(0, 10),
+    steps: { email: true, waIntro: false, waiver: false, paid: false, waGroup: false, firstClass: false }
   });
   closeModal();
-  toast("Added lead to CRM Funnel!");
+  toast("Created CS Lead Issue in Funnel!");
   render();
 };
 
 function viewCrmGrowth() {
   const funnel = state.db.crmFunnel || [];
+  const todayIso = new Date().toISOString().slice(0, 10);
   const filteredFunnel = funnel.filter(f =>
     (window._funnelStage === "all" || f.stage === window._funnelStage) &&
     (window._funnelOwner === "all" || f.owner === window._funnelOwner)
@@ -4505,16 +4557,20 @@ function viewCrmGrowth() {
     <div class="card" style="margin-bottom:18px">
       <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
         <div>
-          <span class="pill pill-red">INTERACTIVE CRM FUNNEL</span>
-          <h2 style="margin:6px 0 2px">Lead → Member → Team Pipeline &amp; Follow-Up Tracker</h2>
-          <span class="muted">Track every Google Sign-In / Step 1 drop-off, assign an ExCo follow-up owner, and move them through to Team.</span>
+          <span class="pill pill-red">LINEAR-STYLE CS FUNNEL</span>
+          <h2 style="margin:6px 0 2px">Lead → Member → Team Pipeline &amp; CS Micro-Steps</h2>
+          <span class="muted">Track every lead with issue IDs, priority, due dates, follow-up officer, and 6-step CS onboarding checklist.</span>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="addFunnelLeadModal()">+ Add Lead</button>
+        <div class="row-actions" style="gap:6px">
+          <button class="btn btn-sm ${window._funnelView === 'list' ? 'btn-primary' : ''}" onclick="window._funnelView='list';render()">☰ Linear List</button>
+          <button class="btn btn-sm ${window._funnelView === 'board' ? 'btn-primary' : ''}" onclick="window._funnelView='board';render()">▤ Kanban Board</button>
+          <button class="btn btn-primary btn-sm" onclick="addFunnelLeadModal()">+ New Lead</button>
+        </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px">
         <div onclick="window._funnelStage='all';render()" style="cursor:pointer;padding:10px 12px;border-radius:10px;border:1.5px solid ${window._funnelStage === 'all' ? 'var(--primary)' : 'var(--border)'};background:var(--bg)">
-          <div class="muted" style="font-size:11px;font-weight:700">ALL PIPELINE</div>
+          <div class="muted" style="font-size:11px;font-weight:700">ALL ISSUES</div>
           <div style="font-size:22px;font-weight:800">${funnel.length}</div>
         </div>
         ${FUNNEL_STAGES.map(st => {
@@ -4529,36 +4585,98 @@ function viewCrmGrowth() {
       </div>
 
       <div class="row-actions" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">
-        <strong style="font-size:12px;color:var(--muted)">Follow-Up Owner:</strong>
+        <strong style="font-size:12px;color:var(--muted)">Assignee:</strong>
         ${["all", ...FUNNEL_OWNERS].map(o => `<button class="btn btn-sm ${window._funnelOwner === o ? 'btn-primary' : ''}" onclick="window._funnelOwner='${o}';render()">${o === "all" ? "All Officers" : o}</button>`).join("")}
       </div>
 
+      ${window._funnelView === "board" ? `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;align-items:start">
+          ${FUNNEL_STAGES.map(st => {
+            const col = filteredFunnel.filter(f => f.stage === st.id);
+            return `
+              <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px">
+                <div class="row-actions" style="justify-content:space-between;margin-bottom:8px">
+                  <strong style="font-size:12.5px">${st.short}</strong>
+                  <span class="pill pill-gray">${col.length}</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  ${col.map(f => {
+                    const doneSteps = CS_MICRO_STEPS.filter(s => f.steps && f.steps[s.key]).length;
+                    const overdue = f.dueDate && f.dueDate < todayIso && f.stage !== "team_squad";
+                    return `
+                      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px">
+                        <div class="row-actions" style="justify-content:space-between;margin-bottom:4px">
+                          <code style="font-size:10.5px">${f.id}</code>
+                          <span style="cursor:pointer" title="Click to cycle priority" onclick="cycleFunnelPriority('${f.id}')">${priorityBadge(f.priority)}</span>
+                        </div>
+                        <div style="font-weight:700;font-size:13px">${f.name}</div>
+                        <div class="muted" style="font-size:11px;margin:2px 0 6px">${f.owner} · Due ${overdue ? `<strong style="color:var(--primary)">${f.dueDate} (OVERDUE)</strong>` : (f.dueDate || "—")}</div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                          <span class="pill pill-gray" style="font-size:10.5px">Checklist ${doneSteps}/${CS_MICRO_STEPS.length}</span>
+                          <button class="btn btn-sm" style="padding:2px 7px;font-size:11px" onclick="window._funnelOpenId=window._funnelOpenId==='${f.id}'?null:'${f.id}';render()">${window._funnelOpenId === f.id ? "Hide Steps" : "Steps ▾"}</button>
+                        </div>
+                        ${window._funnelOpenId === f.id ? `
+                          <div style="border-top:1px solid var(--border);padding-top:6px;margin-top:6px;display:flex;flex-direction:column;gap:4px">
+                            ${CS_MICRO_STEPS.map(ms => `
+                              <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;cursor:pointer">
+                                <input type="checkbox" ${f.steps && f.steps[ms.key] ? "checked" : ""} onchange="toggleFunnelStep('${f.id}','${ms.key}')" />
+                                <span style="${f.steps && f.steps[ms.key] ? 'text-decoration:line-through;color:var(--muted)' : ''}">${ms.label}</span>
+                              </label>
+                            `).join("")}
+                          </div>
+                        ` : ""}
+                      </div>`;
+                  }).join("") || `<div class="muted" style="font-size:11.5px;text-align:center;padding:10px 0">Empty</div>`}
+                </div>
+              </div>`;
+          }).join("")}
+        </div>
+      ` : `
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Lead / Contact</th><th>Stage (Move)</th><th>Follow-Up Owner</th><th>Status Note</th><th>Actions</th></tr></thead>
+          <thead><tr><th>ID &amp; Lead</th><th>Priority &amp; Due</th><th>Stage &amp; Assignee</th><th>CS Micro-Steps (${CS_MICRO_STEPS.length})</th><th>Actions</th></tr></thead>
           <tbody>
             ${filteredFunnel.map(f => {
-              const waText = encodeURIComponent(`Hi ${f.name.split(" ")[0]}! This is HKU Cheerleading Society following up on your sign-up — let us know if you have any questions about Thursday class or membership!`);
+              const waText = encodeURIComponent(`Hi ${f.name.split(" ")[0]}! This is HKU Cheerleading Society following up on your sign-up — let us know if you have any questions about class or membership!`);
               const waHref = f.phone ? `https://wa.me/852${f.phone.replace(/\D/g, "")}?text=${waText}` : "";
+              const doneSteps = CS_MICRO_STEPS.filter(s => f.steps && f.steps[s.key]).length;
+              const overdue = f.dueDate && f.dueDate < todayIso && f.stage !== "team_squad";
+              const isOpen = window._funnelOpenId === f.id;
               return `
                 <tr>
                   <td>
-                    <strong>${f.name}</strong> <span class="pill pill-gray" style="font-size:10.5px">${f.source}</span>
+                    <code style="font-size:11px">${f.id}</code> <strong>${f.name}</strong> <span class="pill pill-gray" style="font-size:10.5px">${f.source}</span>
                     <div class="muted" style="font-size:11.5px">${f.email || "—"} ${f.phone ? `· ${f.phone}` : ""}</div>
+                    <div class="muted" style="font-size:11.5px;margin-top:2px"><em>${f.note || "—"}</em></div>
                   </td>
                   <td>
-                    <select onchange="updateFunnelStage('${f.id}',this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;font-weight:600">
-                      ${FUNNEL_STAGES.map(st => `<option value="${st.id}" ${f.stage === st.id ? "selected" : ""}>${st.label}</option>`).join("")}
-                    </select>
+                    <div style="cursor:pointer;margin-bottom:4px" title="Click to cycle priority" onclick="cycleFunnelPriority('${f.id}')">${priorityBadge(f.priority)}</div>
+                    <div style="font-size:11.5px;${overdue ? 'color:var(--primary);font-weight:700' : 'color:var(--muted)'}">Due: ${f.dueDate || "—"}${overdue ? " ⚠" : ""}</div>
                   </td>
                   <td>
-                    <select onchange="updateFunnelOwner('${f.id}',this.value)" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-size:12px;font-weight:600">
-                      ${FUNNEL_OWNERS.map(o => `<option ${f.owner === o ? "selected" : ""}>${o}</option>`).join("")}
-                    </select>
+                    <div style="display:flex;flex-direction:column;gap:5px">
+                      <select onchange="updateFunnelStage('${f.id}',this.value)" style="padding:4px 7px;border-radius:7px;border:1px solid var(--border);font-size:12px;font-weight:600">
+                        ${FUNNEL_STAGES.map(st => `<option value="${st.id}" ${f.stage === st.id ? "selected" : ""}>${st.label}</option>`).join("")}
+                      </select>
+                      <select onchange="updateFunnelOwner('${f.id}',this.value)" style="padding:4px 7px;border-radius:7px;border:1px solid var(--border);font-size:12px">
+                        ${FUNNEL_OWNERS.map(o => `<option ${f.owner === o ? "selected" : ""}>${o}</option>`).join("")}
+                      </select>
+                    </div>
                   </td>
                   <td>
-                    <span style="font-size:12.5px">${f.note || "—"}</span>
-                    <div class="muted" style="font-size:11px">Updated ${f.updatedAt}</div>
+                    <button class="btn btn-sm" onclick="window._funnelOpenId=window._funnelOpenId==='${f.id}'?null:'${f.id}';render()">
+                      ${doneSteps}/${CS_MICRO_STEPS.length} Steps ${isOpen ? "▴" : "▾"}
+                    </button>
+                    ${isOpen ? `
+                      <div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);text-align:left;display:flex;flex-direction:column;gap:5px">
+                        ${CS_MICRO_STEPS.map(ms => `
+                          <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer">
+                            <input type="checkbox" ${f.steps && f.steps[ms.key] ? "checked" : ""} onchange="toggleFunnelStep('${f.id}','${ms.key}')" />
+                            <span style="${f.steps && f.steps[ms.key] ? 'text-decoration:line-through;color:var(--muted)' : ''}">${ms.label}</span>
+                          </label>
+                        `).join("")}
+                      </div>
+                    ` : ""}
                   </td>
                   <td>
                     <div class="row-actions" style="gap:5px;flex-wrap:wrap">
@@ -4571,6 +4689,7 @@ function viewCrmGrowth() {
           </tbody>
         </table>
       </div>
+      `}
     </div>
 
     <div class="grid grid-3" style="margin-bottom:16px">

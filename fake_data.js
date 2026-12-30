@@ -311,10 +311,35 @@ window.FAKE_DB = {
   ],
   qaBlockedTerms: ["password", "pin", "bank balance", "medical", "injury", "phone number", "address", "dob", "birthday", "grey area", "petty cash", "honorarium", "why wasn't i selected", "drama"],
   crmFunnel: [
-    { id: "LD-01", name: "Jordan Mak", email: "jordan.mak@gmail.com", phone: "91234567", source: "Google Sign-In (Step 1)", stage: "lead_email", owner: "Unassigned", note: "Tapped Continue with Google — dropped off before UID/Step 2", updatedAt: "2026-12-29" },
-    { id: "LD-02", name: "Chloe Yeung (Exchange)", email: "chloe.y@gmail.com", phone: "62345678", source: "IG DM → Join", stage: "unpaid", owner: "Jacky (Fin)", note: "UK bank only — arranging HK$100 exact cash at Thu class", updatedAt: "2026-12-28" },
-    { id: "LD-03", name: "Marcus Kwok", email: "marcus.k@connect.hku.hk", phone: "98765432", source: "Winter Taster QR", stage: "waiver_pending", owner: "Chris Wong", note: "Interested in Main Base — needs Appendix E waiver signed", updatedAt: "2026-12-27" },
-    { id: "LD-04", name: "Alex Chan", email: "alex.chan@connect.hku.hk", phone: "94561234", source: "O-Day '26", stage: "active_class", owner: "TeamCo", note: "6-session streak — ready for Team trial invite", updatedAt: "2026-12-26" },
-    { id: "LD-05", name: "Jamie Lam", email: "jamie.lam@connect.hku.hk", phone: "93456789", source: "O-Day '26", stage: "team_squad", owner: "Liu Long Kiu (P)", note: "Hit First Clean Lib — Competition Squad EOI submitted", updatedAt: "2026-12-22" }
+    {
+      id: "CHEER-01", name: "Jordan Mak", email: "jordan.mak@gmail.com", phone: "91234567",
+      source: "Google Sign-In", stage: "lead_email", priority: "Urgent", owner: "Unassigned",
+      dueDate: "2026-12-30", note: "Tapped Continue with Google — dropped off before UID/Step 2", updatedAt: "2026-12-29",
+      steps: { email: true, waIntro: false, waiver: false, paid: false, waGroup: false, firstClass: false }
+    },
+    {
+      id: "CHEER-02", name: "Chloe Yeung (Exchange)", email: "chloe.y@gmail.com", phone: "62345678",
+      source: "IG DM → Join", stage: "unpaid", priority: "High", owner: "Jacky (Fin)",
+      dueDate: "2026-12-31", note: "UK bank only — arranging HK$100 exact cash at Thu class", updatedAt: "2026-12-28",
+      steps: { email: true, waIntro: true, waiver: true, paid: false, waGroup: false, firstClass: false }
+    },
+    {
+      id: "CHEER-03", name: "Marcus Kwok", email: "marcus.k@connect.hku.hk", phone: "98765432",
+      source: "Winter Taster QR", stage: "waiver_pending", priority: "High", owner: "Chris Wong",
+      dueDate: "2027-01-02", note: "Interested in Main Base — needs Appendix E waiver signed", updatedAt: "2026-12-27",
+      steps: { email: true, waIntro: true, waiver: false, paid: false, waGroup: false, firstClass: false }
+    },
+    {
+      id: "CHEER-04", name: "Alex Chan", email: "alex.chan@connect.hku.hk", phone: "94561234",
+      source: "O-Day '26", stage: "active_class", priority: "Normal", owner: "TeamCo",
+      dueDate: "2027-01-05", note: "6-session streak — ready for Team trial invite", updatedAt: "2026-12-26",
+      steps: { email: true, waIntro: true, waiver: true, paid: true, waGroup: true, firstClass: true }
+    },
+    {
+      id: "CHEER-05", name: "Jamie Lam", email: "jamie.lam@connect.hku.hk", phone: "93456789",
+      source: "O-Day '26", stage: "team_squad", priority: "Low", owner: "Liu Long Kiu (P)",
+      dueDate: "2027-01-10", note: "Hit First Clean Lib — Competition Squad EOI submitted", updatedAt: "2026-12-22",
+      steps: { email: true, waIntro: true, waiver: true, paid: true, waGroup: true, firstClass: true }
+    }
   ]
 };
