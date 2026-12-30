@@ -775,21 +775,17 @@ function viewPublicNews() {
       ` : ""}
 
       ${rest.length ? `
-        <div class="ed-news-list">
+        <div class="v9-blog-grid">
           ${rest.map(n => `
-            <article class="ed-news-row v4-reveal" onclick="openNewsArticleModal(${n.origIdx})">
-              <div class="ed-news-meta">
-                <strong>${n.tag}</strong>
-                <span>${n.date}</span>
-              </div>
-              <div>
-                <h3 style="color:#ffffff;margin:0 0 6px;font-size:20px;line-height:1.25">${n.title}</h3>
-                <p class="muted" style="margin:0;font-size:14.5px;line-height:1.6">${n.body}</p>
-                <div style="color:var(--primary);font-size:12px;font-weight:700;margin-top:8px">Tap to read →</div>
-              </div>
-              <div class="ed-news-thumb">
+            <article class="v9-blog-card v4-reveal" onclick="openNewsArticleModal(${n.origIdx})">
+              <div class="v9-blog-img">
                 <img src="${imgs[n.origIdx] || 'media/2025_regday/regday_2025_booth.jpg'}" alt="${n.title}" />
+                <span class="v9-blog-tag">${n.tag}</span>
               </div>
+              <div class="v9-blog-meta">${n.date} · 2 min read</div>
+              <h3 class="v9-blog-title">${n.title}</h3>
+              <p class="v9-blog-excerpt">${n.body}</p>
+              <div class="v9-blog-read">Read Article →</div>
             </article>
           `).join("")}
         </div>
@@ -982,22 +978,25 @@ function viewPublicHistory() {
 
       <div class="ed-timeline">
         ${years.map(y => {
-          const yPhotos = (state.db.mediaLibrary || []).filter(m => String(m.year) === String(y.year) && m.type === "photo" && m.category !== "archive").slice(0, 3);
+          const yPhotos = (state.db.mediaLibrary || []).filter(m => String(m.year) === String(y.year) && m.type === "photo" && m.category !== "archive").slice(0, 5);
           return `
           <div class="ed-tl-block v4-reveal" id="hist-y-${y.year}">
             <div class="ed-tl-dot"></div>
             <div class="ed-tl-year">${y.year}</div>
             <div class="ed-tl-headline">${y.headline}</div>
             <div>
-              ${y.items.map(it => `
-                <div class="ed-tl-item">
+              ${y.items.map((it, idx) => `
+                <div class="ed-tl-item v9-tl-clickable" onclick="openHistoryEventStory('${y.year}', ${idx})">
                   <div class="ed-tl-date">${it.date}<div style="color:#71717a;font-size:10px;margin-top:2px">${it.cat}</div></div>
-                  <div>${it.text}</div>
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+                    <span>${it.text}</span>
+                    <span class="v9-tl-link">Story ↗</span>
+                  </div>
                 </div>
               `).join("")}
             </div>
             ${yPhotos.length ? `
-              <div class="v4-hist-photo-strip">
+              <div class="v4-hist-photo-strip v9-hist-5">
                 ${yPhotos.map(ph => `
                   <div class="v4-hist-photo" onclick="showModal('<div class=\\'row-actions\\' style=\\'justify-content:space-between;margin-bottom:10px\\'><strong>${ph.title.replace(/'/g, '')}</strong><button class=\\'btn btn-sm\\' onclick=\\'closeModal()\\'>✕</button></div><img src=\\'${ph.src}\\' style=\\'width:100%;max-height:70vh;object-fit:contain;border-radius:6px\\' />')">
                     <img src="${ph.src}" alt="${ph.title}" />
@@ -1036,25 +1035,88 @@ function evPillClass(type) {
   return "pill-green";
 }
 
+window.openHistoryEventStory = (yearStr, itemIdx) => {
+  const y = (state.db.history || []).find(x => String(x.year) === String(yearStr));
+  if (!y || !y.items[itemIdx]) return;
+  const it = y.items[itemIdx];
+  const txt = (it.text || "").toLowerCase();
+  const newsIdx = (state.db.news || []).findIndex(n => {
+    const t = (n.title + " " + n.body).toLowerCase();
+    return (txt.includes("sai kung") && t.includes("sai kung")) ||
+      (txt.includes("gin lee") && t.includes("gin lee")) ||
+      (txt.includes("merrier") && t.includes("merrier")) ||
+      (txt.includes("debut") && t.includes("debut")) ||
+      (txt.includes("pocari") && t.includes("pocari")) ||
+      (txt.includes("10th") && t.includes("10th")) ||
+      (txt.includes("championship") && t.includes("championship"));
+  });
+  if (newsIdx >= 0 && typeof window.openNewsArticleModal === "function") {
+    openNewsArticleModal(newsIdx);
+    return;
+  }
+  const yPhoto = (state.db.mediaLibrary || []).find(m => String(m.year) === String(yearStr) && m.type === "photo" && m.category !== "archive");
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-red">${it.cat} · ${it.date}</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    ${yPhoto ? `<img src="${yPhoto.src}" alt="${y.headline}" style="width:100%;max-height:260px;object-fit:cover;border-radius:8px;margin-bottom:14px" />` : ""}
+    <h2 style="margin:0 0 8px">${y.year} — ${y.headline}</h2>
+    <p style="font-size:15px;line-height:1.65;margin:0 0 18px">${it.text}</p>
+    <div class="row-actions" style="justify-content:space-between;border-top:1px solid var(--border);padding-top:12px">
+      <button class="btn btn-sm" onclick="closeModal();setTab('public_news')">Browse All News &amp; Blog Stories →</button>
+      <button class="btn btn-primary btn-sm" onclick="closeModal()">Close</button>
+    </div>
+  `);
+};
+
+window.handleTeamCardMove = (e, card) => {
+  if (window.matchMedia("(hover: none)").matches) return;
+  const r = card.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width;
+  const ny = (e.clientY - r.top) / r.height;
+  const inCenter = nx > 0.24 && nx < 0.76 && ny > 0.22 && ny < 0.78;
+  card.classList.toggle("is-flipped", inCenter);
+  card.classList.toggle("is-edge-zoom", !inCenter);
+};
+window.handleTeamCardLeave = (card) => {
+  if (window.matchMedia("(hover: none)").matches) return;
+  card.classList.remove("is-flipped", "is-edge-zoom");
+};
+
 window._teamFilter = "All";
+window._teamSession = "2026-27";
 function viewPublicTeam() {
   const tf = window._teamFilter || "All";
+  const ts = window._teamSession || "2026-27";
   const coaches = [
-    { role: "Coaching Core", group: "Coaches", name: "Head Coach & Stunt Coaches", img: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", focus: "Coed Stunting · Safety Progression · Routine Choreography", bio: "Experienced Hong Kong competitive cheerleading coaches leading coed stunting, safety progression, and championship choreography." },
-    { role: "Strength & Conditioning", group: "Coaches", name: "S&C & Athlete Prep", img: "media/2025_sai_kung_comp/saikung_2025_kick_full_toss.jpg", focus: "Flyer Stability · Base Power · Injury Prevention", bio: "Role-specific strength, flyer stability, and injury-prevention programming built for university student-athletes." }
+    { role: "Head Coach", group: "Coaches", name: "Head Coach", img: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", focus: "Competition Routine · Coed Stunts · Safety Progression", bio: "Leads competition choreography, pyramid structure, and Hong Kong championship preparation." },
+    { role: "Class Coach", group: "Coaches", name: "Class Coach", img: "media/2025_sai_kung_comp/saikung_2025_kick_full_toss.jpg", focus: "Beginner Fundamentals · Spotting · Stunt Technique", bio: "Guides Thursday beginner classes, foundational coed bases & flyers, and safe skill progression." },
+    { role: "Assistant Coach", group: "Coaches", name: "Assistant Coach", img: "media/2025_debut_comp/comp_2025_opening_uniform_bow.jpg", focus: "Athlete Conditioning · Drill Support · Stunt Spotting", bio: "Supports stunt groups, athlete strength & conditioning, and showcase rehearsal readiness." }
   ];
   const exco = [
     { role: "President (P)", group: "ExCo", name: "Liu Long Kiu", img: "media/2026_sai_kung_comp/saikung_2026_double_ext_hero.jpg", focus: "Strategy · External Partners · Society Governance", bio: "Chief executive representing HKU Cheerleading Society across HKU, CCSO, and external partners." },
+    { role: "Vice-President (VP)", group: "ExCo", name: "Vice-President", img: "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg", focus: "Internal Operations · Cross-Team Coordination · Events", bio: "Supports society leadership, internal operations, and cross-committee coordination." },
     { role: "General Secretary (Gen Sec)", group: "ExCo", name: "Muzambli Mikail Muzafar Bin", img: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg", focus: "CCSO Compliance · AGM/EGM · Training Logistics", bio: "Oversees governance, CCSO compliance, AGM/EGM records, and regular training logistics." },
-    { role: "Financial Secretary (Fin Sec)", group: "ExCo", name: "Jacky", img: "media/2025_regday/regday_2025_booth.jpg", focus: "Budgeting · Sponsorships · Transparent Audits", bio: "Manages society budgeting, sponsorships, transparent fee records, and annual financial auditing." },
-    { role: "Team Coordinator & Publicity", group: "ExCo", name: "Executive Committee — Ops & Pub", img: "media/2025_oday/oday_2025_exco_beach.jpg", focus: "Squad Welfare · Socials · @hkucheerleading Media", bio: "Leads squad welfare, socials, recruitment campaigns, and @hkucheerleading media." }
+    { role: "Financial Secretary (Fin Sec)", group: "ExCo", name: "Jacky", img: "media/2025_regday/regday_2025_booth.jpg", focus: "Budgeting · Sponsorships · Transparent Audits", bio: "Manages society budgeting, fee receipts, LCSD reimbursements, and annual financial auditing." },
+    { role: "Publication Secretary (Pub Sec)", group: "ExCo", name: "Publication Secretary", img: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", focus: "Brand Identity · @hkucheerleading · Reels & Campaigns", bio: "Leads photography, Reels, design identity, and recruitment campaigns across @hkucheerleading." },
+    { role: "Team Coordinator (Team Co)", group: "ExCo", name: "Team Coordinator", img: "media/2026_sai_kung_comp/saikung_2026_pyramid_transition.jpg", focus: "Training Ops · Court Bookings · Squad Readiness", bio: "Coordinates LCSD courts, equipment, uniforms, and communication between coaches and athletes." },
+    { role: "Welfare Secretary (Wel Sec)", group: "ExCo", name: "Welfare Secretary", img: "media/2025_oday/oday_2025_exco_beach.jpg", focus: "Member Welfare · Brand Giveaways · Squad Socials", bio: "Builds team culture, socials, O-Day experiences, and member welfare sponsorships." }
   ];
+  const advisors = [
+    { role: "Internal Advisor", group: "Advisor", name: "Internal Advisor", img: "media/2024_commercial_radio/radio_2024_gin_lee_full.jpg", focus: "Continuity · Governance Mentorship · Alumni Bridge", bio: "Senior former ExCo advisor supporting smooth session handovers, institutional memory, and CCSO continuity." }
+  ];
+  const pastSessions = {
+    "2025-26": { title: "Session 2025–26 Executive Committee", note: "Led HKU Cheer to our 2026 HK Cheerleading Championships 🥉 Bronze & Sai Kung 🥈 Silver podiums, Pocari Sweat & Lucozade brand collabs, and expanded the 2-track Class & Team structure.", roles: ["President (P)", "Vice-President (VP)", "General Secretary", "Financial Secretary", "Publication Secretary", "Team Coordinator", "Welfare Secretary"] },
+    "2024-25": { title: "Session 2024–25 Executive Committee", note: "Delivered HKU Cheer's 2025 Debut Competition (2× 🥈 Silver), Commercial Radio × Gin Lee stage showcase, Merrier Together (CEDARS × Starbucks), and Guangzhou Summer Overseas Camp.", roles: ["President (P)", "Vice-President (VP)", "General Secretary", "Financial Secretary", "Publication Secretary", "Team Coordinator", "Welfare Secretary"] },
+    "2023-24": { title: "Founding Committee (Session 2023–24 · Gen 0)", note: "Founded HKU Cheerleading Society in April 2023 and achieved official recognition on 7 September 2023 — building HKU's competitive coed cheerleading culture from scratch.", roles: ["Founding President", "Founding Executive Committee (Gen 0)"] }
+  };
   const renderFlipCard = (c) => `
-    <div class="team-card v4-flip-card v4-reveal" onclick="this.classList.toggle('is-flipped')">
+    <div class="team-card v4-flip-card v4-reveal" onmousemove="handleTeamCardMove(event, this)" onmouseleave="handleTeamCardLeave(this)" onclick="this.classList.toggle('is-flipped')">
       <div class="v4-flip-inner">
         <div class="v4-flip-front">
           <img src="${c.img}" alt="${c.name}" />
-          <span class="v4-flip-cue">Tap to Flip ↻</span>
+          <span class="v4-flip-cue">Hover Center / Tap ↻</span>
         </div>
         <div class="v4-flip-back">
           <div>
@@ -1089,7 +1151,7 @@ function viewPublicTeam() {
               <h1>OUR TEAM</h1>
               <div class="hc-hero-serif">Coaches, Executive Committee &amp; Founding Heritage.</div>
               <div class="hc-hero-details">
-                <p>Tap any portrait card below to flip for role focus and athletic background.</p>
+                <p>Hover card edges to zoom, or move to the center (or tap on mobile) to flip for role focus.</p>
               </div>
             </div>
           </div>
@@ -1104,12 +1166,17 @@ function viewPublicTeam() {
     </div>
 
     <div class="ace-ed-section">
-      <div class="flat-tabs" style="margin-bottom:28px">
-        ${["All", "Coaches", "ExCo", "Founding"].map(t => `<button class="flat-tab ${tf === t ? 'active' : ''}" onclick="window._teamFilter='${t}';render()">${t === "All" ? "All Leadership" : t === "Coaches" ? "Coaching Core" : t === "ExCo" ? "ExCo 2026–27" : "Founding (2023)"}</button>`).join("")}
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:28px">
+        <div class="flat-tabs" style="margin-bottom:0">
+          ${["All", "Coaches", "ExCo", "Advisor", "Archive"].map(t => `<button class="flat-tab ${tf === t ? 'active' : ''}" onclick="window._teamFilter='${t}';render()">${t === "All" ? "All Leadership" : t === "Coaches" ? "Coaching Staff" : t === "ExCo" ? "ExCo (7)" : t === "Advisor" ? "Internal Advisor" : "Past Sessions & Founding"}</button>`).join("")}
+        </div>
+        <div class="v4-year-jump" style="margin-bottom:0">
+          ${["2026-27", "2025-26", "2024-25", "2023-24"].map(s => `<button class="v4-year-pill ${ts === s ? 'active' : ''}" style="${ts === s ? 'background:var(--primary);border-color:var(--primary);color:#fff' : ''}" onclick="window._teamSession='${s}';window._teamFilter='${s === '2026-27' ? 'All' : 'Archive'}';render()">${s === '2023-24' ? '2023–24 Founding' : s}</button>`).join("")}
+        </div>
       </div>
 
       ${tf === "All" || tf === "Coaches" ? `
-        <div class="ace-editorial-head" style="margin-bottom:20px"><h2>COACHING CORE</h2></div>
+        <div class="ace-editorial-head" style="margin-bottom:20px"><h2>COACHING STAFF</h2></div>
         <div class="team-grid" style="margin-bottom:48px">${coaches.map(renderFlipCard).join("")}</div>
       ` : ""}
 
@@ -1118,11 +1185,22 @@ function viewPublicTeam() {
         <div class="team-grid" style="margin-bottom:48px">${exco.map(renderFlipCard).join("")}</div>
       ` : ""}
 
-      ${tf === "All" || tf === "Founding" ? `
-        <div class="ace-editorial-head" style="margin-bottom:16px"><h2>FOUNDING GENERATION (EST. APRIL 2023)</h2></div>
-        <div class="ed-founding-quote v4-reveal">
-          <p>"Founded at the University of Hong Kong in April 2023 and officially recognised on 7 September 2023 — built from the ground up by students determined to bring competitive coed cheerleading to HKU."</p>
-          <div class="muted" style="font-size:13px">Honoring our founding committee who launched HKU Cheerleading Society and built the squad's culture from day one.</div>
+      ${tf === "All" || tf === "Advisor" ? `
+        <div class="ace-editorial-head" style="margin-bottom:20px"><h2>INTERNAL ADVISOR</h2></div>
+        <div class="team-grid" style="margin-bottom:48px">${advisors.map(renderFlipCard).join("")}</div>
+      ` : ""}
+
+      ${tf === "All" || tf === "Archive" ? `
+        <div class="ace-editorial-head" style="margin-bottom:16px"><h2>PAST SESSIONS &amp; FOUNDING HERITAGE</h2></div>
+        <div class="v9-archive-grid">
+          ${Object.entries(pastSessions).map(([sess, info]) => `
+            <div class="v9-archive-col ${ts === sess ? 'is-focused' : ''}">
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--primary);margin-bottom:4px">${sess === '2023-24' ? 'GEN 0 · EST. APRIL 2023' : 'SESSION ' + sess}</div>
+              <h3 style="color:#fff;font-size:19px;margin:0 0 8px">${info.title}</h3>
+              <p class="muted" style="font-size:13.5px;line-height:1.6;margin:0 0 12px">${info.note}</p>
+              <div style="font-size:12px;color:#a1a1aa;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px">${info.roles.join(" · ")}</div>
+            </div>
+          `).join("")}
         </div>
       ` : ""}
     </div>
@@ -1157,31 +1235,40 @@ function viewPublicPartners() {
     </div>
 
     <div class="ace-ed-section">
-      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:14px">
         <div>
-          <h1 class="ace-ed-title">FOR BUSINESS &amp; PARTNERS</h1>
-          <p class="ace-ed-sub" style="margin-bottom:0">Book HKU Cheerleading Society (港大競技啦啦隊學會) for live stunt &amp; pyramid showcases, brand collaborations, and campus or corporate events.</p>
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--primary);margin-bottom:6px">BRAND DECK &amp; LIVE BOOKINGS</div>
+          <h1 class="ace-ed-title">PARTNER WITH HKU CHEER</h1>
+          <p class="ace-ed-sub" style="margin-bottom:0">High-impact coed stunts, pyramids, campus sampling &amp; student-athlete brand activations at The University of Hong Kong.</p>
         </div>
-        <div class="row-actions" style="gap:8px">
-          <a class="btn btn-primary btn-sm" href="#partners-quote" onclick="document.getElementById('partnerQuoteCard')?.scrollIntoView({behavior:'smooth'});return false" style="text-decoration:none">Request a Quote</a>
+        <div class="row-actions" style="gap:8px;flex-wrap:wrap">
+          <a class="btn btn-sm" href="https://wa.me/85251854122?text=Hi%20HKU%20Cheer%20Partnership%20Team%2C%20we%27re%20inquiring%20from%20hkucheer.com%20about%20a%20showcase%20or%20brand%20collaboration!" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp Partnership Team</a>
+          <a class="btn btn-primary btn-sm" href="#partners-quote" onclick="document.getElementById('partnerQuoteCard')?.scrollIntoView({behavior:'smooth'});return false" style="text-decoration:none">Request a Quote ↓</a>
         </div>
       </div>
 
-      <div class="ed-spec-strip v4-reveal">
+      <div class="v4-score-strip v4-reveal">
+        <div class="v4-score-cell"><div class="v4-score-num">30+</div><div class="v4-score-lbl">Active HKU Athletes</div></div>
+        <div class="v4-score-cell"><div class="v4-score-num">3 Min</div><div class="v4-score-lbl">Peak Stunt Showcases</div></div>
+        <div class="v4-score-cell"><div class="v4-score-num">8+</div><div class="v4-score-lbl">Major Brand Collabs</div></div>
+        <div class="v4-score-cell"><div class="v4-score-num">3–4 Wk</div><div class="v4-score-lbl">Standard Lead Time</div></div>
+      </div>
+
+      <div class="ed-spec-strip v4-reveal" style="margin-top:8px">
         <div class="ed-spec-col">
-          <div class="ed-spec-num">01</div>
-          <h3>3–4 Weeks Advance Notice</h3>
-          <p>As a full-time HKU student squad, we generally require 3–4 weeks' advance notice to coordinate around exam periods and training — <strong>subject to performance structure, routine complexity, and event requirements</strong>.</p>
+          <div class="ed-spec-num">01 · LIVE SHOWCASES</div>
+          <h3>Stage, Mall &amp; Sports Halftimes</h3>
+          <p>Custom <strong>~2–3 min stunt &amp; pyramid routines</strong> tailored to your stage (4–5m+ ceiling or adapted low-ceiling sets). Proven on major stages like <strong>Commercial Radio × Gin Lee</strong> &amp; <strong>TeamHKU 10th Anniversary</strong>.</p>
         </div>
         <div class="ed-spec-col">
-          <div class="ed-spec-num">02</div>
-          <h3>Safe Performance Space</h3>
-          <p>Requires a flat, non-slip floor and a minimum <strong>4–5m ceiling height</strong> for stunts and basket tosses (or safety mats provided).</p>
+          <div class="ed-spec-num">02 · PRODUCT &amp; SAMPLING</div>
+          <h3>O-Day, RegDay &amp; Training Drops</h3>
+          <p>Direct student-athlete sampling, member welfare discounts, and branded O-Day / training content. Trusted by <strong>Pocari Sweat</strong>, <strong>Lucozade</strong>, <strong>Havaianas</strong> &amp; <strong>s/ash 5G</strong>.</p>
         </div>
         <div class="ed-spec-col">
-          <div class="ed-spec-num">03</div>
-          <h3>Max ~3 Min Stunts &amp; Welfare</h3>
-          <p>Competitive cheerleading — <strong>stunt-focused and max ~3 minutes</strong> (custom quote per event). For <strong>product giveaways, member welfare discounts, or O-Day sponsorships</strong>, submit below or WhatsApp our Welfare Secretary.</p>
+          <div class="ed-spec-num">03 · CAMPUS &amp; REELS</div>
+          <h3>Co-Branded Social Campaigns</h3>
+          <p>High-retention stunt Reels, athlete-tagged IG stories on <strong>@hkucheerleading</strong>, and live HKU campus activations like <strong>MERRIER TOGETHER (CEDARS × Starbucks)</strong>.</p>
         </div>
       </div>
 
@@ -2252,49 +2339,78 @@ window.viewMySignedWaiver = () => {
   `);
 };
 
+window._ruleOpen = 0;
 function viewMemberRules() {
+  const sections = [
+    {
+      num: "01", title: "General Conduct, Safety & Training Attire", tag: "Safety First",
+      points: [
+        "Respect teammates, spotters, and coaches at all times — clear communication and <strong>safety first</strong> on every stunt.",
+        "<strong>Thursday Class:</strong> HKU Cheer Training Tee is required; clean indoor cheer shoes only on mats (nails trimmed short, hair tied up, zero jewelry).",
+        "<strong>Team Selection:</strong> Competition &amp; Performance Team lineups and stunt roles are decided by the coaching staff based on commitment, availability, and skill readiness."
+      ]
+    },
+    {
+      num: "02", title: "Attendance Sensing, Late & Ditch Policy", tag: "Accountability",
+      points: [
+        "Venue &amp; time details are announced <strong>~5 days</strong> before training. Confirm your sensing RSVP at least <strong>2 days before by 23:59</strong>.",
+        "<strong>Late Fee:</strong> <strong>HK$5 per 5 minutes late</strong> (partial 5 mins rounds up; capped at HK$50) + whole-team accountability sets.",
+        "<strong>Ditch Fee:</strong> <strong>HK$80</strong> for unexcused no-shows. For emergencies or sickness, notify ExCo / the group ASAP."
+      ]
+    },
+    {
+      num: "03", title: "Payment Methods, Deadlines & Fee Support", tag: "Finance",
+      points: [
+        "<strong>PayMe / FPS:</strong> <code>67173754</code> · <strong>BOCHK:</strong> <code>012-358-2-017438-7</code> · <strong>Exact Cash:</strong> Text Fin Sec (Jacky) before the deadline &amp; settle at next training.",
+        "Always put your <strong>Full Name</strong> in transfer remarks and upload your screenshot inside <em>Easy Pay &amp; Receipts</em>.",
+        "Facing financial difficulty, exchange hiatus, or needing a fee waiver? Message Fin Sec (Jacky) confidentially."
+      ]
+    },
+    {
+      num: "04", title: "Refund Policy, Rentals & Gear", tag: "Policy",
+      points: [
+        "<strong>Annual Membership Fee:</strong> Non-refundable (covers year-round society access &amp; welfare package).",
+        "<strong>Training Fee:</strong> Refunds with valid justification are considered up to a <strong>maximum of 60%</strong>. Last-minute LCSD court or coach adjustments are non-refundable.",
+        "<strong>Uniform / Shoe Rentals:</strong> Deposits are refunded in full once gear is returned clean and undamaged."
+      ]
+    }
+  ];
   return `
-    <div class="card" style="margin-bottom:18px">
-      <div class="row-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap">
-        <span class="pill pill-red">TEAMMATE HUB · RULES &amp; PAYMENT T&amp;C (26–27)</span>
-        <button class="btn btn-sm" onclick="openIndemnityModal()">📄 Read Full Health Declaration &amp; Waiver (Appendix E)</button>
+    <div class="hub-hero-flat">
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fca5a5;margin-bottom:4px">Teammate Handbook · Session 2026–27</div>
+        <h2 style="margin:0 0 4px;font-size:24px;letter-spacing:-0.02em">Rules &amp; Payment T&amp;C</h2>
+        <div class="muted" style="font-size:13px">Keep The Faith, Be The ACE · Tap any section below to expand.</div>
       </div>
-      <h2 style="margin-top:8px">What Every HKU Cheer Teammate Needs to Know</h2>
-      <p class="muted">Keep The Faith, Be The ACE. Official 26–27 Teammate Rules &amp; Payment T&amp;C.</p>
-      <div class="grid grid-2" style="margin-top:14px">
-        <div class="card">
-          <h3>1. General, Safety &amp; Attire</h3>
-          <ul class="muted" style="padding-left:18px;margin:6px 0 0;line-height:1.65">
-            <li>Be respectful to teammates and coaches; teamwork, clear communication, and <strong>safety first</strong>.</li>
-            <li><strong>Thursday Class:</strong> HKU Cheer Training Tee is required; clean indoor cheer shoes only on mats (nails trimmed, hair tied up, no jewelry).</li>
-            <li><strong>Team Selection:</strong> Competition / Performance Team lineup and stunt positions are decided by the coaching core based on commitment, availability, and skill level.</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>2. Attendance, Late &amp; Ditch Policy</h3>
-          <ul class="muted" style="padding-left:18px;margin:6px 0 0;line-height:1.65">
-            <li>Time &amp; venue details are sent <strong>~5 days</strong> before training. Confirm attendance at least <strong>2 days before by 23:59</strong>.</li>
-            <li><strong>Late Fee:</strong> <strong>HK$5 per 5 minutes late</strong> (partial 5 mins counts as 5 mins; max HK$50) + <strong>whole-team fitness sets</strong> for accountability.</li>
-            <li><strong>Ditch Fee:</strong> <strong>HK$80</strong>. For emergencies or sickness, notify the group ASAP!</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>3. Payment Methods &amp; Deadlines</h3>
-          <ul class="muted" style="padding-left:18px;margin:6px 0 0;line-height:1.65">
-            <li><strong>PayMe / FPS:</strong> <code>67173754</code> · <strong>BOCHK:</strong> <code>012-358-2-017438-7</code> · <strong>Cash:</strong> Text Fin Sec (Jacky) before deadline &amp; pay next training.</li>
-            <li>Put your <strong>Full Name</strong> in transfer remarks and upload proof in <em>Easy Pay &amp; Receipts</em>.</li>
-            <li>Financial difficulties, fee waiver, or exchange hiatus? Reach out to Fin Sec (Jacky) directly.</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>4. Refund Policy &amp; Gear</h3>
-          <ul class="muted" style="padding-left:18px;margin:6px 0 0;line-height:1.65">
-            <li><strong>Membership Fee:</strong> Non-refundable (includes year-round updates &amp; welfare package).</li>
-            <li><strong>Training Fee:</strong> Refunds considered with valid justification up to a <strong>maximum of 60%</strong>. Last-minute court/coach changes are not refunded.</li>
-            <li><strong>Uniform / Shoe Rentals:</strong> Refundable deposits returned when gear is returned clean &amp; intact.</li>
-          </ul>
-        </div>
-      </div>
+      <button class="btn btn-primary btn-sm" onclick="openIndemnityModal()">📄 View Health Declaration &amp; Waiver (Appendix E)</button>
+    </div>
+
+    <div class="v9-rules-list">
+      ${sections.map((s, idx) => {
+        const isOpen = window._ruleOpen === idx || window._ruleOpen === "all";
+        return `
+        <div class="v9-rule-row ${isOpen ? 'is-open' : ''}">
+          <button type="button" class="v9-rule-head" onclick="window._ruleOpen = (window._ruleOpen === ${idx} ? -1 : ${idx}); render()">
+            <div style="display:flex;align-items:center;gap:14px;text-align:left">
+              <span class="v9-rule-num">${s.num}</span>
+              <div>
+                <div class="v9-rule-title">${s.title}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="pill pill-gray">${s.tag}</span>
+              <span class="v9-rule-chevron">${isOpen ? "−" : "+"}</span>
+            </div>
+          </button>
+          ${isOpen ? `
+            <div class="v9-rule-body">
+              <ul>
+                ${s.points.map(p => `<li>${p}</li>`).join("")}
+              </ul>
+            </div>
+          ` : ""}
+        </div>`;
+      }).join("")}
     </div>
   `;
 }
@@ -2307,51 +2423,48 @@ function viewMemberShop() {
   });
   const cartTotal = state.cart.reduce((s, x) => s + x.priceHkd, 0);
   return `
-    <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:16px">
+    <div class="hub-hero-flat">
       <div>
-        <h2 style="margin:0">HKU Cheer Store (Products)</h2>
-        <span class="muted">Add multiple items or bundles to your cart, then checkout in one PayMe / FPS transfer.</span>
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--primary);margin-bottom:4px">Official Member Lookbook</div>
+        <h2 style="margin:0 0 4px;font-size:24px;letter-spacing:-0.02em">HKU Cheer Store</h2>
+        <div class="muted" style="font-size:13px">Add items or bundles to cart and settle in one PayMe / FPS transfer. Shoe rentals are internal case-by-case.</div>
       </div>
       <button class="btn btn-primary" onclick="openCartModal()">🛒 Cart (${state.cart.length})${cartTotal ? ` · HK$${cartTotal}` : ""}</button>
     </div>
 
-    <div class="card" style="margin-bottom:18px">
-      <span class="pill pill-gold">🔥 Value Bundles</span>
-      <h2 style="margin:6px 0 4px">Starter &amp; Kit Bundles</h2>
-      <p class="muted">Save when getting your full training kit together.</p>
-      <div class="grid grid-2" style="margin-top:12px">
+    <div style="margin-bottom:28px">
+      <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#f59e0b;margin-bottom:10px">Starter &amp; Kit Bundles</div>
+      <div class="grid grid-2" style="gap:20px">
         ${state.db.bundles.map(b => `
-          <div class="card" style="padding:0;overflow:hidden;cursor:pointer" onclick="openBundleModal('${b.id}')">
-            <img src="${b.img}" alt="${b.name}" style="width:100%;height:140px;object-fit:cover;display:block" />
-            <div style="padding:14px">
-              <span class="pill pill-green">Save HK$${b.saveHkd}</span>
-              <h3 style="margin:6px 0 4px">${b.name}</h3>
-              <div class="muted" style="font-size:13px;margin-bottom:8px">${b.items}</div>
-              <div class="row-actions" style="justify-content:space-between">
-                <strong style="font-size:18px">HK$${b.priceHkd}</strong>
-                <span class="btn btn-primary btn-sm">Choose Sizes →</span>
-              </div>
+          <div class="ace-shop-tile" onclick="openBundleModal('${b.id}')">
+            <div class="ace-shop-img-wrap" style="aspect-ratio:16/9">
+              <img src="${b.img}" alt="${b.name}" />
+              <span class="ace-shop-badge" style="background:#059669">Save HK$${b.saveHkd}</span>
             </div>
+            <div class="ace-shop-meta">
+              <h3>${b.name}</h3>
+              <span class="ace-shop-price">HK$${b.priceHkd}</span>
+            </div>
+            <div class="muted" style="font-size:12.5px;margin-top:2px">${b.items} · Tap to choose sizes →</div>
           </div>
         `).join("")}
       </div>
     </div>
 
-    <div class="card">
-      <h2>HKU Cheer Gear (Tap Item for Photo, Size Guide &amp; Options)</h2>
-      <p class="muted">Note: Shoe rentals are internal case-by-case only (ask ExCo if needed).</p>
-      <div class="grid grid-3" style="margin-top:14px">
+    <div>
+      <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#a1a1aa;margin-bottom:12px">Individual Gear (Tap for Size Guide &amp; Options)</div>
+      <div class="ace-shop-grid">
         ${uniqueByName.map(item => `
-          <div class="card" style="padding:0;overflow:hidden;cursor:pointer" onclick="openProductModal('${item.id}')">
-            <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" style="width:100%;height:150px;object-fit:cover;display:block" />
-            <div style="padding:14px">
-              <span class="pill pill-red">${item.tag}</span>
-              <h3 style="margin:6px 0 4px">${item.name}</h3>
-              <div class="row-actions" style="justify-content:space-between;margin-top:8px">
-                <strong style="font-size:18px">HK$${item.priceHkd}</strong>
-                <span class="btn btn-sm">View &amp; Select Size</span>
-              </div>
+          <div class="ace-shop-tile" onclick="openProductModal('${item.id}')">
+            <div class="ace-shop-img-wrap">
+              <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" />
+              <span class="ace-shop-badge">${item.tag}</span>
             </div>
+            <div class="ace-shop-meta">
+              <h3>${item.name}</h3>
+              <span class="ace-shop-price">HK$${item.priceHkd}</span>
+            </div>
+            <div class="muted" style="font-size:12.5px;margin-top:2px">Tap to select size &amp; add to cart →</div>
           </div>
         `).join("")}
       </div>
@@ -5574,18 +5687,23 @@ window.handleHeroVideoFallback = (vid) => {
 
 let _heroStartTimer = null;
 let _heroRampTimer = null;
+let _heroCrownRaf = 0;
 function initHeroVideoAutoplayGuard() {
   const vid = document.querySelector("#hcHeroStage .hc-hero-video");
   if (!vid) return;
   clearTimeout(_heroStartTimer);
   clearTimeout(_heroRampTimer);
+  cancelAnimationFrame(_heroCrownRaf);
   vid.pause();
   vid.classList.remove("is-playing", "is-crown-zoom", "is-ended");
   try { vid.currentTime = 0; } catch (e) {}
-  vid.ontimeupdate = () => {
+  const watchCrown = () => {
+    if (!document.body.contains(vid) || vid.classList.contains("is-ended")) return;
     if (vid.currentTime >= 5.65 && !vid.classList.contains("is-crown-zoom")) {
       vid.classList.add("is-crown-zoom");
+      return;
     }
+    _heroCrownRaf = requestAnimationFrame(watchCrown);
   };
   const startSmooth = () => {
     _heroStartTimer = setTimeout(() => {
@@ -5593,6 +5711,7 @@ function initHeroVideoAutoplayGuard() {
       vid.defaultPlaybackRate = 0.9;
       vid.playbackRate = 0.9;
       vid.classList.add("is-playing");
+      _heroCrownRaf = requestAnimationFrame(watchCrown);
       const p = vid.play && vid.play();
       if (p && typeof p.catch === "function") {
         p.catch(() => handleHeroVideoFallback(vid));
