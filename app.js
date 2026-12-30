@@ -521,6 +521,9 @@ function viewPublicHome() {
     <section class="hc-hero-stage" id="hcHeroStage">
       <div class="hc-hero-sticky">
         <div class="hc-hero-bg"></div>
+        <video class="hc-hero-video" autoplay muted playsinline preload="auto" poster="hero.jpg" onended="this.classList.add('is-ended')" onerror="this.classList.add('is-ended')">
+          <source src="media/2026_hk_champs/hkucheer_hero_intro_6s.mp4" type="video/mp4" />
+        </video>
         <div class="hc-hero-scrim"></div>
 
         <div class="hc-hero-content">
@@ -1047,7 +1050,7 @@ function viewPublicPartners() {
         <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="outdoor_pyramid.jpg" alt="TeamHKU 10th Anniversary EIM" /><div class="ace-mosaic-cap">TeamHKU 10th Anniversary EIM Showcase</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(3)"><img src="hku_podium.jpg" alt="CEDARS x Starbucks" /><div class="ace-mosaic-cap">CEDARS × Starbucks Campus Music Tour</div></div>
         <div class="ace-mosaic-item" onclick="openStoryModal(1)"><img src="stage_toss.jpg" alt="2025新春籃球賀歲盃" /><div class="ace-mosaic-cap">2025新春籃球賀歲盃 &amp; Stage Showcases</div></div>
-        <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="regday_booth.jpg" alt="Brand Collaborations" /><div class="ace-mosaic-cap">Lucozade · Pocari Sweat · Havaianas · s/ash 5G</div></div>
+        <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg" alt="Pocari Sweat &amp; Brand Collaborations" /><div class="ace-mosaic-cap">Pocari Sweat · Lucozade · Havaianas · s/ash 5G</div></div>
       </div>
       <div style="margin-bottom:40px;padding:20px 24px;border:1px solid rgba(255,255,255,0.1);border-radius:12px;background:#111116">
         <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a1a1aa;margin-bottom:12px">Selected Partners &amp; Past Events</div>
