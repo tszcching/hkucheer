@@ -1160,11 +1160,20 @@ function viewPublicTeam() {
       </div>
     </div>`;
 
+  const teamSlides = [
+    "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg",
+    "media/2024_commercial_radio/radio_2024_gin_lee_full.jpg",
+    "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg",
+    "media/2025_oday/oday_2025_exco_beach.jpg",
+    "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg"
+  ];
   const ribbon = ["EST. APRIL 2023", "香港大學競技啦啦隊學會", "KEEP THE FAITH, BE THE ACE", "COED STUNTING & PYRAMIDS"];
   return `
     <section class="hc-hero-stage" id="hcHeroStage" style="height:128vh">
       <div class="hc-hero-sticky">
-        <div class="hc-hero-bg" style="background-image:url('/media/2026_sai_kung_comp/saikung_2026_squad_group.jpg')"></div>
+        <div class="hc-hero-slideshow" id="teamHeroSlideshow">
+          ${teamSlides.map((src, i) => `<div class="hc-hero-bg hc-hero-slide ${i === 0 ? 'is-active' : ''}" style="background-image:url('/${src}')"></div>`).join("")}
+        </div>
         <div class="hc-hero-scrim"></div>
         <div class="hc-scroll-cue" aria-hidden="true">Scroll ↓</div>
         <div class="hc-hero-content">
@@ -5787,10 +5796,27 @@ function initScrollReveals() {
   }
 }
 
+let _teamSlideTimer = null;
+function initTeamHeroSlideshow() {
+  clearInterval(_teamSlideTimer);
+  const wrap = document.getElementById("teamHeroSlideshow");
+  if (!wrap) return;
+  const slides = Array.from(wrap.querySelectorAll(".hc-hero-slide"));
+  if (slides.length < 2) return;
+  let idx = 0;
+  _teamSlideTimer = setInterval(() => {
+    if (!document.body.contains(wrap)) { clearInterval(_teamSlideTimer); return; }
+    slides[idx].classList.remove("is-active");
+    idx = (idx + 1) % slides.length;
+    slides[idx].classList.add("is-active");
+  }, 3800);
+}
+
 const _origRender = render;
-render = function () { _origRender(); enhanceMobileTables(); renderBotWidget(); updateHeroScroll(); initHeroVideoAutoplayGuard(); initScrollReveals(); };
+render = function () { _origRender(); enhanceMobileTables(); renderBotWidget(); updateHeroScroll(); initHeroVideoAutoplayGuard(); initScrollReveals(); initTeamHeroSlideshow(); };
 enhanceMobileTables();
 renderBotWidget();
 updateHeroScroll();
 initHeroVideoAutoplayGuard();
 initScrollReveals();
+initTeamHeroSlideshow();

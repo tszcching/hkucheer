@@ -1015,6 +1015,17 @@ html, body { max-width: 100%; overflow-x: clip; }
 .hc-hero-stage.is-revealed .hc-hero-bg {
   transform: scale(1.045) translateZ(0);
 }
+.hc-hero-slideshow {
+  position: absolute;
+  inset: 0;
+}
+.hc-hero-slide {
+  opacity: 0 !important;
+  transition: opacity 1.15s ease-in-out, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.hc-hero-slide.is-active {
+  opacity: 1 !important;
+}
 .hc-hero-video {
   position: absolute;
   inset: 0;
