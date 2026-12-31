@@ -1650,9 +1650,11 @@ function viewLogin() {
       <div class="card">
         <h2>Simple Teammate &amp; Ops Login</h2>
         <p class="muted">1-tap <strong>Google Sign-In</strong> (recommended — works after graduation) or username login.</p>
-        <button type="button" class="btn" style="width:100%;justify-content:center;display:flex;align-items:center;gap:10px;background:#ffffff;color:#111116;border:1px solid #d4d4d8;padding:11px 14px;font-weight:700;margin:12px 0" onclick="handleGoogleSignInPreview('login')">
-          <span style="font-weight:900;color:#4285F4;font-size:16px">G</span> Continue with Google (1-Tap)
-        </button>
+        <div id="gBtnLogin" data-gmode="login" style="margin:12px 0;min-height:44px;display:flex;justify-content:center">
+          <button type="button" class="btn" style="width:100%;justify-content:center;display:flex;align-items:center;gap:10px;background:#ffffff;color:#111116;border:1px solid #d4d4d8;padding:11px 14px;font-weight:700" onclick="triggerGoogleSignIn('login')">
+            <span style="font-weight:900;color:#4285F4;font-size:16px">G</span> Continue with Google (1-Tap)
+          </button>
+        </div>
         <div style="text-align:center;font-size:11.5px;color:var(--muted);margin:8px 0">— or sign in with demo username / Email OTP —</div>
         <form onsubmit="handleManualLogin(event)" style="margin-top:10px">
           <div class="form-group">
@@ -1967,9 +1969,11 @@ function viewPublicSignup() {
       <span class="pill pill-red">Step 1 of 3 · Basic Registration</span>
       <h2 style="margin-top:8px">Join HKU Cheerleading Society</h2>
       <p class="muted">Sign in with Google to auto-fill your name &amp; email (captured immediately so we can reach out), then fill only the missing HKU details.</p>
-      <button type="button" class="btn" style="width:100%;justify-content:center;display:flex;align-items:center;gap:10px;background:#ffffff;color:#111116;border:1px solid #d4d4d8;padding:11px 14px;font-weight:700;margin:12px 0" onclick="handleGoogleSignInPreview('signup')">
-        <span style="font-weight:900;color:#4285F4;font-size:16px">G</span> Continue with Google (Auto-fill Name &amp; Email)
-      </button>
+      <div id="gBtnSignup" data-gmode="signup" style="margin:12px 0;min-height:44px;display:flex;justify-content:center">
+        <button type="button" class="btn" style="width:100%;justify-content:center;display:flex;align-items:center;gap:10px;background:#ffffff;color:#111116;border:1px solid #d4d4d8;padding:11px 14px;font-weight:700" onclick="triggerGoogleSignIn('signup')">
+          <span style="font-weight:900;color:#4285F4;font-size:16px">G</span> Continue with Google (Auto-fill Name &amp; Email)
+        </button>
+      </div>
       <div style="text-align:center;font-size:11.5px;color:var(--muted);margin:8px 0">— or fill in manually below —</div>
       <form onsubmit="handleSignupStep1(event)" style="margin-top:10px">
         <div class="form-group"><label>Full Name *</label><input id="suName" required placeholder="e.g. Jordan Mak" /></div>
@@ -6164,6 +6168,117 @@ function enhanceMobileTables() {
   });
 }
 
+const GOOGLE_OAUTH_CLIENT_ID = "362921842364-5uv76h9t7ccpnuus65kokbebifsbhabl.apps.googleusercontent.com";
+const GOOGLE_ADMIN_EMAILS = ["hkucheer@gmail.com", "tszcching@gmail.com"];
+let _gsiScriptPromise = null;
+let _gsiLastMode = "login";
+
+function decodeJwtPayload(token) {
+  try {
+    const b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = decodeURIComponent(atob(b64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join(""));
+    return JSON.parse(json);
+  } catch (e) {
+    return null;
+  }
+}
+
+function loadGoogleGsiScript() {
+  if (window.google && window.google.accounts && window.google.accounts.id) return Promise.resolve(true);
+  if (window.location.protocol === "file:") return Promise.resolve(false);
+  if (_gsiScriptPromise) return _gsiScriptPromise;
+  _gsiScriptPromise = new Promise((resolve) => {
+    const s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client";
+    s.async = true;
+    s.defer = true;
+    s.onload = () => resolve(Boolean(window.google && window.google.accounts && window.google.accounts.id));
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+  return _gsiScriptPromise;
+}
+
+window.handleGoogleCredentialResponse = (response) => {
+  const payload = decodeJwtPayload(response && response.credential);
+  if (!payload || !payload.email) {
+    toast("Google Sign-In did not return an email — please try again.");
+    return;
+  }
+  const email = String(payload.email).trim().toLowerCase();
+  const name = String(payload.name || email.split("@")[0]).trim();
+  const sub = String(payload.sub || "");
+  try {
+    localStorage.setItem("hkucheer_google_user", JSON.stringify({ sub, email, name, picture: payload.picture || "", signedInAt: new Date().toISOString() }));
+  } catch (e) {}
+
+  if (GOOGLE_ADMIN_EMAILS.includes(email) && _gsiLastMode === "login") {
+    loginAs("admin", name + " (Google)");
+    toast(`Signed in with Google (${email}) as Admin / Webmaster ✓`);
+    return;
+  }
+  const existing = state.db.people.find(p => (p.email || "").toLowerCase() === email);
+  if (existing && _gsiLastMode === "login") {
+    loginAs("member", existing.name);
+    toast(`Welcome back, ${existing.name} (${email}) ✓`);
+    return;
+  }
+  // Unknown Google login -> AID + EID Lead flow (zero venue/member data until approved)
+  setTab("public_signup");
+  setTimeout(() => {
+    const nEl = document.getElementById("suName");
+    const eEl = document.getElementById("suEmail");
+    if (nEl) nEl.value = name;
+    if (eEl) { eEl.value = email; eEl.readOnly = true; }
+    toast(`Google account verified (${email})! Please complete your HKU UID, DOB & WhatsApp.`);
+  }, 60);
+};
+
+function mountGoogleSignInButtons() {
+  const targets = [document.getElementById("gBtnLogin"), document.getElementById("gBtnSignup")].filter(Boolean);
+  if (!targets.length) return;
+  loadGoogleGsiScript().then((ok) => {
+    if (!ok) return;
+    try {
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_OAUTH_CLIENT_ID,
+        callback: window.handleGoogleCredentialResponse,
+        auto_select: false
+      });
+      targets.forEach((el) => {
+        if (!document.body.contains(el) || el.dataset.gsiRendered === "1") return;
+        const mode = el.dataset.gmode || "login";
+        el.innerHTML = "";
+        el.dataset.gsiRendered = "1";
+        el.addEventListener("mouseenter", () => { _gsiLastMode = mode; }, { passive: true });
+        el.addEventListener("click", () => { _gsiLastMode = mode; }, { passive: true });
+        window.google.accounts.id.renderButton(el, {
+          type: "standard",
+          theme: "outline",
+          size: "large",
+          text: mode === "signup" ? "signup_with" : "continue_with",
+          shape: "rectangular",
+          width: Math.min(380, Math.max(240, el.offsetWidth || 320))
+        });
+      });
+    } catch (e) {}
+  });
+}
+
+window.triggerGoogleSignIn = (mode) => {
+  _gsiLastMode = mode || "login";
+  loadGoogleGsiScript().then((ok) => {
+    if (ok) {
+      try {
+        window.google.accounts.id.initialize({ client_id: GOOGLE_OAUTH_CLIENT_ID, callback: window.handleGoogleCredentialResponse });
+        window.google.accounts.id.prompt();
+        return;
+      } catch (e) {}
+    }
+    window.handleGoogleSignInPreview(mode);
+  });
+};
+
 window.handleGoogleSignInPreview = (mode) => {
   showModal(`
     <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
@@ -6332,10 +6447,11 @@ function initTeamHeroSlideshow() {
 }
 
 const _origRender = render;
-render = function () { _origRender(); enhanceMobileTables(); renderBotWidget(); updateHeroScroll(); initHeroVideoAutoplayGuard(); initScrollReveals(); initTeamHeroSlideshow(); };
+render = function () { _origRender(); enhanceMobileTables(); renderBotWidget(); updateHeroScroll(); initHeroVideoAutoplayGuard(); initScrollReveals(); initTeamHeroSlideshow(); mountGoogleSignInButtons(); };
 enhanceMobileTables();
 renderBotWidget();
 updateHeroScroll();
 initHeroVideoAutoplayGuard();
 initScrollReveals();
 initTeamHeroSlideshow();
+mountGoogleSignInButtons();
