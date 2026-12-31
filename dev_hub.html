@@ -28,7 +28,7 @@
     <!-- Top Header -->
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
       <div>
-        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">HKU Cheerleading Society · hkucheer.com</div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">HKU Cheerleading Society · hkucheer.com · Build v12</div>
         <h1 class="text-2xl font-bold mt-1">Website &amp; CRM Command Hub (GI)</h1>
         <p class="text-xs text-[var(--muted-foreground)] mt-1">Interactive System Mindmap · CRM &amp; Role Flows · Launch Status &amp; Linear Roadmap</p>
       </div>
@@ -470,26 +470,27 @@
     }
 
     // ==================== TAB 3: GRANULAR LINEAR ROADMAP + DAILY FOCUS ====================
-    const STORAGE_KEY = "hkucheer_launch_subchecks_v2";
+    const STORAGE_KEY = "hkucheer_launch_subchecks_v3";
     const STEPS = [
       {
-        id: "s1", num: 1, day: "Completed", phase: "phase1", owner: "Agent", needsCharlotte: false,
-        title: "Public Website & 60fps Mobile-First Frontend",
-        desc: "All 8 public SEO subpages, 60fps GPU scroll hero, 3-slot mobile header, left slide-in drawer, unified Join/Login page.",
+        id: "s1", num: 1, day: "Completed (v12)", phase: "phase1", owner: "Agent", needsCharlotte: false,
+        title: "Public Website, Dark Editorial Pages & Dedicated /news/<slug>/ Blog (v12)",
+        desc: "6s hero intro w/ slow crown pullback, bases/boys recruitment marquee, dark editorial News (/news/<slug>/), infinite-loop Store cards, balanced Team (Fishball/Charlotte/Justin + Internal Advisor + beige flip cards), History per-event photos & /join/ Annual Season Timeline.",
         subtasks: [
-          { id: "s1_1", text: "60fps GPU scroll hero + 100svh lower-third mobile positioning", done: true },
-          { id: "s1_2", text: "Desktop spread header (Team · News · History | Logo | Store · Partners · Join/Login)", done: true },
-          { id: "s1_3", text: "Mobile 3-slot header (flat ☰ left drawer · centered Crown Logo · Login)", done: true }
+          { id: "s1_1", text: "6s hero intro video w/ linear slow crown pullback + 60fps scroll hero + Bases/Boys marquee", done: true },
+          { id: "s1_2", text: "Dedicated /news/<slug>/ article pages (6 stubs) + 68/32 dark editorial News front page", done: true },
+          { id: "s1_3", text: "Swipeable infinite-loop Store carousels + smart balanced Team/Store grids (3+4 for 7 ExCo)", done: true },
+          { id: "s1_4", text: "History stats fixed (2 seasons, 5 trophies, 10+ collabs) + per-event curated photos + /join/ Annual Season Timeline", done: true }
         ]
       },
       {
-        id: "s2", num: 2, day: "Completed", phase: "phase1", owner: "Agent", needsCharlotte: false,
-        title: "Teammate Hub, ExCo CRM (Linear CS Funnel) & Bilingual Coach UI",
-        desc: "Mobile bottom bar, card-stacked phone tables, 1-tap Hub|Ops toggle, Two-Ledger Finance, Drive/R2 CCSO, Coach 繁中/EN portal, Uniform Measurements auto-fill.",
+        id: "s2", num: 2, day: "Completed (v12)", phase: "phase1", owner: "Agent", needsCharlotte: false,
+        title: "Royal Luminous Bento Hub, Warm Zen MUJI ExCo CRM & Bilingual Coach UI",
+        desc: "HKU Cheer Crimson/Gold/Obsidian Hub (3 selective glass cards + open feeds), Warm Zen MUJI ExCo CRM with status colors & de-boxed nested cards, Two-Ledger Finance, Drive/R2 CCSO, Coach 繁中/EN portal, Uniform Measurements.",
         subtasks: [
-          { id: "s2_1", text: "Sticky mobile bottom bar + auto-stacked card tables (<=760px)", done: true },
-          { id: "s2_2", text: "Bilingual Coach Portal (4 tabs: Roster, Stunts w/ Sensing filter, Schedule, Profile)", done: true },
-          { id: "s2_3", text: "Linear CS Funnel in /crm/growth/ (CHEER-XX, Priority, Due Dates, 6 CS micro-steps, Kanban/List)", done: true },
+          { id: "s2_1", text: "Royal Luminous Bento Teammate Hub (mixed open + 3 glass cards, Accordion Rules, SVG bottom bar)", done: true },
+          { id: "s2_2", text: "Warm Zen MUJI ExCo Ops CRM w/ status color coding, Linear CS Funnel (/crm/growth/) & card-stacked phone tables", done: true },
+          { id: "s2_3", text: "Bilingual Coach Portal (4 tabs: Roster, Stunts w/ Sensing filter, Schedule, Profile)", done: true },
           { id: "s2_4", text: "Auto-filled Uniform Measurements on Store uniform order → read-only in /crm/people/ + CSV in /crm/locker/", done: true }
         ]
       },
@@ -550,7 +551,7 @@
       {
         id: "s8", num: 8, day: "Day 5 · Agent Build", phase: "phase2", owner: "Agent", needsCharlotte: false,
         title: "Build Phase 2 Backend: Cloudflare D1 + Private R2 + Workers RBAC",
-        desc: "Replace demo fake_data.js?v=20261231z with real secured Cloudflare D1 SQL & Private R2 storage.",
+        desc: "Replace demo fake_data.js?v=20261231z2 with real secured Cloudflare D1 SQL & Private R2 storage.",
         subtasks: [
           { id: "s8_1", text: "Create 9 D1 tables (people, uniform_measurements, crm_funnel, sensing, attendance, official_ledger, internal_ops_ledger, qa_knowledge, audit_log)", done: false },
           { id: "s8_2", text: "Create Private R2 bucket (no public access) + 60-second signed URL endpoint for proofs/waivers/headshots", done: false },
