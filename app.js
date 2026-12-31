@@ -53,6 +53,7 @@ const ROLE_TABS = {
     { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
     { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
+    { id: "crm_media", label: "Photo & Media DB", group: "Pub / P" },
     { id: "crm_qa", label: "Q&A Bot & Guardrails", group: "Pub / P" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
     { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
@@ -79,6 +80,7 @@ const ROLE_TABS = {
     { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
     { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
+    { id: "crm_media", label: "Photo & Media DB", group: "Pub / P" },
     { id: "crm_qa", label: "Q&A Bot & Guardrails", group: "Pub / P" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
     { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
@@ -95,6 +97,7 @@ const ROLE_TABS = {
     { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
     { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
+    { id: "crm_media", label: "Photo & Media DB", group: "Pub / P" },
     { id: "crm_qa", label: "Q&A Bot & Guardrails", group: "Pub / P" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
     { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
@@ -195,6 +198,7 @@ const ALL_ROUTES = {
   crm_people: "/crm/people/",
   crm_growth: "/crm/growth/",
   crm_public_cms: "/crm/news/",
+  crm_media: "/crm/media/",
   crm_qa: "/crm/qa/",
   crm_broadcast: "/crm/broadcast/",
   crm_ccso: "/crm/ccso/",
@@ -515,6 +519,7 @@ function render() {
     crm_growth: "Growth & CS Funnel | HKU Cheer CRM",
     crm_people: "People & Teammates | HKU Cheer CRM",
     crm_ccso: "CCSO & Governance | HKU Cheer CRM",
+    crm_media: "Photo & Media Database | HKU Cheer CRM",
     crm_coach: "教練名單 Coach Roster | HKU Cheer",
     crm_coach_stunts: "托舉分組 Stunt Groups | HKU Cheer",
     crm_coach_cal: "訓練時間表 Coach Schedule | HKU Cheer",
@@ -549,6 +554,7 @@ function render() {
     crm_roles: viewCrmRoles,
     crm_growth: viewCrmGrowth,
     crm_public_cms: viewCrmPublicCms,
+    crm_media: viewCrmMedia,
     crm_qa: viewCrmQa,
     crm_broadcast: viewCrmBroadcast,
     crm_finance: viewCrmFinance,
@@ -5362,6 +5368,96 @@ window.createSensingEvent = (e) => {
   e.target.reset();
   render();
 };
+
+window._crmMediaFolder = "All";
+window._crmMediaVis = "All";
+window._crmMediaQ = "";
+window.updateMediaMeta = (id, field, val) => {
+  const it = (state.db.mediaLibrary || []).find(x => x.id === id);
+  if (!it) return;
+  if (field === "tags") it.tags = val.split(",").map(s => s.trim()).filter(Boolean);
+  else it[field] = val;
+  logAudit(state.userName || state.role, `Updated media ${id} (${field})`, "Media");
+  toast("Saved media metadata!");
+  render();
+};
+
+function viewCrmMedia() {
+  const isPubOrAdmin = ["admin", "president", "p_fin", "exco"].includes(state.role);
+  const all = (state.db.mediaLibrary || []).map(m => ({
+    ...m,
+    access: m.access || (m.category === "archive" || m.lowResFlag || (m.tier || "").includes("Edit") ? "pub_internal" : m.visibility === "public" ? "public" : "exco_shared")
+  }));
+  const visibleToMe = all.filter(m => isPubOrAdmin || m.access !== "pub_internal");
+  const folders = ["All", ...Array.from(new Set(visibleToMe.map(m => m.folder || "media/other")))];
+  const f = window._crmMediaFolder || "All";
+  const v = window._crmMediaVis || "All";
+  const q = (window._crmMediaQ || "").toLowerCase().trim();
+  const list = visibleToMe.filter(m => {
+    if (f !== "All" && (m.folder || "media/other") !== f) return false;
+    if (v !== "All" && m.access !== v) return false;
+    if (!q) return true;
+    return [m.title, m.event, m.src, m.athletes, m.tier, (m.tags || []).join(" ")].join(" ").toLowerCase().includes(q);
+  });
+  const accBadge = (a) => a === "public"
+    ? `<span class="pill pill-green">Public Site</span>`
+    : a === "exco_shared"
+    ? `<span class="pill pill-blue">ExCo Shared</span>`
+    : `<span class="pill pill-amber">Pub Sec Internal</span>`;
+
+  return `
+    <div class="card" style="margin-bottom:16px">
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <div>
+          <span class="pill pill-red">PUB SEC · PHOTO &amp; MEDIA DATABASE</span>
+          <h2 style="margin:6px 0 4px;border:none;padding:0">Event Folders &amp; Asset Permissions (${list.length}/${visibleToMe.length})</h2>
+          <div class="muted" style="font-size:12.5px">Control which folders stay <strong>Pub Sec Internal</strong> (raw/low-res/needs edit), <strong>ExCo Shared</strong> (reports/decks), or <strong>Public Site</strong>.</div>
+        </div>
+        <input value="${window._crmMediaQ || ""}" oninput="window._crmMediaQ=this.value;render()" placeholder="Search photo, athlete, tag..." style="width:220px;padding:7px 10px" />
+      </div>
+
+      <div class="flat-tabs" style="margin-bottom:10px">
+        ${[["All","All Access"],["public","Public Site"],["exco_shared","ExCo Shared"],["pub_internal","Pub Sec Internal"]].map(([k, lbl]) =>
+          `<button class="flat-tab ${v === k ? "active" : ""}" onclick="window._crmMediaVis='${k}';render()">${lbl}</button>`
+        ).join("")}
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
+        ${folders.map(fl => {
+          const cnt = fl === "All" ? visibleToMe.length : visibleToMe.filter(m => (m.folder || "media/other") === fl).length;
+          const shortName = fl === "All" ? "📁 All Folders" : "📁 " + fl.replace("media/", "");
+          return `<button class="btn btn-sm ${f === fl ? "btn-active" : ""}" onclick="window._crmMediaFolder='${fl}';render()">${shortName} (${cnt})</button>`;
+        }).join("")}
+      </div>
+
+      <div class="grid grid-3" style="gap:14px">
+        ${list.map(m => `
+          <div style="border:1px solid #e4dfd4;border-radius:8px;overflow:hidden;background:#fcfbf8;display:flex;flex-direction:column">
+            <div style="position:relative;aspect-ratio:16/10;background:#141416;cursor:zoom-in;overflow:hidden" onclick="showModal('<div class=\\'row-actions\\' style=\\'justify-content:space-between;margin-bottom:10px\\'><strong>${(m.title||'').replace(/'/g,'')}</strong><button class=\\'btn btn-sm\\' onclick=\\'closeModal()\\'>✕</button></div><img src=\\'${m.type==='video'?(m.poster||'hero.jpg'):m.src}\\' style=\\'width:100%;max-height:72vh;object-fit:contain;border-radius:4px\\' />')">
+              <img src="${m.type === 'video' ? (m.poster || 'hero.jpg') : m.src}" alt="${m.title}" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy" />
+              <span style="position:absolute;top:6px;left:6px;background:rgba(15,15,20,0.82);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px">${m.year || ""} · ${m.score || "—"}</span>
+            </div>
+            <div style="padding:11px;display:flex;flex-direction:column;gap:6px;font-size:12px">
+              <div class="row-actions" style="justify-content:space-between;gap:6px">
+                ${accBadge(m.access)}
+                <select onchange="updateMediaMeta('${m.id}','access',this.value)" style="font-size:11px;padding:2px 5px">
+                  <option value="public" ${m.access==='public'?'selected':''}>Public Site</option>
+                  <option value="exco_shared" ${m.access==='exco_shared'?'selected':''}>ExCo Shared</option>
+                  <option value="pub_internal" ${m.access==='pub_internal'?'selected':''}>Pub Sec Internal</option>
+                </select>
+              </div>
+              <strong style="font-size:13px;line-height:1.3">${m.title}</strong>
+              <div style="font-family:monospace;font-size:10.5px;color:#78716c;word-break:break-all">${m.src}</div>
+              ${m.athletes ? `<div style="color:#44403c"><strong>Athletes:</strong> ${m.athletes}</div>` : ""}
+              <div style="color:#78716c"><strong>Tags:</strong> ${(m.tags || []).join(", ")}</div>
+              <div style="color:#78716c"><strong>Remarks:</strong> ${m.tier || "—"}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
 
 function viewCrmPublicCms() {
   return `
