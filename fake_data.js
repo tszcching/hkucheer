@@ -423,7 +423,6 @@ window.FAKE_DB = {
       year: "2026",
       headline: "HK Championships Bronze, Sai Kung Silver & TeamHKU 10th",
       items: [
-        { date: "Nov 2026", cat: "Showcases & Collabs", text: "3A Club Festival live campus showcase." },
         { date: "Oct 2026", cat: "Showcases & Collabs", text: "HKU CHEER × TeamHKU 10th Anniversary EIM Showcase at Happy Park.", photos: ["media/2026_teamhku_10th_eim/teamhku_10th_eim_03.jpg", "media/2026_teamhku_10th_eim/teamhku_10th_eim_13.jpg", "media/2026_teamhku_10th_eim/teamhku_10th_eim_01.jpg", "media/2026_teamhku_10th_eim/teamhku_10th_eim_08.jpg"] },
         { date: "Sep 2026", cat: "Orientation", text: "RegDay '26 & O-Day '26 Orientation Intake — kicked off our 2-track Class & Team season.", photos: ["media/2025_regday/regday_2025_booth.jpg", "media/2025_oday/oday_2025_exco_beach.jpg"] },
         { date: "Aug 2026", cat: "Competitions", text: "2026 Sai Kung District Cheerleading Competition — 2nd Place Silver (🥈) with @cheerjokers.", photos: ["media/2026_sai_kung_comp/saikung_2026_double_ext_hero.jpg", "media/2026_sai_kung_comp/saikung_2026_lib_stunt.jpg", "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg", "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg"] },
@@ -530,6 +529,7 @@ window.FAKE_DB = {
     { id: "train-2025-handstands", event: "2025 Summer Training", date: "Aug 2025", consentVerified: true, folder: "media/2025_summer_training", score: 9.3, tier: "A · Sells Class / Fundamentals", bestFor: ["Join", "Class Promo"], title: "7-Athlete Synchronized Wall Handstands", type: "photo", category: "training", visibility: "public", year: 2025, src: "media/2025_summer_training/train_2025_wall_handstands.jpg", storage: "pages", placements: ["join"], tags: ["Wall Handstands", "Conditioning", "Sells Class / Fundamentals"], placeholder: false }
   ],
   auditLog: [
+    { id: "AUD-0", ts: "2026-11-15 18:00", actor: "ExCo (2026–27)", category: "Events", action: "Nov 2026 3A Club Festival — Event cancelled / declined by society (not performed; logged internally only, removed from public History)", flagged: false },
     { id: "AUD-1", ts: "2026-12-09 07:02", actor: "Chris Wong (ExCo)", category: "Booking", action: "Booked STT Sports Centre (Thu 17 Dec · 19:00–22:00, HK$171)", flagged: false },
     { id: "AUD-2", ts: "2026-12-08 21:15", actor: "Jacky (Fin Sec)", category: "Stock", action: "Handed out Basic Cheer Shoes Rental to Alex Chan (Locker — Bottom, Unpaid IOU)", flagged: true },
     { id: "AUD-3", ts: "2026-12-08 20:05", actor: "Alex Chan (Member)", category: "Finance", action: "Uploaded PayMe screenshot for INV-101 (status: proof_submitted)", flagged: false },

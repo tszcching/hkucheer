@@ -1200,13 +1200,17 @@ function viewPublicHistory() {
     items: (y.items || []).map((it, origIdx) => ({ ...it, origIdx })).filter(it => filter === "All" || it.cat === filter)
   })).filter(y => y.items.length > 0);
   const cats = ["All", "Competitions", "Showcases & Collabs", "Camps & Trainings", "Orientation", "Socials", "Milestones"];
-  const catStyle = {
-    "Competitions": "background:rgba(245,158,11,0.18);color:#fcd34d",
-    "Showcases & Collabs": "background:rgba(220,38,38,0.2);color:#fca5a5",
-    "Camps & Trainings": "background:rgba(20,184,166,0.18);color:#5eead4",
-    "Orientation": "background:rgba(139,92,246,0.2);color:#c4b5fd",
-    "Socials": "background:rgba(236,72,153,0.18);color:#f9a8d4",
-    "Milestones": "background:rgba(255,255,255,0.12);color:#e4e4e7"
+  const catDot = {
+    "Competitions": "#fbbf24",
+    "Showcases & Collabs": "#f87171",
+    "Camps & Trainings": "#2dd4bf",
+    "Orientation": "#a78bfa",
+    "Socials": "#f472b6",
+    "Milestones": "#a1a1aa"
+  };
+  const catShort = {
+    "Showcases & Collabs": "Showcases",
+    "Camps & Trainings": "Camps"
   };
 
   return `
@@ -1258,10 +1262,11 @@ function viewPublicHistory() {
             <div>
               ${y.items.map((it) => {
                 const evPhotos = (it.photos || []).slice(0, 4);
-                const cStyle = catStyle[it.cat] || "background:rgba(255,255,255,0.12);color:#e4e4e7";
+                const dotCol = catDot[it.cat] || "#a1a1aa";
+                const lbl = catShort[it.cat] || it.cat;
                 return `
                 <div class="ed-tl-item v9-tl-clickable" onclick="openHistoryEventStory('${y.year}', ${it.origIdx})">
-                  <div class="ed-tl-date">${it.date}<div style="margin-top:4px"><span style="display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;padding:2px 6px;border-radius:4px;${cStyle}">${it.cat}</span></div></div>
+                  <div class="ed-tl-date">${it.date}<div style="margin-top:5px"><span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${dotCol}" title="${it.cat}"><span style="width:5px;height:5px;border-radius:999px;background:${dotCol};flex-shrink:0"></span>${lbl}</span></div></div>
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
                       <span>${it.text}</span>
