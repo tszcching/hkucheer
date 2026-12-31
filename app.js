@@ -41,6 +41,7 @@ const ROLE_TABS = {
   coach: [
     { id: "crm_coach", label: "隊員名單 Roster", group: "教練專區 Coach" },
     { id: "crm_coach_stunts", label: "托舉分組 Stunt Groups", group: "教練專區 Coach" },
+    { id: "crm_comp", label: "比賽名單 Comp EOI", group: "教練專區 Coach" },
     { id: "crm_coach_cal", label: "訓練時間表 Schedule", group: "教練專區 Coach" },
     { id: "crm_coach_profile", label: "個人設定 Profile", group: "教練專區 Coach" }
   ],
@@ -49,6 +50,7 @@ const ROLE_TABS = {
     { id: "crm_ddl", label: "DDL & Ops Calendar", group: "ExCo Ops" },
     { id: "crm_bookings", label: "LCSD Court Bookings", group: "ExCo Ops" },
     { id: "crm_attendance", label: "Attendance", group: "ExCo Ops" },
+    { id: "crm_comp", label: "Comp EOI & Chaser", group: "ExCo Ops" },
     { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "ExCo Ops" },
     { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
@@ -65,6 +67,7 @@ const ROLE_TABS = {
     { id: "crm_ddl", label: "DDL & Ops Calendar", group: "ExCo Ops" },
     { id: "crm_bookings", label: "LCSD Court Bookings", group: "ExCo Ops" },
     { id: "crm_attendance", label: "Attendance", group: "ExCo Ops" },
+    { id: "crm_comp", label: "Comp EOI & Chaser", group: "ExCo Ops" },
     { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "ExCo Ops" },
     { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
     { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
@@ -76,6 +79,7 @@ const ROLE_TABS = {
     { id: "crm_ddl", label: "DDL & Ops Calendar", group: "ExCo Ops" },
     { id: "crm_bookings", label: "LCSD Court Bookings", group: "ExCo Ops" },
     { id: "crm_attendance", label: "Attendance", group: "ExCo Ops" },
+    { id: "crm_comp", label: "Comp EOI & Chaser", group: "ExCo Ops" },
     { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "ExCo Ops" },
     { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
@@ -93,6 +97,7 @@ const ROLE_TABS = {
     { id: "crm_ddl", label: "DDL & Ops Calendar", group: "ExCo Ops" },
     { id: "crm_bookings", label: "LCSD Court Bookings", group: "ExCo Ops" },
     { id: "crm_attendance", label: "Attendance", group: "ExCo Ops" },
+    { id: "crm_comp", label: "Comp EOI & Chaser", group: "ExCo Ops" },
     { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "ExCo Ops" },
     { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
@@ -194,6 +199,7 @@ const ALL_ROUTES = {
   crm_ddl: "/crm/ddl/",
   crm_bookings: "/crm/bookings/",
   crm_attendance: "/crm/attendance/",
+  crm_comp: "/crm/comp/",
   crm_shop_orders: "/crm/locker/",
   crm_people: "/crm/people/",
   crm_growth: "/crm/growth/",
@@ -515,6 +521,7 @@ function render() {
     member_profile: "Profile & Password | HKU Cheer Hub",
     crm_dash: "ExCo Ops Dashboard | HKU Cheer CRM",
     crm_attendance: "Attendance | HKU Cheer CRM",
+    crm_comp: "Competition EOI & Missing Chaser | HKU Cheer CRM",
     crm_finance: "Finance & Ledger | HKU Cheer CRM",
     crm_growth: "Growth & CS Funnel | HKU Cheer CRM",
     crm_people: "People & Teammates | HKU Cheer CRM",
@@ -560,6 +567,7 @@ function render() {
     crm_finance: viewCrmFinance,
     crm_bookings: viewCrmBookings,
     crm_attendance: viewCrmAttendance,
+    crm_comp: viewCrmComp,
     crm_shop_orders: viewCrmShopOrders,
     crm_coach: viewCrmCoach,
     crm_coach_stunts: viewCrmCoachStunts,
@@ -2150,7 +2158,8 @@ function viewMemberDash() {
         <span class="pill pill-gold">🏆 Comp Countdown</span>
         <h3 style="margin-top:8px">2027 HK Cheerleading Championships</h3>
         <div class="kpi-val" style="font-size:24px;color:var(--primary)">108 Days to Go</div>
-        <div class="muted">28 Mar 2027 · Sham Shui Po Sports Centre · Keep The Faith, Be The ACE!</div>
+        <div class="muted" style="margin-bottom:10px">28 Mar 2027 · Sham Shui Po Sports Centre · Keep The Faith, Be The ACE!</div>
+        <button class="btn btn-primary btn-sm" onclick="openCompEoiModal()">Submit / Update Comp EOI &amp; Avail</button>
       </div>
     </div>
 
@@ -4384,6 +4393,132 @@ window.saveStuntPlan = () => {
   logAudit("Coach / ExCo", `Saved Stunt Group Plan (${window._stuntBoard.length} groups) linked to ${state.db.attendance.sessionDate} attendance`, "Coaching");
   toast("Stunt group plan saved with today's attendance!");
 };
+
+window.openCompEoiModal = () => {
+  const m = currentMember();
+  const existing = (state.db.compEoi || []).find(x => x.pid === m.id) || {};
+  showModal(`
+    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
+      <span class="pill pill-gold">🏆 2027 COMP EOI &amp; AVAILABILITY</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <h3 style="margin:0 0 6px">Competition Sign-Up (${m.name} · ${m.group})</h3>
+    <p class="muted" style="font-size:12.5px;margin:0 0 12px">Both Class &amp; Team members can submit EOI. Coaches &amp; ExCo review full availability together to firm up the final competition roster.</p>
+    <form onsubmit="submitCompEoi(event)">
+      <div class="grid grid-2" style="gap:10px">
+        <div class="form-group"><label>Mar Comp (20/3) *</label><select id="ceMar"><option ${existing.marComp==='Yes'?'selected':''}>Yes</option><option ${existing.marComp==='Maybe'?'selected':''}>Maybe</option><option ${existing.marComp==='No'?'selected':''}>No</option></select></div>
+        <div class="form-group"><label>Siujo 小組</label><select id="ceSiujo"><option ${existing.siujo==='Yes'?'selected':''}>Yes</option><option ${existing.siujo==='Maybe'?'selected':''}>Maybe</option><option ${existing.siujo==='No'?'selected':''}>No</option></select></div>
+      </div>
+      <div class="form-group"><label>Not in HK / Blackout Dates (Coach &amp; ExCo Visibility) *</label><input id="ceBlackout" value="${existing.blackout || ''}" placeholder="e.g. None, or 17–20 Feb overseas" /></div>
+      <div class="form-group"><label>Extra Practice Availability</label><input id="ceExtra" value="${existing.extraPrac || ''}" placeholder="e.g. Sat/Sun OK, Tue/Thu check schedule" /></div>
+      <div class="row-actions" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn btn-sm" type="button" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Save Comp EOI</button>
+      </div>
+    </form>
+  `, { lockBackdrop: true });
+};
+
+window.submitCompEoi = (e) => {
+  e.preventDefault();
+  const m = currentMember();
+  const list = state.db.compEoi || (state.db.compEoi = []);
+  const rec = {
+    pid: m.id, name: m.name, phone: m.phone || "", tier: m.group || "Class", role: m.stuntRole || "Base",
+    marComp: document.getElementById("ceMar").value,
+    siujo: document.getElementById("ceSiujo").value,
+    blackout: document.getElementById("ceBlackout").value.trim() || "None",
+    extraPrac: document.getElementById("ceExtra").value.trim() || "TBD",
+    consentSigned: Boolean(m.waiverSigned), firmed: false
+  };
+  const idx = list.findIndex(x => x.pid === m.id);
+  if (idx >= 0) list[idx] = { ...list[idx], ...rec };
+  else list.unshift(rec);
+  logAudit(m.name, `Submitted Comp EOI (Mar Comp: ${rec.marComp}, Siujo: ${rec.siujo})`, "Comp");
+  closeModal();
+  toast("Comp EOI & availability saved! Coach Fishball & ExCo can see it live.");
+  render();
+};
+
+window.toggleCompFirm = (pid) => {
+  const rec = (state.db.compEoi || []).find(x => x.pid === pid);
+  if (!rec) return;
+  rec.firmed = !rec.firmed;
+  toast(`${rec.name}: ${rec.firmed ? "Firmed for Comp Squad ✓" : "Moved back to EOI Review"}`);
+  render();
+};
+
+function viewCrmComp() {
+  const eois = state.db.compEoi || [];
+  const submittedIds = new Set(eois.map(x => x.pid));
+  const missingTeam = state.db.people.filter(p => /team/i.test(p.group || "") && !submittedIds.has(p.id));
+  const classEois = eois.filter(x => /class/i.test(x.tier || ""));
+  const teamEois = eois.filter(x => !/class/i.test(x.tier || ""));
+  const firmedCount = eois.filter(x => x.firmed).length;
+  const blackoutList = eois.filter(x => x.blackout && !/^none$|^—$/i.test(x.blackout.trim()));
+  const waChaseUrl = (p) => {
+    const first = (p.name || "").split(" ")[0];
+    const cleanPhone = String(p.phone || "").replace(/\D/g, "");
+    const num = cleanPhone.length === 8 ? "852" + cleanPhone : cleanPhone;
+    const msg = encodeURIComponent(`Hey ${first}! Just checking in about the 20/3 March Comp & Siujo availability — could you fill in your Comp EOI & blackout dates in the Hub when you have a sec? 🙏🏻`);
+    return `https://wa.me/${num}?text=${msg}`;
+  };
+
+  return `
+    <div class="card" style="margin-bottom:16px">
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <div>
+          <span class="pill pill-red">COMPETITION EOI · 20/3 MARCH COMP &amp; SIUJO</span>
+          <h2 style="margin:6px 0 4px;border:none;padding:0">20/3 March Comp Sign-Up, Blackout Dates &amp; Chaser</h2>
+          <div class="muted" style="font-size:12.5px">Team members are chased 1-on-1 via WhatsApp; Class rookies submit optional EOI so Coach Fishball &amp; ExCo can firm up the final roster with full blackout visibility.</div>
+        </div>
+      </div>
+
+      <div class="grid grid-4" style="margin-bottom:16px">
+        <div class="card"><div class="muted">Submitted EOI</div><div class="kpi-val">${eois.length}</div><div class="muted" style="font-size:12px">${teamEois.length} Team · ${classEois.length} Class</div></div>
+        <div class="card"><div class="muted">Missing Team (Chase)</div><div class="kpi-val" style="color:var(--primary)">${missingTeam.length}</div><div class="muted" style="font-size:12px">1-tap WhatsApp DM below</div></div>
+        <div class="card"><div class="muted">Firmed Comp Squad</div><div class="kpi-val" style="color:#065f46">${firmedCount}</div><div class="muted" style="font-size:12px">20/3 Mar Comp</div></div>
+        <div class="card"><div class="muted">Blackout Flags</div><div class="kpi-val" style="color:#b45309">${blackoutList.length}</div><div class="muted" style="font-size:12px">Athletes w/ away dates</div></div>
+      </div>
+
+      ${missingTeam.length ? `
+        <div class="warn" style="margin-bottom:14px;padding:12px 14px">
+          <div style="font-weight:700;margin-bottom:8px">Still Missing Reply (Tap to WhatsApp Individually):</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            ${missingTeam.map(p => `<a href="${waChaseUrl(p)}" target="_blank" rel="noopener" class="btn btn-sm" style="text-decoration:none;background:#fff;border-color:#fca5a5;color:#991b1b">💬 WhatsApp ${p.name.split(" ")[0]} (${p.stuntRole || "Base"}) ↗</a>`).join("")}
+          </div>
+        </div>
+      ` : `<div class="ok" style="margin-bottom:14px;padding:10px 14px">All active Team members have replied! ✓</div>`}
+
+      ${blackoutList.length ? `
+        <div style="padding:10px 14px;margin-bottom:14px;border:1px solid #fde68a;background:#fffbeb;border-radius:8px;font-size:12.5px;color:#78350f">
+          <strong>⚠️ Active Blackout / Not-in-HK Watch (Coach &amp; ExCo View):</strong>
+          ${blackoutList.map(b => `<span style="display:inline-block;margin-left:8px"><strong>${b.name}:</strong> ${b.blackout}</span>`).join(" · ")}
+        </div>
+      ` : ""}
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Athlete</th><th>Track / Role</th><th>Mar Comp (20/3)</th><th>Siujo 小組</th><th>Blackout Dates (Not in HK)</th><th>Extra Prac</th><th>Consent</th><th>Final Status</th></tr></thead>
+          <tbody>
+            ${eois.map(x => `
+              <tr>
+                <td><strong>${x.name}</strong></td>
+                <td><span class="pill ${/class/i.test(x.tier)?'pill-amber':'pill-blue'}">${x.tier}</span> <small>${x.role}</small></td>
+                <td><strong>${x.marComp}</strong></td>
+                <td>${x.siujo}</td>
+                <td>${x.blackout && !/^none$|^—$/i.test(x.blackout) ? `<span class="pill pill-amber">${x.blackout}</span>` : `<span class="muted">None</span>`}</td>
+                <td style="font-size:12px">${x.extraPrac}</td>
+                <td>${x.consentSigned ? `<span class="pill pill-green">Signed</span>` : `<span class="pill pill-amber">Missing</span>`}</td>
+                <td><button class="btn btn-sm ${x.firmed ? 'btn-active' : ''}" onclick="toggleCompFirm('${x.pid}')">${x.firmed ? "✓ Firmed" : "Firm Squad"}</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
 
 function viewCrmAttendance() {
   const counts = { present: 0, late: 0, excused: 0, absent: 0 };

@@ -384,6 +384,12 @@ window.FAKE_DB = {
     { id: "QA-12", scope: "exco", question: "Broadcast & newsletter opt-out rule", keys: ["broadcast", "blast", "newsletter", "email"], ans: "Send ExCo email/WhatsApp blasts from ExCo Ops → Broadcast & Newsletter. Members who unchecked Newsletter opt-in are skipped for marketing blasts, while essential training/fee notices always go out.", active: true, updatedBy: "Pub" }
   ],
   qaBlockedTerms: ["password", "pin", "bank balance", "medical", "injury", "phone number", "address", "dob", "birthday", "grey area", "petty cash", "honorarium", "why wasn't i selected", "drama"],
+  compEoi: [
+    { pid: "P001", name: "Alex Chan", phone: "94561234", tier: "Team", role: "Base", marComp: "Yes", siujo: "Yes", blackout: "None", extraPrac: "Sat/Sun OK, Tue/Thu check", consentSigned: true, firmed: true },
+    { pid: "P002", name: "Jamie Lam", phone: "93456789", tier: "Team", role: "Flyer", marComp: "Yes", siujo: "Yes", blackout: "CNY 17–20 Feb", extraPrac: "All nights OK", consentSigned: true, firmed: true },
+    { pid: "P003", name: "Taylor Ng", phone: "91112222", tier: "Team", role: "Back Spot", marComp: "Yes", siujo: "No", blackout: "None", extraPrac: "Sun + Thu only", consentSigned: false, firmed: true },
+    { pid: "P006", name: "Morgan Ho", phone: "92223333", tier: "Class", role: "Side Base", marComp: "Yes", siujo: "No", blackout: "Exam week", extraPrac: "Weekends OK", consentSigned: false, firmed: false }
+  ],
   crmFunnel: [
     {
       id: "CHEER-01", name: "Jordan Mak", email: "jordan.mak@gmail.com", phone: "91234567",
