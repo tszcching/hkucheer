@@ -1064,9 +1064,9 @@ function viewPublicTeam() {
   const tf = window._teamFilter || "All";
   const ts = window._teamSession || "2026-27";
   const coaches = [
-    { role: "Head Coach", group: "Coaches", name: "Head Coach", img: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", focus: "Competition Routine · Coed Stunts · Safety Progression", bio: "Leads competition choreography, pyramid structure, and Hong Kong championship preparation." },
-    { role: "Class Coach", group: "Coaches", name: "Class Coach", img: "media/2025_sai_kung_comp/saikung_2025_kick_full_toss.jpg", focus: "Beginner Fundamentals · Spotting · Stunt Technique", bio: "Guides Thursday beginner classes, foundational coed bases & flyers, and safe skill progression." },
-    { role: "Assistant Coach", group: "Coaches", name: "Assistant Coach", img: "media/2025_debut_comp/comp_2025_opening_uniform_bow.jpg", focus: "Athlete Conditioning · Drill Support · Stunt Spotting", bio: "Supports stunt groups, athlete strength & conditioning, and showcase rehearsal readiness." }
+    { role: "Head Coach", group: "Coaches", name: "Fishball", img: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", focus: "Competition Routine · Coed Stunts · Safety Progression · High-Level Technique", bio: "Leads competition routine choreography, coed stunt progression, high-level technique, and Hong Kong championship preparation." },
+    { role: "Class Coach", group: "Coaches", name: "Charlotte", img: "media/2025_sai_kung_comp/saikung_2025_kick_full_toss.jpg", focus: "Beginner Fundamentals · Spotting · Stunt Technique · S&C · Routine", bio: "Leads beginner fundamentals, spotting, stunt technique, strength & conditioning programming, and routine readiness." },
+    { role: "Assistant Coach", group: "Coaches", name: "Justin", img: "media/2025_debut_comp/comp_2025_opening_uniform_bow.jpg", focus: "Athlete Conditioning · Drill Support · Stunt Technique & Progression · Coed Stunts", bio: "Supports athlete conditioning, drill execution, stunt technique progression, and coed stunt groups." }
   ];
   const exco = [
     { role: "President (P)", group: "ExCo", name: "Liu Long Kiu", img: "media/2026_sai_kung_comp/saikung_2026_double_ext_hero.jpg", focus: "Strategy · External Partners · Society Governance", bio: "Chief executive representing HKU Cheerleading Society across HKU, CCSO, and external partners." },
@@ -1231,7 +1231,7 @@ function viewPublicPartners() {
       <section class="v10-showcase-band">
         <div class="v10-sheet-head">
           <h2>Selected Showcases &amp; Brand Collabs</h2>
-          <span style="font-size:13px;color:#57534e">30+ HKU Athletes &nbsp;/&nbsp; 3–4 Weeks Standard Notice</span>
+          <span style="font-size:13px;color:#a1a1aa">30+ HKU Athletes &nbsp;/&nbsp; 3–4 Weeks Standard Notice</span>
         </div>
         <div class="ace-mosaic v10-sharp-mosaic" style="margin-bottom:18px">
           <div class="ace-mosaic-item featured" onclick="openStoryModal(6)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee</div></div>
@@ -1248,7 +1248,7 @@ function viewPublicPartners() {
       <section class="v10-split-quote" id="partnerQuoteCard">
         <div class="v10-fit-col">
           <h2 style="margin:0 0 8px;font-size:24px;letter-spacing:-0.02em">Check Venue &amp; Timeline Fit</h2>
-          <p style="color:#57534e;font-size:14px;line-height:1.6;margin:0 0 18px">Select your event setup below to check stunt clearance and pre-fill the quote form.</p>
+          <p style="color:#a1a1aa;font-size:14px;line-height:1.6;margin:0 0 18px">Select your event setup below to check stunt clearance and pre-fill the quote form.</p>
           <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:18px">
             <div>
               <div class="v10-field-lbl">Event Type</div>
@@ -1277,7 +1277,7 @@ function viewPublicPartners() {
 
         <div class="v10-quote-col">
           <h2 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.02em">Request a Quote</h2>
-          <p style="color:#57534e;font-size:13.5px;margin:0 0 16px">Notifies our President, Publicity, Finance &amp; Coach for venue safety and squad readiness review.</p>
+          <p style="color:#a1a1aa;font-size:13.5px;margin:0 0 16px">Notifies our President, Publicity, Finance &amp; Coach for venue safety and squad readiness review.</p>
           <form onsubmit="handlePartnerQuote(event)">
             <div class="grid grid-2">
               <div class="form-group"><label>Organization / Brand</label><input id="pqOrg" required placeholder="e.g. Brand / Event Agency / HKU Unit" /></div>
