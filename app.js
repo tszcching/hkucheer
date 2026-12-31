@@ -1075,7 +1075,7 @@ window.handleTeamCardMove = (e, card) => {
   const r = card.getBoundingClientRect();
   const nx = (e.clientX - r.left) / r.width;
   const ny = (e.clientY - r.top) / r.height;
-  const inCenter = nx > 0.24 && nx < 0.76 && ny > 0.22 && ny < 0.78;
+  const inCenter = nx > 0.14 && nx < 0.86 && ny > 0.14 && ny < 0.86;
   card.classList.toggle("is-flipped", inCenter);
   card.classList.toggle("is-edge-zoom", !inCenter);
 };
@@ -1116,7 +1116,6 @@ function viewPublicTeam() {
       <div class="v4-flip-inner">
         <div class="v4-flip-front">
           <img src="${c.img}" alt="${c.name}" />
-          <span class="v4-flip-cue">Hover Center / Tap ↻</span>
         </div>
         <div class="v4-flip-back">
           <div>
