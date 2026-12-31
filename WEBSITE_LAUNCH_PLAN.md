@@ -49,3 +49,31 @@
 3. **Chatbot Q&A:** Hybrid curated Q&A in D1 (ExCo-editable from phone) + mobile quick-reply chips + server-side tier isolation (`Tier 1 Public` / `Tier 2 Member` / `Tier 3 ExCo`) + `Tier 0` hard-blocked red lines → WhatsApp Us fallback.
 4. **CCSO Docs:** Drive-Linked Index (1 shared ExCo Governance folder) + Private R2 for locked final records (signed Appendix E waivers, submitted CCSO PDFs, BOCHK statements).
 5. **Mobile-First:** Sticky bottom tab bar + auto-stacked card tables for 99% phone ExCo usage, clean desktop tables for Webmaster.
+
+---
+
+## 4. Locked-In Privacy, Safety, Staging & 5-ID Architecture (Dec 31 `/grill-me`)
+
+### A. 5-ID Data Model (Clean Separation — Zero Mixed Sheets)
+- **`EID` (`E001`) — Enquiries / Leads:** IG DMs, Join form, O-Day/RegDay tasters (not teammates yet). Promotes to `TID` when they join (`source_eid` kept for conversion tracking).
+- **`TID` (`T001`) — Teammates:** Permanent society record for active, hiatus, past alumni, and coaches — **with or without a login account** (UI shows `Google Linked ✓` or `No Account`).
+- **`AID` (`A001`) — Accounts:** Separate Google login record (`google_sub` + `email` + optional link to `TID` or `PID`). Past teammates don't need an `AID`; grads can swap `@connect.hku.hk` → personal Gmail without losing `TID` history.
+- **`SID` — HKU Student ID (UID):** Optional profile attribute on `TID` (used for CCSO exports & Full vs. Associate checks; blank for Coaches/Alumni/Associate).
+- **`PID` (`P001`) — Partners / Brands / Sponsors:** Separate table for Commercial Radio, TeamHKU, Pocari Sweat, Lucozade, Havaianas, etc.
+
+### B. Role-Based Privacy Matrix (HK PDPO)
+- **Medical & Emergency Contact:** Coaches + ExCo + Admin.
+- **Height & Weight (Stunt Grouping):** Coaches + Admin only (hidden from non-coach teammates and general ExCo).
+- **HKID Numbers (Member / Guardian):** Collected only when required for official comp/insurance forms; ExCo + Admin access only (never shown to Coaches or normal members).
+
+### C. Waivers, Media Consent & Under-18 Safety Gate
+- **All-in-One Onboarding Acceptance:** Health Declaration & Injury Waiver (HKU O-Day Appendix E) + Media/Photo Consent + Society Rules & T&C bundled together at membership / first-event sign-up, with PDPO Data Privacy ticked right under account creation.
+- **Under-18 Smart Gate (Auto-Calculated from `DD/MM/YYYY` DOB):** Under-18s **can register & create an account** (so no leads are lost), are immediately prompted to upload a signed Guardian Consent PDF, and trigger a **hard red alert (`⚠️ U18 — NO GUARDIAN CONSENT — DO NOT LET JOIN`)** for ExCo & Coaches on Attendance/Roster until verified.
+
+### D. Access Control, Staging Security & Handover
+- **Unknown Google Logins:** Create `AID` + `EID` and land on `Pending / Join Application` (zero venue/member data) until ExCo approves or links to a `TID`.
+- **Annual ExCo Handover ("過莊"):** 1-click Admin action downgrades outgoing ExCo `AID` permissions to Alumni/Teammate while preserving their `TID` history.
+- **Separate Staging Environment (Flagged right before real-data launch):** Keep all work in `main` for now. Right before publishing with real member data, branch `staging` (`staging.hkucheer.com` + separate `staging` D1/R2) protected by **Cloudflare Zero Trust Access** (free up to 50 users — hard login gate before any HTML/JS loads so outsiders can never see staging or internal ops).
+
+### E. Real 2026–27 ExCo Roster (Pending Role Mapping + IG Handles)
+- Karen · Shanice · Mikail · Jacky · Raymond · Sophia · Nat
