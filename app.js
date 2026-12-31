@@ -1320,6 +1320,7 @@ window.openHistoryEventStory = (yearStr, itemIdx) => {
     const t = (n.title + " " + n.body).toLowerCase();
     return (txt.includes("2026 sai kung") && t.includes("2026 sai kung")) ||
       (txt.includes("gin lee") && t.includes("gin lee")) ||
+      (txt.includes("merrier") && t.includes("merrier")) ||
       (txt.includes("debut") && t.includes("debut")) ||
       (txt.includes("10th") && t.includes("10th")) ||
       (txt.includes("o-day '26") && t.includes("orientation")) ||
