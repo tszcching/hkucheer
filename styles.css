@@ -3640,3 +3640,40 @@ body.is-crm .card .card {
   }
   .v10-paper-wrap { padding: 24px 16px 64px; }
 }
+
+
+/* === V26: IG 4:5 HORIZONTAL NEWS PHOTO REEL & MINIMAL CINEMA LIGHTBOX === */
+.hc-news-carousel-sec { margin-top: 36px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.12); }
+.hc-news-carousel-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
+.hc-news-carousel-arrows { display: inline-flex; gap: 8px; }
+.hc-car-btn { width: 34px; height: 34px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #f4f4f6; font-size: 18px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .2s, border-color .2s; }
+.hc-car-btn:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.38); }
+.hc-ig-45-track { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 10px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.22) transparent; }
+.hc-ig-45-track::-webkit-scrollbar { height: 5px; }
+.hc-ig-45-track::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 999px; }
+.hc-ig-45-card { margin: 0; flex: 0 0 auto; scroll-snap-align: start; cursor: pointer; display: flex; flex-direction: column; }
+.hc-ig-45-frame { position: relative; height: 340px; width: auto; max-width: 82vw; overflow: hidden; border-radius: 6px; background: #141418; display: inline-flex; }
+.hc-ig-45-frame img { height: 100%; width: auto; max-width: 82vw; object-fit: cover; object-position: 50% 18%; display: block; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.hc-ig-45-card:hover .hc-ig-45-frame img { transform: scale(1.03); }
+.hc-ig-45-idx { position: absolute; top: 10px; right: 10px; background: rgba(9,9,11,0.68); backdrop-filter: blur(8px); color: #f4f4f6; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; letter-spacing: 0.04em; }
+.hc-ig-45-cap { font-size: 12px; color: #a1a1aa; margin-top: 8px; line-height: 1.4; max-width: 280px; }
+@media (max-width: 600px) { .hc-ig-45-frame { height: 270px; } .hc-ig-45-cap { max-width: 220px; } }
+
+.hc-lb-backdrop { position: fixed; inset: 0; z-index: 9999; background: rgba(6, 6, 9, 0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.22s ease; padding: 24px; }
+.hc-lb-backdrop.is-open { opacity: 1; pointer-events: auto; }
+.hc-lb-stage { display: flex; flex-direction: column; align-items: center; max-width: 90vw; max-height: 88vh; }
+.hc-lb-img { max-width: 88vw; max-height: 80vh; width: auto; height: auto; object-fit: contain; border-radius: 4px; box-shadow: 0 24px 80px rgba(0,0,0,0.65); display: block; }
+.hc-lb-cap { margin-top: 14px; font-size: 13px; color: rgba(244,244,246,0.82); text-align: center; max-width: 60ch; line-height: 1.5; }
+.hc-lb-close { position: fixed; top: 18px; right: 20px; width: 40px; height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #fff; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .2s; z-index: 10001; }
+.hc-lb-close:hover { background: rgba(255,255,255,0.2); }
+.hc-lb-count { position: fixed; top: 24px; left: 22px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: rgba(244,244,246,0.72); z-index: 10001; }
+.hc-lb-nav { position: fixed; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .2s; z-index: 10001; }
+.hc-lb-nav:hover { background: rgba(255,255,255,0.22); }
+.hc-lb-prev { left: 18px; }
+.hc-lb-next { right: 18px; }
+@media (max-width: 600px) { .hc-lb-nav { width: 36px; height: 36px; font-size: 20px; } .hc-lb-prev { left: 8px; } .hc-lb-next { right: 8px; } }
+
+
+/* === V28: FAINT SPORT-ACTION WATERMARK ON TEAM CARD BACKS === */
+.v4-flip-back { overflow: hidden; }
+.v28-back-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; opacity: 0.14; filter: grayscale(15%) contrast(1.06); pointer-events: none; z-index: 1; mix-blend-mode: multiply; }

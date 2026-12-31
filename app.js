@@ -776,26 +776,70 @@ window.openNewsArticleModal = (idxOrSlug) => {
   render();
 };
 
+window._lbState = null;
+window.openCleanLightbox = (items, idx) => {
+  if (!items || !items.length) return;
+  const i = ((idx % items.length) + items.length) % items.length;
+  window._lbState = { items, idx: i };
+  let el = document.getElementById("hcLightbox");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "hcLightbox";
+    el.className = "hc-lb-backdrop";
+    el.onclick = (e) => { if (e.target === el) closeCleanLightbox(); };
+    document.body.appendChild(el);
+  }
+  const cur = items[i];
+  const multi = items.length > 1;
+  el.innerHTML = `
+    <button class="hc-lb-close" aria-label="Close" onclick="closeCleanLightbox()">✕</button>
+    ${multi ? `<div class="hc-lb-count">${i + 1} / ${items.length}</div>` : ""}
+    ${multi ? `<button class="hc-lb-nav hc-lb-prev" aria-label="Previous photo" onclick="stepCleanLightbox(-1)">‹</button>` : ""}
+    <div class="hc-lb-stage" onclick="event.stopPropagation()">
+      <img src="${cur.src}" alt="${(cur.cap || '').replace(/"/g, '&quot;')}" class="hc-lb-img" />
+      ${cur.cap ? `<div class="hc-lb-cap">${cur.cap}</div>` : ""}
+    </div>
+    ${multi ? `<button class="hc-lb-nav hc-lb-next" aria-label="Next photo" onclick="stepCleanLightbox(1)">›</button>` : ""}
+  `;
+  el.classList.add("is-open");
+  document.body.style.overflow = "hidden";
+};
+window.stepCleanLightbox = (dir) => {
+  if (!window._lbState) return;
+  openCleanLightbox(window._lbState.items, window._lbState.idx + dir);
+};
+window.closeCleanLightbox = () => {
+  const el = document.getElementById("hcLightbox");
+  if (el) el.classList.remove("is-open");
+  document.body.style.overflow = "";
+  window._lbState = null;
+};
+if (!window._lbKeyBound) {
+  window._lbKeyBound = true;
+  window.addEventListener("keydown", (e) => {
+    if (!window._lbState) return;
+    if (e.key === "Escape") closeCleanLightbox();
+    else if (e.key === "ArrowRight") stepCleanLightbox(1);
+    else if (e.key === "ArrowLeft") stepCleanLightbox(-1);
+  });
+}
+
 window.openNewsGalleryLightbox = (slug, idx) => {
   const list = state.db.publicNews || [];
   const n = list.find(x => x.slug === slug) || list[0];
   if (!n || !n.gallery || !n.gallery.length) return;
-  const i = ((idx % n.gallery.length) + n.gallery.length) % n.gallery.length;
-  const item = n.gallery[i];
-  showModal(`
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px">
-      <span class="pill pill-red">${n.tag} · ${i + 1} / ${n.gallery.length}</span>
-      <button class="btn btn-sm" onclick="closeModal()">✕</button>
-    </div>
-    <div style="position:relative;background:#09090b;border-radius:10px;overflow:hidden;text-align:center">
-      <img src="${item.src}" alt="${item.cap || n.title}" style="width:100%;max-height:68vh;object-fit:contain;display:block;margin:0 auto" />
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px">
-      <button class="btn btn-sm" onclick="openNewsGalleryLightbox('${slug}', ${i - 1})">← Prev</button>
-      <div class="muted" style="font-size:13px;text-align:center;flex:1">${item.cap || n.title}</div>
-      <button class="btn btn-sm" onclick="openNewsGalleryLightbox('${slug}', ${i + 1})">Next →</button>
-    </div>
-  `);
+  openCleanLightbox(n.gallery, idx);
+};
+
+window.scrollNewsCarousel = (dir) => {
+  const track = document.getElementById("newsIgTrack");
+  if (!track) return;
+  const step = Math.max(260, track.clientWidth * 0.72);
+  if (dir > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 12) {
+    track.scrollTo({ left: 0, behavior: "smooth" });
+  } else {
+    track.scrollBy({ left: dir * step, behavior: "smooth" });
+  }
 };
 
 function viewPublicNewsArticle() {
@@ -851,18 +895,25 @@ function viewPublicNewsArticle() {
         ` : ""}
 
         ${gallery.length > 1 ? `
-          <section style="margin-top:34px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.14)">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;gap:12px">
-              <div class="v10-col-label" style="margin:0">Photo Gallery · ${gallery.length} Shots</div>
-              <span style="font-size:12px;color:#a1a1aa">Tap any photo to view full size</span>
+          <section class="hc-news-carousel-sec">
+            <div class="hc-news-carousel-head">
+              <div>
+                <div class="v10-col-label" style="margin:0">Photo Reel · ${gallery.length} Shots</div>
+                <span style="font-size:12px;color:#a1a1aa">Swipe 4:5 frames or tap any photo to expand</span>
+              </div>
+              <div class="hc-news-carousel-arrows">
+                <button type="button" class="hc-car-btn" aria-label="Scroll left" onclick="scrollNewsCarousel(-1)">‹</button>
+                <button type="button" class="hc-car-btn" aria-label="Scroll right" onclick="scrollNewsCarousel(1)">›</button>
+              </div>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+            <div class="hc-ig-45-track" id="newsIgTrack">
               ${gallery.map((g, gi) => (gi === 0 && g.src === n.img) ? "" : `
-                <figure style="margin:0;cursor:pointer" onclick="openNewsGalleryLightbox('${slug}', ${gi})">
-                  <div style="aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:#141418">
-                    <img src="${g.src}" alt="${g.cap || n.title}" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:50% 14%;transition:transform 0.35s ease;display:block" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'" />
+                <figure class="hc-ig-45-card" onclick="openNewsGalleryLightbox('${slug}', ${gi})">
+                  <div class="hc-ig-45-frame">
+                    <img src="${g.src}" alt="${g.cap || n.title}" loading="lazy" />
+                    <span class="hc-ig-45-idx">${gi + 1}/${gallery.length}</span>
                   </div>
-                  ${g.cap ? `<figcaption style="font-size:12px;color:#a1a1aa;margin-top:6px;line-height:1.4">${g.cap}</figcaption>` : ""}
+                  ${g.cap ? `<figcaption class="hc-ig-45-cap">${g.cap}</figcaption>` : ""}
                 </figure>
               `).join("")}
             </div>
@@ -1218,8 +1269,8 @@ function viewPublicHistory() {
                     </div>
                     ${evPhotos.length ? `
                       <div class="v12-ev-photos">
-                        ${evPhotos.map(src => `
-                          <div class="v12-ev-photo" onclick="event.stopPropagation();showModal('<div class=\\'row-actions\\' style=\\'justify-content:space-between;margin-bottom:10px\\'><strong>${it.date} · ${it.cat}</strong><button class=\\'btn btn-sm\\' onclick=\\'closeModal()\\'>✕</button></div><img src=\\'${src}\\' style=\\'width:100%;max-height:72vh;object-fit:contain;border-radius:4px\\' />')">
+                        ${evPhotos.map((src, pi) => `
+                          <div class="v12-ev-photo" onclick="event.stopPropagation();openCleanLightbox(${JSON.stringify(evPhotos.map(s => ({ src: s, cap: it.date + ' · ' + it.cat }))).replace(/"/g, '&quot;')}, ${pi})">
                             <img src="${src}" alt="${it.cat}" loading="lazy" />
                           </div>
                         `).join("")}
@@ -1314,21 +1365,21 @@ function viewPublicTeam() {
   const tf = window._teamFilter || "All";
   const ts = window._teamSession || "2026-27";
   const coaches = [
-    { role: "Head Coach", group: "Coaches", name: "Fishball", img: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", focus: "Competition Routine · Coed Stunts · Safety Progression · High-Level Technique", bio: "Leads competition routine choreography, coed stunt progression, high-level technique, and Hong Kong championship preparation." },
-    { role: "Class Coach", group: "Coaches", name: "Charlotte", img: "media/2025_sai_kung_comp/saikung_2025_kick_full_toss.jpg", focus: "Beginner Fundamentals · Spotting · Stunt Technique · S&C · Routine", bio: "Leads beginner fundamentals, spotting, stunt technique, strength & conditioning programming, and routine readiness." },
-    { role: "Assistant Coach", group: "Coaches", name: "Justin", img: "media/2025_debut_comp/comp_2025_opening_uniform_bow.jpg", focus: "Athlete Conditioning · Drill Support · Stunt Technique & Progression · Coed Stunts", bio: "Supports athlete conditioning, drill execution, stunt technique progression, and coed stunt groups." }
+    { role: "Head Coach", group: "Coaches", name: "Fishball", img: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", bgImg: "media/2026_sai_kung_comp/saikung_2026_double_ext_hero.jpg", focus: "Competition Routine · Coed Stunts · Safety Progression · High-Level Technique", bio: "Leads competition routine choreography, coed stunt progression, high-level technique, and Hong Kong championship preparation." },
+    { role: "Class Coach", group: "Coaches", name: "Charlotte", img: "media/portraits/charlotte_portrait.jpg", bgImg: "media/portraits/charlotte_arabesque_stunt.jpg", focus: "Beginner Fundamentals · Spotting · Stunt Technique · S&C · Routine", bio: "Leads beginner fundamentals, spotting, stunt technique, strength & conditioning programming, and routine readiness." },
+    { role: "Assistant Coach", group: "Coaches", name: "Justin", img: "media/2025_debut_comp/comp_2025_opening_uniform_bow.jpg", bgImg: "media/2025_sai_kung_comp/saikung_2025_kick_full_toss.jpg", focus: "Athlete Conditioning · Drill Support · Stunt Technique & Progression · Coed Stunts", bio: "Supports athlete conditioning, drill execution, stunt technique progression, and coed stunt groups." }
   ];
   const exco = [
-    { role: "President (P)", group: "ExCo", name: "Karen", ig: "_karen__liu_", img: "media/2025_lucozade/lucozade_2025_karen_soc_tee.jpg", focus: "Strategy · External Partners · Society Governance", bio: "Chief executive representing HKU Cheerleading Society across HKU, CCSO, and external partners." },
-    { role: "Vice-President (VP)", group: "ExCo", name: "Shanice", ig: "shaniceksy", img: "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg", focus: "Internal Operations · Cross-Team Coordination · Events", bio: "Supports society leadership, internal operations, and cross-committee coordination." },
-    { role: "General Secretary (Gen Sec)", group: "ExCo", name: "Mikail", ig: "m5k62l", img: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg", focus: "CCSO Compliance · AGM/EGM · Training Logistics", bio: "Oversees governance, CCSO compliance, AGM/EGM records, and regular training logistics." },
-    { role: "Financial Secretary (Fin Sec)", group: "ExCo", name: "Jacky", ig: "jacky1u", img: "media/2025_regday/regday_2025_booth.jpg", focus: "Budgeting · Sponsorships · Transparent Audits", bio: "Manages society budgeting, fee receipts, LCSD reimbursements, and annual financial auditing." },
-    { role: "Publication Secretary (Pub Sec)", group: "ExCo", name: "Raymond", ig: "_w_h_y_0825_", img: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", focus: "Brand Identity · @hkucheerleading · Reels & Campaigns", bio: "Leads photography, Reels, design identity, and recruitment campaigns across @hkucheerleading." },
-    { role: "Team Coordinator (Team Co)", group: "ExCo", name: "Sophia", ig: "sk_tttccc._", img: "media/2026_sai_kung_comp/saikung_2026_pyramid_transition.jpg", focus: "Training Ops · Court Bookings · Squad Readiness", bio: "Coordinates LCSD courts, equipment, uniforms, and communication between coaches and athletes." },
-    { role: "Welfare Secretary (Wel Sec)", group: "ExCo", name: "Nat", ig: "christmas9876", img: "media/2025_oday/oday_2025_exco_beach.jpg", focus: "Member Welfare · Brand Giveaways · Squad Socials", bio: "Builds team culture, socials, O-Day experiences, and member welfare sponsorships." }
+    { role: "President (P)", group: "ExCo", name: "Karen", ig: "_karen__liu_", img: "media/2025_lucozade/lucozade_2025_karen_soc_tee.jpg", bgImg: "media/2026_teamhku_10th_eim/teamhku_10th_eim_03.jpg", focus: "Strategy · External Partners · Society Governance", bio: "Chief executive representing HKU Cheerleading Society across HKU, CCSO, and external partners." },
+    { role: "Vice-President (VP)", group: "ExCo", name: "Shanice", ig: "shaniceksy", img: "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg", bgImg: "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg", focus: "Internal Operations · Cross-Team Coordination · Events", bio: "Supports society leadership, internal operations, and cross-committee coordination." },
+    { role: "General Secretary (Gen Sec)", group: "ExCo", name: "Mikail", ig: "m5k62l", img: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg", bgImg: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg", focus: "CCSO Compliance · AGM/EGM · Training Logistics", bio: "Oversees governance, CCSO compliance, AGM/EGM records, and regular training logistics." },
+    { role: "Financial Secretary (Fin Sec)", group: "ExCo", name: "Jacky", ig: "jacky1u", img: "media/2025_regday/regday_2025_booth.jpg", bgImg: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", focus: "Budgeting · Sponsorships · Transparent Audits", bio: "Manages society budgeting, fee receipts, LCSD reimbursements, and annual financial auditing." },
+    { role: "Publication Secretary (Pub Sec)", group: "ExCo", name: "Raymond", ig: "_w_h_y_0825_", img: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", bgImg: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", focus: "Brand Identity · @hkucheerleading · Reels & Campaigns", bio: "Leads photography, Reels, design identity, and recruitment campaigns across @hkucheerleading." },
+    { role: "Team Coordinator (Team Co)", group: "ExCo", name: "Sophia", ig: "sk_tttccc._", img: "media/portraits/sophia_cupie_stunt.jpg", bgImg: "media/portraits/sophia_cupie_stunt.jpg", focus: "Training Ops · Court Bookings · Squad Readiness", bio: "Coordinates LCSD courts, equipment, uniforms, and communication between coaches and athletes." },
+    { role: "Welfare Secretary (Wel Sec)", group: "ExCo", name: "Nat", ig: "christmas9876", img: "media/2025_oday/oday_2025_exco_beach.jpg", bgImg: "media/2025_oday/oday_2025_exco_beach.jpg", focus: "Member Welfare · Brand Giveaways · Squad Socials", bio: "Builds team culture, socials, O-Day experiences, and member welfare sponsorships." }
   ];
   const advisors = [
-    { role: "Internal Advisor", group: "Advisor", name: "Charlotte", img: "media/2024_commercial_radio/radio_2024_gin_lee_full.jpg", focus: "ExCo Operations · Governance Continuity · Alumni Bridge", bio: "Past ExCo alumni advisor supporting smooth session handovers, society governance, and operational continuity." }
+    { role: "Internal Advisor", group: "Advisor", name: "Charlotte", img: "media/portraits/charlotte_portrait.jpg", bgImg: "media/2026_sai_kung_comp/saikung_2026_lib_stunt.jpg", focus: "ExCo Operations · Governance Continuity · Alumni Bridge", bio: "Past ExCo alumni advisor supporting smooth session handovers, society governance, and operational continuity." }
   ];
   const pastSessions = {
     "2025-26": { title: "Session 2025–26 Executive Committee & Captain", note: "Led HKU Cheer to our 2026 HK Cheerleading Championships 🥉 Bronze (Big Group) & Sai Kung 🥈 Silver podiums, Pocari Sweat & Lucozade brand collabs, and expanded the 2-track Class & Team structure.", roles: ["President (P): Char", "General Secretary: Stephen", "Financial Secretary: Shanice", "Publication Secretary: Karen", "Team Coordinator: Sophia", "Welfare Secretary: Nat", "Team Captain: Arthur"] },
@@ -1339,16 +1390,17 @@ function viewPublicTeam() {
     <div class="team-card v4-flip-card v4-reveal" onmousemove="handleTeamCardMove(event, this)" onmouseleave="handleTeamCardLeave(this)" onclick="this.classList.toggle('is-flipped')">
       <div class="v4-flip-inner">
         <div class="v4-flip-front">
-          <img src="${c.img}" alt="${c.name}" />
+          <img src="${c.img}" alt="${c.name}" style="object-position:50% 18%" />
           <span class="v10-corner-peel" aria-hidden="true"></span>
         </div>
         <div class="v4-flip-back">
-          <div>
+          ${c.bgImg ? `<img class="v28-back-bg" src="${c.bgImg}" alt="" aria-hidden="true" />` : ""}
+          <div style="position:relative;z-index:2">
             <div class="team-card-role" style="color:#b91c1c">${c.role}</div>
             <h3 style="color:#141416;font-size:20px;margin:4px 0 10px">${c.name}</h3>
-            <p style="color:#44403c;font-size:13.5px;line-height:1.6;margin:0">${c.bio}</p>
+            <p style="color:#292524;font-size:13.5px;line-height:1.6;margin:0;font-weight:500">${c.bio}</p>
           </div>
-          <div style="border-top:1px solid #ddd6c7;padding-top:10px">
+          <div style="position:relative;z-index:2;border-top:1px solid rgba(168,162,158,0.45);padding-top:10px">
             <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#b91c1c;margin-bottom:3px">Core Focus</div>
             <div style="font-size:12px;color:#141416;font-weight:600">${c.focus}</div>
             ${c.group === "ExCo" && c.ig ? `<a href="https://www.instagram.com/${c.ig}/" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:#b91c1c;text-decoration:none">@${c.ig} ↗</a>` : ""}
