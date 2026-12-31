@@ -731,16 +731,15 @@ function viewPublicHome() {
         </div>
       </section>
 
-      <section style="margin-top:56px;padding:34px 28px;border-top:1px solid rgba(255,255,255,0.12);border-bottom:1px solid rgba(255,255,255,0.12);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;align-items:center">
+      <section style="margin-top:48px;padding:24px 0;border-top:1px solid rgba(255,255,255,0.10);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px">
         <div>
-          <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#fca5a5;margin-bottom:8px">For Brands, Media &amp; HKU Events</div>
-          <h2 style="margin:0 0 10px;font-size:clamp(22px,3vw,30px);color:#fff;letter-spacing:-0.01em">Looking to collaborate or book a live stunt showcase?</h2>
-          <p style="margin:0;font-size:14px;line-height:1.65;color:#a1a1aa">Trusted by Commercial Radio (商台 903) × Gin Lee, TeamHKU 10th Anniversary EIM, CEDARS × Starbucks, Pocari Sweat HK, and Lucozade HK.</p>
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#a1a1aa;margin-bottom:4px">Showcases &amp; Collaborations</div>
+          <p style="margin:0;font-size:14px;color:#d4d4d8">Open to HKU campus events, media features, and brand collaborations.</p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start">
-          <button class="btn btn-primary" style="border-radius:4px;padding:12px 22px" onclick="trackSiteEvent('cta','bottom_partner_collab');setTab('public_partners')">Partner &amp; Collab With Us →</button>
-          <button class="btn btn-dark" style="border-radius:4px;padding:12px 18px;border:1px solid rgba(255,255,255,0.25)" onclick="trackSiteEvent('cta','bottom_history');setTab('public_history')">History &amp; Awards</button>
-          <button class="btn btn-dark" style="border-radius:4px;padding:12px 18px;border:1px solid rgba(255,255,255,0.25)" onclick="trackSiteEvent('cta','bottom_team');setTab('public_team')">Our Team</button>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;font-weight:600">
+          <a href="/partners/" onclick="trackSiteEvent('cta','bottom_partner_collab');setTab('public_partners');return false" style="color:#f4f4f6;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.32);padding-bottom:2px">Partners &amp; Showcases →</a>
+          <a href="/history/" onclick="trackSiteEvent('cta','bottom_history');setTab('public_history');return false" style="color:#a1a1aa;text-decoration:none">Our History →</a>
+          <a href="/team/" onclick="trackSiteEvent('cta','bottom_team');setTab('public_team');return false" style="color:#a1a1aa;text-decoration:none">Our Team →</a>
         </div>
       </section>
     </div>

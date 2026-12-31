@@ -28,7 +28,7 @@
   - [ ] **CCSO Working Docs:** Link `/crm/ccso/` to 1 shared `ExCo Governance` Google Drive folder for 1-step annual handover.
   - [ ] **Security & PDPO Audit:** Verify `403 Forbidden` on all `/api/crm/*` routes for non-ExCo, verify Tier 0 Chatbot guardrails, and test `Transfer President / Revoke Old ExCo` handover flow.
   - [ ] **Uniform Measurements (Phase 2 D1 Persistence):** CRM UI & CSV export are built (`/crm/people/` Edit modal + `/crm/locker/` CSV export); wire `uniform_measurements` columns to D1 + add optional direct member-submission link (`/hub/measurements/`) when an order window opens.
-  - [ ] **Future Backlog:** PWA install banner (`manifest.json`), S&C / Rugby 7s coaching plans & homework tracker.
+  - [ ] **Future Backlog:** PWA install banner (`manifest.json`), S&C / Rugby 7s coaching plans & homework tracker, and **Seasonal Homepage Mode Toggle (`Intake Mode` vs `Off-Season Partners/Showcase Mode`)** — keeps Student Recruitment #1 during intake windows (Aug–Sep, Dec–Jan, Apr–Jul) and promotes Partners & Showcases higher on Home during off-recruitment months (Oct–Nov, Feb–Mar).
 
 ---
 
