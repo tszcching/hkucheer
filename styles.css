@@ -2086,7 +2086,8 @@ body:not(.is-public):not(.is-hub) .card {
 /* 6. Subtle Scroll Cue on Home Hero (Fades Out Once Scrolled) */
 .hc-scroll-cue {
   position: absolute;
-  right: 24px;
+  left: 50%;
+  transform: translateX(-50%);
   bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   z-index: 4;
   display: inline-flex;
@@ -2103,7 +2104,7 @@ body:not(.is-public):not(.is-hub) .card {
 }
 .hc-hero-stage.is-revealed .hc-scroll-cue {
   opacity: 0;
-  transform: translateY(8px);
+  transform: translate(-50%, 8px);
 }
 
 /* 7. Accessibility: Respect Reduced Motion Preference */

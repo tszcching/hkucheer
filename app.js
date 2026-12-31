@@ -25,7 +25,7 @@ const DEMO_ACCOUNTS = [
   { role: "coach", user: "fishball", pass: "COACH01", name: "Coach Fishball", tag: "Coach", desc: "30s Attendance (no CCSO), Stunt Board & Coach Roster" },
   { role: "exco", user: "chris", pass: "3035880002", name: "Chris Wong (ExCo)", tag: "ExCo", desc: "Dashboard, DDL, Bookings, Attendance, CCSO, Locker & News (no Finance)" },
   { role: "fin", user: "jacky", pass: "3035880003", name: "Jacky (Fin Sec)", tag: "Fin Sec", desc: "Payments, Visual Proof Review, +5% LCSD Reimbursements & Coach Payouts (no Roles edit)" },
-  { role: "president", user: "liu", pass: "3036072346", name: "Liu Long Kiu (P)", tag: "President", desc: "Full ExCo Ops, Roles & Access management, Finance oversight & Dual-Control 2nd Check" },
+  { role: "president", user: "karen", pass: "3035990010", name: "Karen (P · Demo)", tag: "President", desc: "Full ExCo Ops, Roles & Access management, Finance oversight & Dual-Control 2nd Check" },
   { role: "admin", user: "admin", pass: "ADMIN01", name: "Admin (Webmaster)", tag: "Admin", desc: "All access across every tab: Governance, Finance, Roles, Coach Roster & Dev" }
 ];
 
@@ -645,7 +645,7 @@ function viewPublicHome() {
 
       <div class="hc-checker">
         <div class="hc-checker-row">
-          <div class="hc-checker-img"><img src="media/2025_regday/regday_2025_booth.jpg" alt="HKU Cheer Beginner Class &amp; Recruitment" /></div>
+          <div class="hc-checker-img"><img src="media/2025_regday/regday_2025_booth.jpg" alt="HKU Cheer Beginner Class &amp; Recruitment" style="object-position:50% 16%" /></div>
           <div class="hc-checker-card">
             <div class="hc-checker-tag"><span>01</span> CLASS</div>
             <h3>Everyone starts here.</h3>
@@ -857,10 +857,10 @@ function viewPublicNewsArticle() {
               <span style="font-size:12px;color:#a1a1aa">Tap any photo to view full size</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
-              ${gallery.map((g, gi) => `
-                <figure style="margin:0;cursor:pointer;group" onclick="openNewsGalleryLightbox('${slug}', ${gi})">
+              ${gallery.map((g, gi) => (gi === 0 && g.src === n.img) ? "" : `
+                <figure style="margin:0;cursor:pointer" onclick="openNewsGalleryLightbox('${slug}', ${gi})">
                   <div style="aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:#141418">
-                    <img src="${g.src}" alt="${g.cap || n.title}" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:50% 24%;transition:transform 0.35s ease;display:block" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'" />
+                    <img src="${g.src}" alt="${g.cap || n.title}" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:50% 14%;transition:transform 0.35s ease;display:block" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'" />
                   </div>
                   ${g.cap ? `<figcaption style="font-size:12px;color:#a1a1aa;margin-top:6px;line-height:1.4">${g.cap}</figcaption>` : ""}
                 </figure>
@@ -946,7 +946,7 @@ function viewPublicNews() {
           <a href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener">View Instagram</a>
         </div>
         <div class="v10-ig-grid">
-          ${state.db.igPosts.map(p => `
+          ${state.db.igPosts.slice(0, 4).map(p => `
             <a href="${p.url}" target="_blank" rel="noopener" class="v10-ig-tile">
               <div class="v10-ig-photo"><img src="${p.img}" alt="${p.tag}" /></div>
               <div class="v10-ig-date">${p.date}</div>
@@ -1260,24 +1260,25 @@ function evPillClass(type) {
 }
 
 window.openHistoryEventStory = (yearStr, itemIdx) => {
-  const y = (state.db.history || []).find(x => String(x.year) === String(yearStr));
+  const y = (state.db.historyMilestones || []).find(x => String(x.year) === String(yearStr));
   if (!y || !y.items[itemIdx]) return;
   const it = y.items[itemIdx];
   const txt = (it.text || "").toLowerCase();
   const newsList = state.db.publicNews || [];
   const newsMatch = newsList.find(n => {
     const t = (n.title + " " + n.body).toLowerCase();
-    return (txt.includes("sai kung") && t.includes("sai kung")) ||
+    return (txt.includes("2026 sai kung") && t.includes("2026 sai kung")) ||
       (txt.includes("gin lee") && t.includes("gin lee")) ||
       (txt.includes("debut") && t.includes("debut")) ||
       (txt.includes("10th") && t.includes("10th")) ||
+      (txt.includes("o-day '26") && t.includes("orientation")) ||
       (txt.includes("winter") && t.includes("winter"));
   });
   if (newsMatch) {
     openNewsArticleModal(newsMatch.slug);
     return;
   }
-  const yPhoto = (state.db.mediaLibrary || []).find(m => String(m.year) === String(yearStr) && m.type === "photo" && m.category !== "archive");
+  const yPhoto = (it.photos && it.photos[0]) ? { src: it.photos[0] } : (state.db.mediaLibrary || []).find(m => String(m.year) === String(yearStr) && m.type === "photo" && m.category !== "archive");
   showModal(`
     <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
       <span class="pill pill-red">${it.cat} · ${it.date}</span>
@@ -1330,9 +1331,9 @@ function viewPublicTeam() {
     { role: "Internal Advisor", group: "Advisor", name: "Charlotte", img: "media/2024_commercial_radio/radio_2024_gin_lee_full.jpg", focus: "ExCo Operations · Governance Continuity · Alumni Bridge", bio: "Past ExCo alumni advisor supporting smooth session handovers, society governance, and operational continuity." }
   ];
   const pastSessions = {
-    "2025-26": { title: "Session 2025–26 Executive Committee", note: "Led HKU Cheer to our 2026 HK Cheerleading Championships 🥉 Bronze & Sai Kung 🥈 Silver podiums, Pocari Sweat & Lucozade brand collabs, and expanded the 2-track Class & Team structure.", roles: ["President (P)", "Vice-President (VP)", "General Secretary", "Financial Secretary", "Publication Secretary", "Team Coordinator", "Welfare Secretary"] },
-    "2024-25": { title: "Session 2024–25 Executive Committee", note: "Delivered HKU Cheer's 2025 Debut Competition (2× 🥈 Silver), Commercial Radio × Gin Lee stage showcase, Merrier Together (CEDARS × Starbucks), and Guangzhou Summer Overseas Camp.", roles: ["President (P)", "Vice-President (VP)", "General Secretary", "Financial Secretary", "Publication Secretary", "Team Coordinator", "Welfare Secretary"] },
-    "2023-24": { title: "Founding Committee (Session 2023–24 · Gen 0)", note: "Founded HKU Cheerleading Society in April 2023 and achieved official recognition on 7 September 2023 — building HKU's competitive coed cheerleading culture from scratch.", roles: ["Founding President", "Founding Executive Committee (Gen 0)"] }
+    "2025-26": { title: "Session 2025–26 Executive Committee", note: "Led HKU Cheer to our 2026 HK Cheerleading Championships 🥉 Bronze (Big Group) & Sai Kung 🥈 Silver podiums, Pocari Sweat & Lucozade brand collabs, and expanded the 2-track Class & Team structure.", roles: ["President (P): Char", "General Secretary: Stephen", "Financial Secretary: Shanice", "Publication Secretary: Karen", "Team Coordinator: Sophia", "Welfare Secretary: Nat"] },
+    "2024-25": { title: "Session 2024–25 Executive Committee", note: "Delivered HKU Cheer's 2025 Debut Championship (2× 🥈 Silver) & Sai Kung 4th Place, Commercial Radio × Gin Lee stage showcase, Merrier Together (CEDARS × Starbucks), and Guangzhou Summer Overseas Camp.", roles: ["President (P): Char", "Vice-President (VP): Henri", "General Secretary: Jefferson", "Financial Secretary: Iris", "Publication Secretary: Justin", "Team Coordinator: Masami"] },
+    "2023-24": { title: "Founding Committee (Session 2023–24 · Gen 0)", note: "Founded HKU Cheerleading Society in April 2023 and achieved official recognition on 7 September 2023 — building HKU's competitive coed cheerleading culture from scratch.", roles: ["Founding President (P): Char", "Founding Vice-President (VP): Henri", "Founding Financial Secretary (Fin Sec): Iris"] }
   };
   const renderFlipCard = (c) => `
     <div class="team-card v4-flip-card v4-reveal" onmousemove="handleTeamCardMove(event, this)" onmouseleave="handleTeamCardLeave(this)" onclick="this.classList.toggle('is-flipped')">
@@ -1468,7 +1469,7 @@ function viewPublicPartners() {
         </div>
         <div class="row-actions" style="gap:8px;flex-wrap:wrap">
           <a class="btn btn-sm v10-ink-btn" href="https://wa.me/85251854122?text=Hi%20HKU%20Cheer%20Partnership%20Team%2C%20we%27re%20inquiring%20from%20hkucheer.com%20about%20a%20showcase%20or%20brand%20collaboration!" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp Partnership Team</a>
-          <a class="btn btn-primary btn-sm" href="#partnerQuoteCard" onclick="document.getElementById('partnerQuoteCard')?.scrollIntoView({behavior:'smooth'});return false" style="text-decoration:none">Request a Quote</a>
+          <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('partnerQuoteCard')?.scrollIntoView({behavior:'smooth'})">Request a Quote</button>
         </div>
       </header>
 
@@ -1726,7 +1727,7 @@ function viewLogin() {
       <div class="card">
         <h2>Simple Teammate &amp; Ops Login</h2>
         <p class="muted">1-tap <strong>Google Sign-In</strong> (recommended — works after graduation) or username login.</p>
-        <div id="gBtnLogin" data-gmode="login" style="margin:12px 0;min-height:44px;display:flex;justify-content:center">
+        <div id="gBtnLogin" data-gmode="login" style="margin:12px 0;min-height:44px;display:flex;justify-content:center;color-scheme:light;background:#ffffff;border-radius:6px;padding:2px">
           <button type="button" class="btn" style="width:100%;justify-content:center;display:flex;align-items:center;gap:10px;background:#ffffff;color:#111116;border:1px solid #d4d4d8;padding:11px 14px;font-weight:700" onclick="triggerGoogleSignIn('login')">
             <span style="font-weight:900;color:#4285F4;font-size:16px">G</span> Continue with Google (1-Tap)
           </button>
@@ -2045,7 +2046,7 @@ function viewPublicSignup() {
       <span class="pill pill-red">Step 1 of 3 · Basic Registration</span>
       <h2 style="margin-top:8px">Join HKU Cheerleading Society</h2>
       <p class="muted">Sign in with Google to auto-fill your name &amp; email (captured immediately so we can reach out), then fill only the missing HKU details.</p>
-      <div id="gBtnSignup" data-gmode="signup" style="margin:12px 0;min-height:44px;display:flex;justify-content:center">
+      <div id="gBtnSignup" data-gmode="signup" style="margin:12px 0;min-height:44px;display:flex;justify-content:center;color-scheme:light;background:#ffffff;border-radius:6px;padding:2px">
         <button type="button" class="btn" style="width:100%;justify-content:center;display:flex;align-items:center;gap:10px;background:#ffffff;color:#111116;border:1px solid #d4d4d8;padding:11px 14px;font-weight:700" onclick="triggerGoogleSignIn('signup')">
           <span style="font-weight:900;color:#4285F4;font-size:16px">G</span> Continue with Google (Auto-fill Name &amp; Email)
         </button>
