@@ -526,7 +526,8 @@
           { id: "s4_1", text: "Upload Superpass Dinner 2025 photo (TeamHKU 10th Anniversary EIM ✓ 14 photos imported & wired!)", done: false },
           { id: "s4_2", text: "Edit saikung_2026_lib_stunt.jpg — lift bent Lib knee (white sleeve) cleanly horizontal (90°)", done: false },
           { id: "s4_3", text: "Store 3-Shot Photo Set for EVERY item (1. Product Flat-Lay · 2. Detail/Zoom-In · 3. On Teammate) across Sticker Pack, Tee, Shorts, Tank, Skirt, Bow, Uniform, Shoes & Tape", done: false },
-          { id: "s4_4", text: "Re-upload high-res 2024 GZ Training Camp (training_camp.jpg), 2024 RegDay Booth (booth.jpg), Gin Lee Team & 2025 Comp Team", done: false }
+          { id: "s4_4", text: "Re-upload high-res 2024 GZ Training Camp (training_camp.jpg), 2024 RegDay Booth (booth.jpg), Gin Lee Team & 2025 Comp Team", done: false },
+          { id: "s4_5", text: "Shoot/collect clean individual portraits for all 7 ExCo (Karen, Shanice, Mikail, Jacky, Raymond, Sophia, Nat) + 3 Coaches (Fishball, Charlotte, Justin) + Internal Advisor", done: false }
         ]
       },
       {
@@ -534,9 +535,9 @@
         title: "Fact-Check History (2023–2026) + Dedicated News Post per Milestone + Clean IG Highlights",
         desc: "Ensure zero factual clashes between /history/ and Instagram, and give every History milestone its own /news/<slug>/ recap page.",
         subtasks: [
-          { id: "s5_1", text: "Run quick /grill-me fact check on 2023–2024 History entries", done: false },
-          { id: "s5_2", text: "Run quick /grill-me fact check on 2025–2026 History entries", done: false },
-          { id: "s5_3", text: "Create a dedicated /news/<slug>/ recap article for EVERY History milestone (so every Story ↗ link opens its own full page with photos)", done: false },
+          { id: "s5_1", text: "Run /grill-me fact check on 2023–2024 History entries (✓ Done in v22: Option A 6-category split + Sep 7 2023 Official Recognition + Past ExCo names)", done: true },
+          { id: "s5_2", text: "Run /grill-me fact check on 2025–2026 History entries (✓ Done in v22: Exact 4 Comps / 5 Trophies — 2025 Champs 2nd Big+Small, 2025 Sai Kung 4th, 2026 Champs 3rd, 2026 Sai Kung 2nd)", done: true },
+          { id: "s5_3", text: "Create dedicated /news/<slug>/ recap articles for remaining History milestones (6 live now w/ full photo galleries & Lightbox in v20; add remaining ones like 2025 Sai Kung, 2026 HK Champs, GZ Camp, Merrier Together)", done: false },
           { id: "s5_4", text: "Clean up stale IG 'info💭' highlight (old 2023–25 O-Day prices/dates) & 'collab' (2024 only)", done: false }
         ]
       },
@@ -545,10 +546,10 @@
         title: "Create Free Google Cloud OAuth Client ID (Pre-Launch Google Sign-In)",
         desc: "FREE standard Google Cloud Project (NO paid Workspace Org needed!) for 1-tap Continue with Google.",
         subtasks: [
-          { id: "s6_1", text: "Create free project 'hkucheer-auth' in console.cloud.google.com", done: false },
-          { id: "s6_2", text: "Configure OAuth Consent Screen: External audience, scopes = openid, email, profile ONLY", done: false },
-          { id: "s6_3", text: "Create OAuth 2.0 Web Client ID & add redirect URI (https://hkucheer.com/api/auth/google/callback)", done: false },
-          { id: "s6_4", text: "Store GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in Cloudflare Workers Secrets", done: false }
+          { id: "s6_1", text: "Create free project 'hkucheer-auth-519407' under hkucheer@gmail.com in console.cloud.google.com", done: true },
+          { id: "s6_2", text: "Configure Branding (/privacy/ HK PDPO page live!) & Publish App on Audience (External, openid/email/profile)", done: true },
+          { id: "s6_3", text: "Create OAuth 2.0 Web Client ID & wire live Continue with Google on /login/ & /join/ (✓ Live in v18–v23!)", done: true },
+          { id: "s6_4", text: "Store GOOGLE_CLIENT_ID (and server-side secret if needed) in Cloudflare Workers Secrets when D1 backend is deployed", done: false }
         ]
       },
       {
@@ -557,18 +558,18 @@
         desc: "Go live with Public Website + real Google Sign-In email capture & Partner quote capture.",
         subtasks: [
           { id: "s7_1", text: "Connect custom domain hkucheer.com in Cloudflare Pages/Workers DNS", done: false },
-          { id: "s7_2", text: "Wire Google Sign-In & /join/ Step 1 to live Cloudflare D1 leads table (zero lost leads)", done: false },
-          { id: "s7_3", text: "Wire /partners/ quote form to live D1 + email/WhatsApp alert", done: false },
-          { id: "s7_4", text: "Final iPhone + Desktop smoke test → Share hkucheer.com in IG bio!", done: false }
+          { id: "s7_2", text: "Wire Google Sign-In & /join/ Step 1 to live Cloudflare D1 EID leads table (zero lost leads)", done: false },
+          { id: "s7_3", text: "Wire /partners/ quote form to live D1 PID table + email/WhatsApp alert", done: false },
+          { id: "s7_4", text: "Remove Prototype Banner & hide Demo Accounts on main → Final iPhone + Desktop smoke test → Share hkucheer.com in IG bio!", done: false }
         ]
       },
       {
         id: "s8", num: 8, day: "Day 5 · Agent Build", phase: "phase2", owner: "Agent", needsCharlotte: false,
-        title: "Build Phase 2 Backend: Cloudflare D1 + Private R2 + Workers RBAC",
+        title: "Build Phase 2 Backend: Cloudflare D1 (5-ID Schema) + Private R2 + Workers RBAC",
         desc: "Replace demo fake_data.js with real secured Cloudflare D1 SQL & Private R2 storage.",
         subtasks: [
-          { id: "s8_1", text: "Create 9 D1 tables (people, uniform_measurements, crm_funnel, sensing, attendance, official_ledger, internal_ops_ledger, qa_knowledge, audit_log)", done: false },
-          { id: "s8_2", text: "Create Private R2 bucket (no public access) + 60-second signed URL endpoint for proofs/waivers/headshots", done: false },
+          { id: "s8_1", text: "Create D1 5-ID Schema (EID Enquiries · TID Teammates/Alumni/Coaches · AID Google Accounts · SID optional HKU UID · PID Partners) + uniform_measurements, sensing, attendance, official_ledger, internal_ops_ledger, qa_knowledge, audit_log", done: false },
+          { id: "s8_2", text: "Create Private R2 bucket (no public access) + 60-second signed URL endpoint for proofs/waivers/headshots + Under-18 Guardian PDF hard mat-safety alert", done: false },
           { id: "s8_3", text: "Implement signed HttpOnly session cookies + server-side RBAC (403 on unauthorized /api/crm/*)", done: false },
           { id: "s8_4", text: "Add 6-digit Email OTP fallback for non-Gmail users", done: false },
           { id: "s8_5", text: "Strict 2-Stage Payment & Official Emails (Resend/Cloudflare Email): Upload triggers AI pre-check + 'Upload Received' email ONLY; ONLY Fin Sec/P 1-tap approval triggers Verified Paid, auto-confirmed registration, unlocked LCSD venues & Official Receipt Email (RCPT-XXXX)", done: false },
