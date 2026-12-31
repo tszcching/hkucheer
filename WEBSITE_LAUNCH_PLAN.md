@@ -76,5 +76,6 @@
 - **Existing Member Launch Claim Email (`TID` ↔ `AID` Linking):** When Phase 2 launches with real D1 data, send every current active teammate (`T001`–`T0xx`) a 1-tap **"Activate Your HKU Cheer Account"** email with a signed claim link → they tap **Continue with Google** → automatically links their Google `AID` (even personal Gmail!) to their existing `TID` with zero duplicate profiles.
 - **Separate Staging Environment (Flagged right before real-data launch):** Keep all work in `main` for now. Right before publishing with real member data, branch `staging` (`staging.hkucheer.com` + separate `staging` D1/R2) protected by **Cloudflare Zero Trust Access** (free up to 50 users — hard login gate before any HTML/JS loads so outsiders can never see staging or internal ops).
 
-### E. Real 2026–27 ExCo Roster (Pending Role Mapping + IG Handles)
-- Karen · Shanice · Mikail · Jacky · Raymond · Sophia · Nat
+### E. Real 2026–27 ExCo Roster & Seasonal Captains
+- **2026–27 ExCo:** P: Karen (`@_karen__liu_`) · VP: Shanice (`@shaniceksy`) · Gen Sec: Mikail (`@m5k62l`) · Fin Sec: Jacky (`@jacky1u`) · Pub Sec: Raymond (`@_w_h_y_0825_`) · Team Co: Sophia (`@sk_tttccc._`) · Wel Sec: Nat (`@christmas9876`)
+- **Seasonal Team Captains (Portraits Flagged):** 2023–24 Henri · 2024–25 Justin · 2025–26 Arthur · 2026–27 TBA
