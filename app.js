@@ -487,7 +487,7 @@ function renderChrome() {
 function render() {
   const isPublicPage = state.tab.startsWith("public_") || state.tab === "login";
   const isHubPage = state.tab.startsWith("member_");
-  const isLightPubPage = ["public_news", "public_store", "public_partners"].includes(state.tab);
+  const isLightPubPage = ["public_news", "public_news_article", "public_store", "public_partners"].includes(state.tab);
   document.body.classList.toggle("is-public", isPublicPage);
   document.body.classList.toggle("is-light-pub", isLightPubPage);
   document.body.classList.toggle("is-hub", isHubPage);
@@ -497,6 +497,7 @@ function render() {
   const views = {
     public_home: viewPublicHome,
     public_news: viewPublicNews,
+    public_news_article: viewPublicNewsArticle,
     public_store: viewPublicStore,
     public_history: viewPublicHistory,
     public_team: viewPublicTeam,
@@ -698,27 +699,75 @@ window.openStoryModal = (idx) => {
 };
 
 window._newsFilter = "All";
-window.openNewsArticleModal = (idx) => {
-  const imgs = ["media/2025_regday/regday_2025_booth.jpg", "media/2026_sai_kung_comp/saikung_2026_lib_stunt.jpg", "media/2024_commercial_radio/radio_2024_small_group_toss.jpg", "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg"];
-  const n = state.db.publicNews[idx];
+window.openNewsArticleModal = (idxOrSlug) => {
+  const list = state.db.publicNews || [];
+  const n = typeof idxOrSlug === "number"
+    ? list[idxOrSlug]
+    : list.find(x => x.slug === idxOrSlug || x.id === idxOrSlug);
   if (!n) return;
-  showModal(`
-    <div class="row-actions" style="justify-content:space-between;margin-bottom:10px">
-      <span class="pill pill-red">${n.tag} · ${n.date}</span>
-      <button class="btn btn-sm" onclick="closeModal()">✕</button>
-    </div>
-    <img src="${imgs[idx] || imgs[0]}" alt="${n.title}" style="width:100%;max-height:260px;object-fit:cover;border-radius:6px;margin-bottom:14px" />
-    <h2 style="margin:0 0 10px;line-height:1.15">${n.title}</h2>
-    <p style="font-size:14.5px;line-height:1.7;margin:0 0 16px">${n.body}</p>
-    <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
-      <button class="btn btn-primary btn-sm" onclick="closeModal();setTab('public_signup')">Join HKU Cheer</button>
-      <a class="btn btn-sm" href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener" style="text-decoration:none">See More on IG ↗</a>
-    </div>
-  `);
+  const slug = n.slug || n.id.toLowerCase();
+  state.newsSlug = slug;
+  state.tab = "public_news_article";
+  const path = `/news/${slug}/`;
+  if (history.pushState && location.pathname !== path) {
+    history.pushState({ tab: "public_news_article", newsSlug: slug }, "", path);
+  }
+  document.title = `${n.title} | HKU Cheer News`;
+  window.scrollTo({ top: 0, behavior: "instant" });
+  render();
 };
 
+function viewPublicNewsArticle() {
+  const list = state.db.publicNews || [];
+  const n = list.find(x => x.slug === state.newsSlug) || list[0];
+  if (!n) return viewPublicNews();
+  const others = list.filter(x => x.id !== n.id).slice(0, 3);
+  const paras = n.paragraphs && n.paragraphs.length ? n.paragraphs : [n.body];
+  const shareUrl = `${location.origin}/news/${n.slug || n.id.toLowerCase()}/`;
+  return `
+    <div class="v10-paper-wrap" style="max-width:860px">
+      <div class="row-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.12);margin-bottom:28px">
+        <button class="btn btn-sm v10-ink-btn" onclick="setTab('public_news')">← All News</button>
+        <div class="row-actions" style="gap:8px">
+          <button class="btn btn-sm v10-ink-btn" onclick="navigator.clipboard?.writeText('${shareUrl}');toast('Copied link: ${shareUrl}')">Copy Article Link</button>
+          <a class="btn btn-sm v10-ink-btn" href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener" style="text-decoration:none">@hkucheerleading ↗</a>
+        </div>
+      </div>
+
+      <article>
+        <div class="v10-story-meta">${n.tag} &nbsp;/&nbsp; ${n.date}${n.readTime ? ` &nbsp;/&nbsp; ${n.readTime}` : ""}</div>
+        <h1 class="v10-lead-headline" style="font-size:clamp(30px,4.4vw,48px);margin-bottom:22px">${n.title}</h1>
+        <div class="v10-lead-photo" style="aspect-ratio:16/9;margin-bottom:28px">
+          <img src="${n.img || 'media/2025_regday/regday_2025_booth.jpg'}" alt="${n.title}" />
+        </div>
+        <div style="max-width:66ch;font-size:16px;line-height:1.82;color:#d4d4d8">
+          ${paras.map(p => `<p style="margin:0 0 18px">${p}</p>`).join("")}
+        </div>
+        <div class="row-actions" style="gap:10px;margin-top:28px;padding-top:22px;border-top:1px solid rgba(255,255,255,0.12)">
+          <button class="btn btn-primary btn-sm" onclick="setTab('public_signup')">Join HKU Cheer</button>
+          <button class="btn btn-sm v10-ink-btn" onclick="setTab('public_history')">Explore Our History</button>
+        </div>
+      </article>
+
+      ${others.length ? `
+        <section style="margin-top:52px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.18)">
+          <div class="v10-col-label">More Dispatches</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px">
+            ${others.map(o => `
+              <article class="v10-index-item" style="border-bottom:none;padding:0" onclick="openNewsArticleModal('${o.slug}')">
+                <div class="v10-story-meta">${o.date} &nbsp;/&nbsp; ${o.tag}</div>
+                <h3 class="v10-index-title" style="font-size:17px">${o.title}</h3>
+                <p class="v10-index-excerpt">${o.body}</p>
+              </article>
+            `).join("")}
+          </div>
+        </section>
+      ` : ""}
+    </div>
+  `;
+}
+
 function viewPublicNews() {
-  const imgs = ["media/2025_regday/regday_2025_booth.jpg", "media/2026_sai_kung_comp/saikung_2026_lib_stunt.jpg", "media/2024_commercial_radio/radio_2024_small_group_toss.jpg", "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg"];
   const tags = ["All", ...Array.from(new Set(state.db.publicNews.map(n => n.tag)))];
   const f = window._newsFilter || "All";
   const list = state.db.publicNews.map((n, idx) => ({ ...n, origIdx: idx })).filter(n => f === "All" || n.tag === f);
@@ -739,15 +788,15 @@ function viewPublicNews() {
 
       ${lead ? `
         <section class="v10-frontpage">
-          <article class="v10-lead-story" onclick="openNewsArticleModal(${lead.origIdx})">
+          <article class="v10-lead-story" onclick="openNewsArticleModal('${lead.slug || lead.origIdx}')">
             <div class="v10-lead-photo">
-              <img src="${imgs[lead.origIdx] || imgs[0]}" alt="${lead.title}" />
+              <img src="${lead.img || 'media/2025_regday/regday_2025_booth.jpg'}" alt="${lead.title}" />
             </div>
             <div class="v10-story-meta">${lead.tag} &nbsp;/&nbsp; ${lead.date}</div>
             <h2 class="v10-lead-headline">${lead.title}</h2>
             <p class="v10-lead-deck">${lead.body}</p>
             <div class="row-actions" style="gap:10px;margin-top:16px">
-              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openNewsArticleModal(${lead.origIdx})">Read full story</button>
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openNewsArticleModal('${lead.slug || lead.origIdx}')">Read full story</button>
               <button class="btn btn-sm v10-ink-btn" onclick="event.stopPropagation();setTab('public_signup')">Join HKU Cheer</button>
             </div>
           </article>
@@ -755,7 +804,7 @@ function viewPublicNews() {
           <aside class="v10-index-col">
             <div class="v10-col-label">Recent Dispatches</div>
             ${rest.length ? rest.map(n => `
-              <article class="v10-index-item" onclick="openNewsArticleModal(${n.origIdx})">
+              <article class="v10-index-item" onclick="openNewsArticleModal('${n.slug || n.origIdx}')">
                 <div class="v10-story-meta">${n.date} &nbsp;/&nbsp; ${n.tag}</div>
                 <h3 class="v10-index-title">${n.title}</h3>
                 <p class="v10-index-excerpt">${n.body}</p>
@@ -1014,18 +1063,17 @@ window.openHistoryEventStory = (yearStr, itemIdx) => {
   if (!y || !y.items[itemIdx]) return;
   const it = y.items[itemIdx];
   const txt = (it.text || "").toLowerCase();
-  const newsIdx = (state.db.news || []).findIndex(n => {
+  const newsList = state.db.publicNews || [];
+  const newsMatch = newsList.find(n => {
     const t = (n.title + " " + n.body).toLowerCase();
     return (txt.includes("sai kung") && t.includes("sai kung")) ||
       (txt.includes("gin lee") && t.includes("gin lee")) ||
-      (txt.includes("merrier") && t.includes("merrier")) ||
       (txt.includes("debut") && t.includes("debut")) ||
-      (txt.includes("pocari") && t.includes("pocari")) ||
       (txt.includes("10th") && t.includes("10th")) ||
-      (txt.includes("championship") && t.includes("championship"));
+      (txt.includes("winter") && t.includes("winter"));
   });
-  if (newsIdx >= 0 && typeof window.openNewsArticleModal === "function") {
-    openNewsArticleModal(newsIdx);
+  if (newsMatch) {
+    openNewsArticleModal(newsMatch.slug);
     return;
   }
   const yPhoto = (state.db.mediaLibrary || []).find(m => String(m.year) === String(yearStr) && m.type === "photo" && m.category !== "archive");
@@ -5353,7 +5401,13 @@ try {
   }
 } catch (e) {}
 
-if (window.INITIAL_TAB) {
+if (window.INITIAL_NEWS_SLUG) {
+  state.newsSlug = window.INITIAL_NEWS_SLUG;
+  state.tab = "public_news_article";
+} else if (/^\/news\/([^/]+)\/?$/.test(location.pathname)) {
+  state.newsSlug = location.pathname.match(/^\/news\/([^/]+)\/?$/)[1];
+  state.tab = "public_news_article";
+} else if (window.INITIAL_TAB) {
   const isProtected = window.INITIAL_TAB.startsWith("member_") || window.INITIAL_TAB.startsWith("crm_");
   if (isProtected && state.role === "public") {
     state.pendingTab = window.INITIAL_TAB;
@@ -5368,6 +5422,8 @@ if (window.INITIAL_TAB) {
 }
 
 window.addEventListener("popstate", () => {
+  const m = location.pathname.match(/^\/news\/([^/]+)\/?$/);
+  if (m) { state.newsSlug = m[1]; state.tab = "public_news_article"; render(); return; }
   const found = Object.entries(ALL_ROUTES).find(([, p]) => p === location.pathname);
   if (found) { state.tab = found[0]; render(); }
 });

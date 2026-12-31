@@ -183,9 +183,67 @@ window.FAKE_DB = {
     { id: "CC-401", title: "2027 HK Cheerleading Championships", date: "2027-03-28", time: "10:00 – 19:00", location: "Sham Shui Po Sports Centre", type: "Competition", sensingType: "Attendance & Training Plan", rsvpDeadline: "2027-02-15 23:59", myStatus: "", myTime: "" }
   ],
   publicNews: [
-    { id: "N0", date: "Dec 2026 – Jan 2027", tag: "Recruitment", title: "Winter Intake Open — Beginner Classes & Coed Bases!", body: "Missed September? Join our Winter Intake (Dec–Jan) right now! Annual Membership is HK$100 year-round (HK$70 during Aug–Sep O-Peak), with training fees billed every 2 months. Thursday beginner classes welcome total newcomers." },
-    { id: "N1", date: "Oct 2026", tag: "Showcase", title: "HKU CHEER × TeamHKU 10th Anniversary EIM Showcase", body: "Thank you to everyone who cheered us on at HKU Happy Park! Follow @hkucheerleading for upcoming class openings and showcase clips." },
-    { id: "N2", date: "Sep 2026", tag: "Recruitment", title: "Orientation Intake & Base Recruitment Recap", body: "Huge turnout at RegDay & O-Day! Our next intakes run in Winter (Dec–Jan) and Summer (Apr–Jul)." }
+    {
+      id: "N0", slug: "202612-winter-intake", date: "Dec 2026 – Jan 2027", tag: "Recruitment", readTime: "2 min read",
+      img: "media/2025_regday/regday_2025_booth.jpg",
+      title: "Winter Intake Open — Beginner Classes & Coed Bases!",
+      body: "Missed September? Join our Winter Intake (Dec–Jan) right now! Annual Membership is HK$100 year-round (HK$70 during Aug–Sep O-Peak), with training fees billed every 2 months. Thursday beginner classes welcome total newcomers.",
+      paragraphs: [
+        "Missed September Orientation? Our Winter Intake (Dec–Jan) is officially open for HKU students of all faculties — including exchange students and total beginners with zero cheerleading or gymnastics background.",
+        "We train on Thursdays and Sundays, generally 1–2× per week depending on season and experience level, with adjusted intensity during HKU exam periods so you can balance academics and training cleanly.",
+        "Annual Society Membership is HK$100 year-round (HK$70 during Aug–Sep Orientation Peak), and training fees are billed every 2 months. Exchange students without PayMe/FPS can settle exact cash with our Financial Secretary."
+      ]
+    },
+    {
+      id: "N1", slug: "202610-teamhku-10th-eim", date: "Oct 2026", tag: "Showcase", readTime: "2 min read",
+      img: "media/2026_sai_kung_comp/saikung_2026_lib_stunt.jpg",
+      title: "HKU CHEER × TeamHKU 10th Anniversary EIM Showcase",
+      body: "Thank you to everyone who cheered us on at HKU Happy Park! Follow @hkucheerleading for upcoming class openings and showcase clips.",
+      paragraphs: [
+        "HKU Cheerleading Society hit the stage at HKU Happy Park for the TeamHKU 10th Anniversary EIM Showcase, bringing coed partner stunts, extensions, and pyramids right into the heart of campus.",
+        "Huge thanks to everyone who stopped by to cheer us on and asked about joining Winter Intake. Keep an eye on @hkucheerleading for full showcase clips and upcoming campus appearances."
+      ]
+    },
+    {
+      id: "N2", slug: "202609-orientation-intake", date: "Sep 2026", tag: "Recruitment", readTime: "2 min read",
+      img: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg",
+      title: "Orientation Intake & Base Recruitment Recap",
+      body: "Huge turnout at RegDay & O-Day! Our next intakes run in Winter (Dec–Jan) and Summer (Apr–Jul).",
+      paragraphs: [
+        "Thank you to every fresher and returning student who visited our RegDay booth and jumped into our O-Day taster sessions!",
+        "With fresh flyers, main bases, and back spots joining Thursday fundamentals, our 2026–27 squad is already building toward Hong Kong Championships 2027. Missed Orientation? Winter (Dec–Jan) and Summer (Apr–Jul) intakes are open next."
+      ]
+    },
+    {
+      id: "N3", slug: "202608-sai-kung-silver", date: "Aug 2026", tag: "Competition", readTime: "3 min read",
+      img: "media/2026_sai_kung_comp/saikung_2026_double_ext_hero.jpg",
+      title: "2026 Sai Kung District Cheerleading Competition — 2nd Place Silver",
+      body: "Our squad teamed up with @cheerjokers at Hang Hau Sports Centre and brought home 2nd Place Silver in the Open division.",
+      paragraphs: [
+        "After weeks of summer stunt drills and full-out run-throughs, HKU Cheerleading Society took the blue mat at Hang Hau Sports Centre alongside @cheerjokers — earning 2nd Place (Silver) in the 2026 Sai Kung District Happy Gymnastics & Cheerleading Competition.",
+        "From our opening pose trio to double extensions and pyramid transitions, every athlete left it all on the floor. Massive thank you to Head Coach Fishball, our coaching staff, and every teammate who pushed through summer prep."
+      ]
+    },
+    {
+      id: "N4", slug: "202503-debut-competition", date: "Mar 2025", tag: "Competition", readTime: "3 min read",
+      img: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg",
+      title: "2025 Debut Competition — Two Silver Trophies on Our First Comp Mat",
+      body: "HKU Cheerleading Society made its official competition debut on 22 March 2025, winning two 1st Runner-Up trophies and 4th Place.",
+      paragraphs: [
+        "On 22 March 2025, less than two years after our founding, HKU Cheerleading Society stepped onto the official Hong Kong competition floor for the very first time — and walked away with two 1st Runner-Up (Silver) trophies plus 4th Place.",
+        "The debut proved what a student-built university cheer squad can accomplish with disciplined fundamentals, trust in every catch, and relentless teamwork."
+      ]
+    },
+    {
+      id: "N5", slug: "202411-gin-lee-showcase", date: "Nov 2024", tag: "Showcase", readTime: "2 min read",
+      img: "media/2024_commercial_radio/radio_2024_gin_lee_full.jpg",
+      title: "Commercial Radio × Gin Lee Stage Showcase",
+      body: "Our first-ever major live stage showcase — performing both a full group set with Gin Lee and our own small-group stunt showcase.",
+      paragraphs: [
+        "In November 2024, HKU Cheerleading Society took the stage for Commercial Radio (商台) × Gin Lee《尋找跟我不一樣》— delivering both a full-squad performance alongside Gin Lee and a dedicated small-group coed stunt showcase.",
+        "It marked our first major external stage production and laid the blueprint for how HKU Cheer partners with brands, media productions, and campus festivals."
+      ]
+    }
   ],
   igPosts: [
     { id: "IG1", date: "Oct 2, 2026", tag: "Showcase", img: "hku_podium.jpg", caption: "HKU CHEER × TeamHKU 10th Anniversary EIM Showcase at Happy Park! ❤️🖤", url: "https://www.instagram.com/hkucheerleading/" },
