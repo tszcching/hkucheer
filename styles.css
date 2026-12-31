@@ -3464,8 +3464,28 @@ body.is-light-pub .topbar {
 body.is-crm .mob-burger {
   color: #1c1917 !important;
 }
+body.is-crm .pub-nav-link,
+body.is-crm .topbar a,
+body.is-crm .topbar button {
+  color: #44403c !important;
+}
+body.is-crm .pub-nav-link:hover,
+body.is-crm .pub-nav-link.active {
+  color: #b91c1c !important;
+}
+body.is-crm .top-actions .btn-primary {
+  color: #ffffff !important;
+}
 body.is-crm .top-actions .btn {
   color: #1c1917;
+}
+/* Smart Cheer-Aware Default Focal Point (prevents slicing off flyers/heads on cover crops) */
+.v10-drop-photo img,
+.v10-lead-photo img,
+.v10-ig-photo img,
+.v12-ev-photo img,
+.ace-mosaic-item img {
+  object-position: 50% 24%;
 }
 body.is-crm .card.bento-aurora {
   background: #fcfbf8 !important;

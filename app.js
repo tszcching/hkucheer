@@ -5369,6 +5369,24 @@ window.createSensingEvent = (e) => {
   render();
 };
 
+window.focalPos = (src) => {
+  const it = (state.db.mediaLibrary || []).find(m => m.src === src || (src && m.src && src.endsWith(m.src)));
+  if (it && it.focal) return it.focal;
+  if (src && src.includes("pocari_2025_water_your_day")) return "50% 68%";
+  return "50% 24%";
+};
+window.setMediaFocal = (e, id) => {
+  e.stopPropagation();
+  const rect = e.currentTarget.getBoundingClientRect();
+  const x = Math.max(0, Math.min(100, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+  const y = Math.max(0, Math.min(100, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+  const it = (state.db.mediaLibrary || []).find(m => m.id === id);
+  if (!it) return;
+  it.focal = `${x}% ${y}%`;
+  toast(`Focal point set to ${it.focal} — applied across all crops!`);
+  render();
+};
+
 window._crmMediaFolder = "All";
 window._crmMediaVis = "All";
 window._crmMediaQ = "";
@@ -5431,11 +5449,16 @@ function viewCrmMedia() {
       </div>
 
       <div class="grid grid-3" style="gap:14px">
-        ${list.map(m => `
+        ${list.map(m => {
+          const fp = m.focal || focalPos(m.src);
+          const [fx, fy] = fp.split(" ");
+          return `
           <div style="border:1px solid #e4dfd4;border-radius:8px;overflow:hidden;background:#fcfbf8;display:flex;flex-direction:column">
-            <div style="position:relative;aspect-ratio:16/10;background:#141416;cursor:zoom-in;overflow:hidden" onclick="showModal('<div class=\\'row-actions\\' style=\\'justify-content:space-between;margin-bottom:10px\\'><strong>${(m.title||'').replace(/'/g,'')}</strong><button class=\\'btn btn-sm\\' onclick=\\'closeModal()\\'>✕</button></div><img src=\\'${m.type==='video'?(m.poster||'hero.jpg'):m.src}\\' style=\\'width:100%;max-height:72vh;object-fit:contain;border-radius:4px\\' />')">
-              <img src="${m.type === 'video' ? (m.poster || 'hero.jpg') : m.src}" alt="${m.title}" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy" />
+            <div style="position:relative;aspect-ratio:16/10;background:#141416;cursor:crosshair;overflow:hidden" title="Click anywhere on photo to set focal point (X% Y%)" onclick="setMediaFocal(event,'${m.id}')">
+              <img src="${m.type === 'video' ? (m.poster || 'hero.jpg') : m.src}" alt="${m.title}" style="width:100%;height:100%;object-fit:cover;object-position:${fp};display:block" loading="lazy" />
+              <span style="position:absolute;left:${fx};top:${fy};transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;border:2px solid #fff;background:rgba(220,38,38,0.85);box-shadow:0 0 0 2px rgba(0,0,0,0.45);pointer-events:none" title="Focal Point ${fp}"></span>
               <span style="position:absolute;top:6px;left:6px;background:rgba(15,15,20,0.82);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px">${m.year || ""} · ${m.score || "—"}</span>
+              <span style="position:absolute;bottom:6px;right:6px;background:rgba(15,15,20,0.82);color:#fde047;font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px">🎯 ${fp}</span>
             </div>
             <div style="padding:11px;display:flex;flex-direction:column;gap:6px;font-size:12px">
               <div class="row-actions" style="justify-content:space-between;gap:6px">
@@ -5452,8 +5475,8 @@ function viewCrmMedia() {
               <div style="color:#78716c"><strong>Tags:</strong> ${(m.tags || []).join(", ")}</div>
               <div style="color:#78716c"><strong>Remarks:</strong> ${m.tier || "—"}</div>
             </div>
-          </div>
-        `).join("")}
+          </div>`;
+        }).join("")}
       </div>
     </div>
   `;
