@@ -833,6 +833,53 @@ function viewPublicNews() {
   `;
 }
 
+window.stepShopSlide = (e, trackId, dir) => {
+  e.stopPropagation();
+  const track = document.getElementById(trackId);
+  if (!track) return;
+  const w = track.clientWidth || 1;
+  const total = track.children.length;
+  const cur = Math.round(track.scrollLeft / w);
+  const next = (cur + dir + total) % total;
+  track.scrollTo({ left: next * w, behavior: "smooth" });
+};
+window.jumpShopSlide = (e, trackId, idx) => {
+  e.stopPropagation();
+  const track = document.getElementById(trackId);
+  if (!track) return;
+  track.scrollTo({ left: idx * (track.clientWidth || 1), behavior: "smooth" });
+};
+window.syncShopDots = (track) => {
+  const w = track.clientWidth || 1;
+  const idx = Math.round(track.scrollLeft / w);
+  const wrap = track.parentElement;
+  if (!wrap) return;
+  wrap.querySelectorAll(".v11-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
+  const lbl = wrap.querySelector(".v11-slide-lbl");
+  const curSlide = track.children[idx];
+  if (lbl && curSlide) lbl.textContent = curSlide.dataset.label || "";
+};
+function renderShopPhotoReel(trackId, slides, flagHtml) {
+  const list = (slides && slides.length) ? slides : [{ src: "ace_kit_squad.jpg", label: "Product" }];
+  return `
+    <div class="v10-drop-photo v11-reel-wrap">
+      <div class="v11-reel-track" id="${trackId}" onscroll="syncShopDots(this)">
+        ${list.map(s => `<div class="v11-reel-slide" data-label="${s.label || ''}"><img src="${s.src}" alt="${s.label || 'HKU Cheer Merch'}" loading="lazy" /></div>`).join("")}
+      </div>
+      ${flagHtml || ""}
+      ${list.length > 1 ? `
+        <button type="button" class="v11-reel-arrow prev" aria-label="Previous photo" onclick="stepShopSlide(event,'${trackId}',-1)">‹</button>
+        <button type="button" class="v11-reel-arrow next" aria-label="Next photo" onclick="stepShopSlide(event,'${trackId}',1)">›</button>
+        <div class="v11-reel-hud">
+          <span class="v11-slide-lbl">${list[0].label || ""}</span>
+          <div class="v11-reel-dots">
+            ${list.map((_, i) => `<button type="button" class="v11-dot ${i === 0 ? 'active' : ''}" aria-label="Photo ${i + 1}" onclick="jumpShopSlide(event,'${trackId}',${i})"></button>`).join("")}
+          </div>
+        </div>
+      ` : ""}
+    </div>`;
+}
+
 window._storeFilter = "All";
 function viewPublicStore() {
   if (state.role !== "public") {
@@ -870,10 +917,10 @@ function viewPublicStore() {
       <div class="v10-drop-grid">
         ${showSticker ? `
         <article class="v10-drop-item" onclick="openGuestStickerOrderModal()">
-          <div class="v10-drop-photo">
-            <img src="media/2025_regday/regday_2025_booth.jpg" alt="HKU Cheer Sticker Pack" />
-            <span class="v10-drop-flag is-open">Order Online</span>
-          </div>
+          ${renderShopPhotoReel("pub-stk-reel", [
+            { src: "media/2025_regday/regday_2025_booth.jpg", label: "Pack Preview" },
+            { src: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", label: "On Squad" }
+          ], `<span class="v10-drop-flag is-open">Order Online</span>`)}
           <div class="v10-drop-row">
             <h3>HKU Cheer Sticker Pack (4 Designs)</h3>
             <span class="v10-drop-price">HK$20</span>
@@ -881,12 +928,9 @@ function viewPublicStore() {
           <div class="v10-drop-note">Red Crown, HKU Cheer, Metal 港大競啦, Est. 2023</div>
         </article>` : ""}
 
-        ${filteredItems.map(item => `
+        ${filteredItems.map((item, idx) => `
           <article class="v10-drop-item" onclick="setTab('login')">
-            <div class="v10-drop-photo">
-              <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" />
-              <span class="v10-drop-flag">Members Only</span>
-            </div>
+            ${renderShopPhotoReel("pub-reel-" + idx, item.gallery || [{ src: item.img || "ace_kit_squad.jpg", label: "Product" }], `<span class="v10-drop-flag">Members Only</span>`)}
             <div class="v10-drop-row">
               <h3>${item.name}</h3>
               <span class="v10-drop-price is-muted">Login</span>
@@ -1126,7 +1170,7 @@ function viewPublicTeam() {
     { role: "Welfare Secretary (Wel Sec)", group: "ExCo", name: "Welfare Secretary", ig: "hkucheerleading", img: "media/2025_oday/oday_2025_exco_beach.jpg", focus: "Member Welfare · Brand Giveaways · Squad Socials", bio: "Builds team culture, socials, O-Day experiences, and member welfare sponsorships." }
   ];
   const advisors = [
-    { role: "Internal Advisor", group: "Advisor", name: "Internal Advisor", img: "media/2024_commercial_radio/radio_2024_gin_lee_full.jpg", focus: "Continuity · Governance Mentorship · Alumni Bridge", bio: "Senior former ExCo advisor supporting smooth session handovers, institutional memory, and CCSO continuity." }
+    { role: "Internal Advisor", group: "Advisor", name: "Charlotte", img: "media/2024_commercial_radio/radio_2024_gin_lee_full.jpg", focus: "ExCo Operations · Governance Continuity · Alumni Bridge", bio: "Past ExCo alumni advisor supporting smooth session handovers, society governance, and operational continuity." }
   ];
   const pastSessions = {
     "2025-26": { title: "Session 2025–26 Executive Committee", note: "Led HKU Cheer to our 2026 HK Cheerleading Championships 🥉 Bronze & Sai Kung 🥈 Silver podiums, Pocari Sweat & Lucozade brand collabs, and expanded the 2-track Class & Team structure.", roles: ["President (P)", "Vice-President (VP)", "General Secretary", "Financial Secretary", "Publication Secretary", "Team Coordinator", "Welfare Secretary"] },
@@ -1142,14 +1186,14 @@ function viewPublicTeam() {
         </div>
         <div class="v4-flip-back">
           <div>
-            <div class="team-card-role">${c.role}</div>
-            <h3 style="color:#ffffff;font-size:20px;margin:4px 0 10px">${c.name}</h3>
-            <p style="color:#d4d4d8;font-size:13.5px;line-height:1.6;margin:0">${c.bio}</p>
+            <div class="team-card-role" style="color:#b91c1c">${c.role}</div>
+            <h3 style="color:#141416;font-size:20px;margin:4px 0 10px">${c.name}</h3>
+            <p style="color:#44403c;font-size:13.5px;line-height:1.6;margin:0">${c.bio}</p>
           </div>
-          <div style="border-top:1px solid rgba(255,255,255,0.14);padding-top:10px">
-            <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--primary);margin-bottom:3px">CORE FOCUS</div>
-            <div style="font-size:12px;color:#f4f4f5;font-weight:600">${c.focus}</div>
-            ${c.group === "ExCo" && c.ig ? `<a href="https://www.instagram.com/${c.ig}/" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:#fca5a5;text-decoration:none">@${c.ig} ↗</a>` : ""}
+          <div style="border-top:1px solid #ddd6c7;padding-top:10px">
+            <div style="font-size:10px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#b91c1c;margin-bottom:3px">Core Focus</div>
+            <div style="font-size:12px;color:#141416;font-weight:600">${c.focus}</div>
+            ${c.group === "ExCo" && c.ig ? `<a href="https://www.instagram.com/${c.ig}/" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:#b91c1c;text-decoration:none">@${c.ig} ↗</a>` : ""}
           </div>
         </div>
       </div>
@@ -2464,17 +2508,14 @@ function viewMemberShop() {
     <section>
       <div class="v10-col-label" style="margin-bottom:14px">Individual Gear</div>
       <div class="v10-drop-grid">
-        ${uniqueByName.map(item => `
+        ${uniqueByName.map((item, idx) => `
           <article class="v10-drop-item" onclick="openProductModal('${item.id}')">
-            <div class="v10-drop-photo">
-              <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" />
-              <span class="v10-drop-flag">${item.tag}</span>
-            </div>
+            ${renderShopPhotoReel("mem-reel-" + idx, item.gallery || [{ src: item.img || "ace_kit_squad.jpg", label: "Product" }], `<span class="v10-drop-flag">${item.tag}</span>`)}
             <div class="v10-drop-row">
               <h3>${item.name}</h3>
               <span class="v10-drop-price">HK$${item.priceHkd}</span>
             </div>
-            <div class="v10-drop-note">Select size &amp; options</div>
+            <div class="v10-drop-note">Swipe photos · Tap to select size</div>
           </article>
         `).join("")}
       </div>
@@ -2493,7 +2534,22 @@ window.openProductModal = (itemId) => {
       <span class="pill pill-red">${item.tag}</span>
       <button class="btn btn-sm" onclick="closeModal()">✕</button>
     </div>
-    <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" style="width:100%;height:190px;object-fit:cover;border-radius:10px;margin-bottom:12px" />
+    ${(() => {
+      const gal = item.gallery && item.gallery.length ? item.gallery : [{ src: item.img || "ace_kit_squad.jpg", label: "Product" }];
+      return `
+        <img id="prodMainImg" src="${gal[0].src}" alt="${item.name}" style="width:100%;height:220px;object-fit:cover;border-radius:6px;margin-bottom:8px" />
+        ${gal.length > 1 ? `
+          <div class="row-actions" style="gap:8px;margin-bottom:12px;overflow-x:auto">
+            ${gal.map((g, i) => `
+              <button type="button" onclick="document.getElementById('prodMainImg').src='${g.src}'" style="padding:0;border:1px solid var(--border);border-radius:4px;overflow:hidden;background:none;cursor:pointer;flex:0 0 auto;text-align:center">
+                <img src="${g.src}" alt="${g.label}" style="width:64px;height:48px;object-fit:cover;display:block" />
+                <div style="font-size:10px;padding:2px 4px;color:var(--muted)">${g.label}</div>
+              </button>
+            `).join("")}
+          </div>
+        ` : ""}
+      `;
+    })()}
     <h2 style="margin:0 0 4px">${item.name}</h2>
     <div class="kpi-val" style="font-size:22px;margin-bottom:10px">HK$${item.priceHkd}</div>
     <div class="notice" style="margin-bottom:10px"><strong>👥 Who Can Buy:</strong> ${item.whoCanBuy || "Active HKU Cheer Members"}</div>
