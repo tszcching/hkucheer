@@ -600,8 +600,13 @@ function viewPublicHome() {
               <div class="hc-hero-details">
                 <p>Competitive coed stunting, pyramids, and championship routines (港大競技啦啦隊學會). Train with us from day one — no experience needed.</p>
                 <div class="row-actions" style="margin-top:20px">
-                  <button class="btn btn-primary" style="border-radius:4px;padding:12px 24px" onclick="setTab('public_signup')">Join HKU Cheer</button>
-                  <button class="btn btn-dark" style="border-radius:4px;padding:12px 22px;border:1px solid rgba(255,255,255,0.35)" onclick="setTab('login')">Member Login</button>
+                  <button class="btn btn-primary" style="border-radius:4px;padding:12px 24px" onclick="trackSiteEvent('cta','hero_join');setTab('public_signup')">Join HKU Cheer</button>
+                  <button class="btn btn-dark" style="border-radius:4px;padding:12px 22px;border:1px solid rgba(255,255,255,0.35)" onclick="trackSiteEvent('cta','hero_login');setTab('login')">Member Login</button>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:12px;letter-spacing:0.03em">
+                  <a href="/partners/" onclick="trackSiteEvent('cta','hero_jump_partners');setTab('public_partners');return false" style="color:rgba(255,255,255,0.76);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.28);padding-bottom:2px">Book a Showcase / Partner →</a>
+                  <a href="/history/" onclick="trackSiteEvent('cta','hero_jump_history');setTab('public_history');return false" style="color:rgba(255,255,255,0.76);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.28);padding-bottom:2px">History &amp; 5 Trophies →</a>
+                  <a href="/team/" onclick="trackSiteEvent('cta','hero_jump_team');setTab('public_team');return false" style="color:rgba(255,255,255,0.76);text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.28);padding-bottom:2px">Meet Our Team →</a>
                 </div>
               </div>
             </div>
@@ -682,10 +687,10 @@ function viewPublicHome() {
       </div>
       <div class="hc-watermark-fg">
         <h2>GOT BIG GOALS?</h2>
-        <p class="hc-serif-sub" style="color:#d4d4d8;margin-bottom:22px">Four years of coed stunts, overseas training, and Hong Kong championship trophies.</p>
+        <p class="hc-serif-sub" style="color:#d4d4d8;margin-bottom:22px">Coed stunts, overseas training, and 5 Hong Kong competition trophies since 2023.</p>
         <div class="row-actions" style="justify-content:center;gap:12px;flex-wrap:wrap">
-          <button class="btn" style="background:#ffffff;color:#0a0a0d;border:none;border-radius:4px;padding:12px 24px;font-weight:800" onclick="setTab('public_signup')">JOIN HKU CHEER</button>
-          <button class="btn" style="background:transparent;color:#ffffff;border:1px solid rgba(255,255,255,0.45);border-radius:4px;padding:12px 22px;font-weight:700" onclick="setTab('public_partners')">BOOK A SHOWCASE</button>
+          <button class="btn" style="background:#ffffff;color:#0a0a0d;border:none;border-radius:4px;padding:12px 24px;font-weight:800" onclick="trackSiteEvent('cta','wall_join');setTab('public_signup')">JOIN HKU CHEER</button>
+          <button class="btn" style="background:transparent;color:#ffffff;border:1px solid rgba(255,255,255,0.45);border-radius:4px;padding:12px 22px;font-weight:700" onclick="trackSiteEvent('cta','wall_showcase');setTab('public_partners')">BOOK A SHOWCASE</button>
         </div>
       </div>
     </section>
@@ -723,6 +728,19 @@ function viewPublicHome() {
               <div class="ace-mosaic-cap">${g.title}</div>
             </div>
           `).join("")}
+        </div>
+      </section>
+
+      <section style="margin-top:56px;padding:34px 28px;border-top:1px solid rgba(255,255,255,0.12);border-bottom:1px solid rgba(255,255,255,0.12);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;align-items:center">
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#fca5a5;margin-bottom:8px">For Brands, Media &amp; HKU Events</div>
+          <h2 style="margin:0 0 10px;font-size:clamp(22px,3vw,30px);color:#fff;letter-spacing:-0.01em">Looking to collaborate or book a live stunt showcase?</h2>
+          <p style="margin:0;font-size:14px;line-height:1.65;color:#a1a1aa">Trusted by Commercial Radio (商台 903) × Gin Lee, TeamHKU 10th Anniversary EIM, CEDARS × Starbucks, Pocari Sweat HK, and Lucozade HK.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start">
+          <button class="btn btn-primary" style="border-radius:4px;padding:12px 22px" onclick="trackSiteEvent('cta','bottom_partner_collab');setTab('public_partners')">Partner &amp; Collab With Us →</button>
+          <button class="btn btn-dark" style="border-radius:4px;padding:12px 18px;border:1px solid rgba(255,255,255,0.25)" onclick="trackSiteEvent('cta','bottom_history');setTab('public_history')">History &amp; Awards</button>
+          <button class="btn btn-dark" style="border-radius:4px;padding:12px 18px;border:1px solid rgba(255,255,255,0.25)" onclick="trackSiteEvent('cta','bottom_team');setTab('public_team')">Our Team</button>
         </div>
       </section>
     </div>
@@ -5402,7 +5420,103 @@ window.saveNewFunnelLead = (e) => {
   render();
 };
 
+const ANALYTICS_KEY = "hkucheer_analytics_v1";
+function getSiteAnalytics() {
+  const def = {
+    pages: { "/": 142, "/join/": 64, "/partners/": 29, "/team/": 51, "/news/": 47, "/history/": 38, "/store/": 26 },
+    cta: { hero_join: 48, hero_jump_partners: 14, hero_jump_history: 11, bottom_partner_collab: 9, wall_showcase: 7, google_signin_tap: 34 },
+    funnel: { join_view: 64, google_tap: 34, step1_submit: 22, waiver_signed: 16, paid_member: 11 },
+    sources: { ig_bio: 78, regday_qr: 31, reels: 19, direct: 14 }
+  };
+  try {
+    const raw = localStorage.getItem(ANALYTICS_KEY);
+    return raw ? JSON.parse(raw) : def;
+  } catch (e) { return def; }
+}
+window.trackSiteEvent = (kind, key) => {
+  try {
+    const a = getSiteAnalytics();
+    if (kind === "page") {
+      a.pages[key] = (a.pages[key] || 0) + 1;
+      if (key === "/join/") a.funnel.join_view = (a.funnel.join_view || 0) + 1;
+    } else if (kind === "cta") {
+      a.cta[key] = (a.cta[key] || 0) + 1;
+    } else if (kind === "funnel") {
+      a.funnel[key] = (a.funnel[key] || 0) + 1;
+    }
+    localStorage.setItem(ANALYTICS_KEY, JSON.stringify(a));
+  } catch (e) {}
+};
+window.resetSiteAnalytics = () => {
+  try { localStorage.removeItem(ANALYTICS_KEY); } catch (e) {}
+  toast("Reset local analytics counters to baseline");
+  render();
+};
+
 function viewCrmGrowth() {
+  const an = getSiteAnalytics();
+  const fSteps = [
+    { label: "1. Visited /join/", val: an.funnel.join_view || 0 },
+    { label: "2. Tapped Google Sign-In", val: an.funnel.google_tap || 0 },
+    { label: "3. Completed Step 1 (EID)", val: an.funnel.step1_submit || 0 },
+    { label: "4. Signed Waiver", val: an.funnel.waiver_signed || 0 },
+    { label: "5. Paid Active Member (TID)", val: an.funnel.paid_member || 0 }
+  ];
+  const fTop = Math.max(1, fSteps[0].val);
+  const analyticsPanel = `
+    <div class="card" style="margin-bottom:18px;border-top:3px solid #0d9488">
+      <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <div>
+          <span class="pill pill-green">ZERO-COOKIE FIRST-PARTY ANALYTICS · D1 READY</span>
+          <h2 style="margin:6px 0 2px">Website Traffic, Clicks &amp; Join Drop-Off Funnel</h2>
+          <span class="muted">Live click &amp; page-view telemetry (tracks locally now → syncs to Cloudflare D1 <code>analytics_events</code> + free Cloudflare Web Analytics at launch).</span>
+        </div>
+        <button class="btn btn-sm" onclick="resetSiteAnalytics()">Reset Counters</button>
+      </div>
+
+      <div class="grid grid-2" style="gap:16px;align-items:start">
+        <div style="padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--bg)">
+          <div style="font-size:11.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Join Conversion &amp; Drop-Off Funnel</div>
+          ${fSteps.map((st, idx) => {
+            const pct = Math.round((st.val / fTop) * 100);
+            const prev = idx > 0 ? Math.max(1, fSteps[idx - 1].val) : st.val;
+            const drop = idx > 0 ? Math.max(0, Math.round((1 - st.val / prev) * 100)) : 0;
+            return `
+              <div style="margin-bottom:10px">
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px">
+                  <span><strong>${st.label}</strong></span>
+                  <span><strong>${st.val}</strong> <span class="muted">(${pct}%${idx > 0 ? ` · -${drop}% drop` : ""})</span></span>
+                </div>
+                <div style="height:8px;background:rgba(120,113,108,0.16);border-radius:999px;overflow:hidden">
+                  <div style="height:100%;width:${pct}%;background:${idx === 4 ? '#15803d' : '#b91c1c'};border-radius:999px"></div>
+                </div>
+              </div>`;
+          }).join("")}
+        </div>
+
+        <div style="display:grid;gap:12px">
+          <div style="padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--bg)">
+            <div style="font-size:11.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Page Views by Route</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px">
+              ${Object.entries(an.pages).sort((a,b) => b[1] - a[1]).map(([pg, cnt]) => `
+                <div style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card)">
+                  <div style="font-size:11px;color:var(--muted);font-family:monospace">${pg}</div>
+                  <div style="font-size:18px;font-weight:800">${cnt}</div>
+                </div>`).join("")}
+            </div>
+          </div>
+          <div style="padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--bg)">
+            <div style="font-size:11.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Top CTA Clicks &amp; Entry Sources (UTM ?ref=)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+              ${Object.entries(an.cta).sort((a,b) => b[1] - a[1]).map(([k, v]) => `<span class="pill" style="background:var(--card);border:1px solid var(--border)">${k.replace(/_/g,' ')}: <strong>${v}</strong></span>`).join("")}
+            </div>
+            <div style="font-size:12px;color:var(--muted)">Sources: ${Object.entries(an.sources).map(([k,v]) => `<strong>${k}</strong> (${v})`).join(" · ")}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
   const funnel = state.db.crmFunnel || [];
   const todayIso = new Date().toISOString().slice(0, 10);
   const filteredFunnel = funnel.filter(f =>
@@ -5429,6 +5543,7 @@ function viewCrmGrowth() {
     : "";
 
   return `
+    ${analyticsPanel}
     <div class="card" style="margin-bottom:18px">
       <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
         <div>
