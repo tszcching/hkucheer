@@ -3674,6 +3674,8 @@ body.is-crm .card .card {
 @media (max-width: 600px) { .hc-lb-nav { width: 36px; height: 36px; font-size: 20px; } .hc-lb-prev { left: 8px; } .hc-lb-next { right: 8px; } }
 
 
-/* === V28: FAINT SPORT-ACTION WATERMARK ON TEAM CARD BACKS === */
+/* === V28/V30: RICH SPORT-ACTION BACKGROUND WITH LIGHT TEXT-ONLY SCRIM ON TEAM CARD BACKS === */
 .v4-flip-back { overflow: hidden; }
-.v28-back-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; opacity: 0.14; filter: grayscale(15%) contrast(1.06); pointer-events: none; z-index: 1; mix-blend-mode: multiply; }
+.v28-back-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 26%; opacity: 0.78; filter: saturate(1.06) contrast(1.05); pointer-events: none; z-index: 1; }
+.v4-flip-back::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(245,242,234,0.68) 0%, rgba(245,242,234,0.18) 50%, rgba(245,242,234,0.72) 100%); }
+.v4-flip-back > div { text-shadow: 0 1px 8px rgba(245,242,234,0.95), 0 0 2px rgba(245,242,234,0.95); }
