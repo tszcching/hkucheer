@@ -177,6 +177,7 @@ const ALL_ROUTES = {
   public_history: "/history/",
   public_team: "/team/",
   public_partners: "/partners/",
+  public_contact: "/contact/",
   public_signup: "/join/",
   login: "/login/",
   member_dash: "/hub/",
@@ -487,7 +488,7 @@ function renderChrome() {
 function render() {
   const isPublicPage = state.tab.startsWith("public_") || state.tab === "login";
   const isHubPage = state.tab.startsWith("member_");
-  const isLightPubPage = ["public_news", "public_news_article", "public_store", "public_partners"].includes(state.tab);
+  const isLightPubPage = ["public_news", "public_news_article", "public_store", "public_partners", "public_contact"].includes(state.tab);
   document.body.classList.toggle("is-public", isPublicPage);
   document.body.classList.toggle("is-light-pub", isLightPubPage);
   document.body.classList.toggle("is-hub", isHubPage);
@@ -499,6 +500,7 @@ function render() {
     public_history: "Our History (2023–2026) | HKU Cheer",
     public_store: "HKU Cheer Store & Merch",
     public_partners: "Partner with HKU Cheer | Showcases & Collabs",
+    public_contact: "Contact Us & Feedback | HKU Cheer",
     public_signup: "Join HKU Cheer | Intakes & Beginner Classes",
     login: "Member & ExCo Login | HKU Cheer",
     member_dash: "Teammate Hub | HKU Cheer",
@@ -531,6 +533,7 @@ function render() {
     public_history: viewPublicHistory,
     public_team: viewPublicTeam,
     public_partners: viewPublicPartners,
+    public_contact: viewPublicContact,
     public_signup: viewPublicSignup,
     login: viewLogin,
     member_dash: viewMemberDash,
@@ -1403,7 +1406,7 @@ function viewPublicPartners() {
           <div class="ace-mosaic-item featured" onclick="openStoryModal(6)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee</div></div>
           <div class="ace-mosaic-item" onclick="openStoryModal(0)"><img src="stage_toss.jpg" alt="Commercial Radio Solo Set" /><div class="ace-mosaic-cap">Commercial Radio (商台) Set</div></div>
           <div class="ace-mosaic-item" onclick="openStoryModal(3)"><img src="hku_podium.jpg" alt="MERRIER TOGETHER" /><div class="ace-mosaic-cap">MERRIER TOGETHER (Starbucks)</div></div>
-          <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="outdoor_pyramid.jpg" alt="2025 Debut Competition" /><div class="ace-mosaic-cap">2025 Debut Competition</div></div>
+          <div class="ace-mosaic-item" onclick="openNewsArticleModal('202610-teamhku-10th-eim')"><img src="media/2026_teamhku_10th_eim/teamhku_10th_eim_03.jpg" alt="TeamHKU 10th Anniversary EIM" /><div class="ace-mosaic-cap">TeamHKU 10th Anniversary EIM</div></div>
           <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg" alt="Pocari Sweat 2025 O-Day" style="object-position:center 68%" /><div class="ace-mosaic-cap">Pocari Sweat × HKU Cheer</div></div>
         </div>
         <div class="v10-partner-line">
@@ -1684,6 +1687,92 @@ window.handleManualLogin = (e) => {
   }
 };
 
+window.handleSiteFeedback = (e) => {
+  e.preventDefault();
+  const cat = document.getElementById("fbCat").value;
+  const who = (document.getElementById("fbWho").value || "").trim() || "Anonymous";
+  const msg = document.getElementById("fbMsg").value.trim();
+  logAudit(who, `Website / Club Feedback (${cat}): ${msg.slice(0, 120)}`, "Feedback");
+  document.getElementById("fbResult").innerHTML = `<div class="notice" style="margin-top:12px"><strong>Thank you!</strong> Your feedback has been logged for our Webmaster &amp; ExCo team.</div>`;
+  toast("Feedback sent — thank you for helping HKU Cheer improve!");
+  e.target.reset();
+};
+
+function viewPublicContact() {
+  return `
+    <div class="v10-paper-wrap">
+      <header class="v10-masthead">
+        <div>
+          <h1 class="v10-mast-title">Contact &amp; Feedback</h1>
+          <p class="v10-mast-sub">Reach HKU Cheerleading Society directly, or tell us how we can improve our new website and club experience.</p>
+        </div>
+        <a class="btn btn-primary btn-sm" href="https://wa.me/85251854122?text=Hi%20HKU%20Cheer!%20I%27m%20inquiring%20from%20hkucheer.com%20about%20" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp Us</a>
+      </header>
+
+      <section class="v10-split-quote">
+        <div class="v10-fit-col">
+          <h2 style="margin:0 0 12px;font-size:22px;color:#fff">Direct Channels</h2>
+          <div style="display:flex;flex-direction:column;gap:14px;font-size:14px;color:#d4d4d8">
+            <div style="padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.12)">
+              <strong style="color:#fff;display:block;margin-bottom:3px">WhatsApp (Fastest for Leads &amp; Inquiries)</strong>
+              <p class="muted" style="margin:0 0 8px;font-size:13px">Questions about Winter Intake, beginner classes, exchange student registration, or merch.</p>
+              <a class="btn btn-sm v10-ink-btn" href="https://wa.me/85251854122?text=Hi%20HKU%20Cheer!%20I%27m%20inquiring%20from%20hkucheer.com%20about%20" target="_blank" rel="noopener" style="text-decoration:none">Message on WhatsApp ↗</a>
+            </div>
+            <div style="padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.12)">
+              <strong style="color:#fff;display:block;margin-bottom:3px">Instagram · @hkucheerleading</strong>
+              <p class="muted" style="margin:0 0 8px;font-size:13px">Live training reels, competition updates, and showcase announcements.</p>
+              <a class="btn btn-sm v10-ink-btn" href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener" style="text-decoration:none">Open @hkucheerleading ↗</a>
+            </div>
+            <div style="padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.12)">
+              <strong style="color:#fff;display:block;margin-bottom:3px">Official Email &amp; Partnerships</strong>
+              <p class="muted" style="margin:0 0 8px;font-size:13px">For formal HKU/CCSO correspondence or brand showcase bookings.</p>
+              <div class="row-actions" style="gap:8px;flex-wrap:wrap">
+                <a class="btn btn-sm v10-ink-btn" href="mailto:hkucheer@gmail.com" style="text-decoration:none">hkucheer@gmail.com</a>
+                <button class="btn btn-sm v10-ink-btn" onclick="setTab('public_partners')">Partner Quote Form</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="v10-quote-col">
+          <h2 style="margin:0 0 6px;font-size:22px;color:#fff">How Should We Improve?</h2>
+          <p style="color:#a1a1aa;font-size:13.5px;margin:0 0 16px">Spotted a bug on our new website, missing info, or have an idea for HKU Cheer? Drop it here — anonymous is totally fine.</p>
+          <form onsubmit="handleSiteFeedback(event)">
+            <div class="form-group">
+              <label>Topic</label>
+              <select id="fbCat" style="width:100%;padding:9px">
+                <option>Website Bug / Broken Link</option>
+                <option>Website Feature / Design Suggestion</option>
+                <option>Joining / Intake Information Clarity</option>
+                <option>Training / Society Experience Feedback</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Your Name or Email (Optional — leave blank to stay anonymous)</label>
+              <input id="fbWho" placeholder="Optional" />
+            </div>
+            <div class="form-group">
+              <label>Your Suggestion or Issue *</label>
+              <textarea id="fbMsg" rows="4" required style="width:100%;padding:10px;font-family:inherit" placeholder="Tell us what didn't make sense, what broke, or what you'd love to see..."></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Send Feedback</button>
+          </form>
+          <div id="fbResult"></div>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+window.formatDobInput = (el) => {
+  const digits = el.value.replace(/\D/g, "").slice(0, 8);
+  let out = digits;
+  if (digits.length > 4) out = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+  else if (digits.length > 2) out = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  el.value = out;
+};
+
 function viewPublicSignup() {
   if (state.signupStep === 3 && state.signupDraft) {
     const d = state.signupDraft;
@@ -1872,7 +1961,7 @@ function viewPublicSignup() {
         <div class="form-group"><label>Full Name *</label><input id="suName" required placeholder="e.g. Jordan Mak" /></div>
         <div class="grid grid-2">
           <div class="form-group"><label>HKU UID *</label><input id="suUid" required placeholder="e.g. 3036123456" /></div>
-          <div class="form-group"><label>Date of Birth *</label><input id="suDob" type="date" required /></div>
+          <div class="form-group"><label>Date of Birth (DD/MM/YYYY) *</label><input id="suDob" type="text" inputmode="numeric" maxlength="10" pattern="\\d{2}/\\d{2}/\\d{4}" placeholder="DD/MM/YYYY" oninput="formatDobInput(this)" required /></div>
         </div>
         <div class="grid grid-2">
           <div class="form-group"><label>Email *</label><input id="suEmail" type="email" required placeholder="jordan@connect.hku.hk" /></div>
@@ -4381,11 +4470,11 @@ function viewCrmDev() {
           <h2 style="margin:6px 0 2px">Developer GI Command Hub</h2>
           <span class="muted" style="font-size:12.5px">Live interactive System Mindmap (42 nodes, Fit/Zoom), CRM &amp; Role Flows, and Granular 35-Task Linear Launch Roadmap.</span>
         </div>
-        <a class="btn btn-primary btn-sm" href="dev_hub.html?v=20261231z2" target="_blank" rel="noopener" style="text-decoration:none">Open Fullscreen ↗</a>
+        <a class="btn btn-primary btn-sm" href="dev_hub.html?v=20261231z4" target="_blank" rel="noopener" style="text-decoration:none">Open Fullscreen ↗</a>
       </div>
     </div>
     <div class="card" style="padding:0;overflow:hidden">
-      <iframe src="dev_hub.html?v=20261231z2" title="HKU Cheer Webmaster Dev Hub" style="width:100%;height:82vh;min-height:680px;border:none;display:block;background:#f8fafc"></iframe>
+      <iframe src="dev_hub.html?v=20261231z4" title="HKU Cheer Webmaster Dev Hub" style="width:100%;height:82vh;min-height:680px;border:none;display:block;background:#f8fafc"></iframe>
     </div>
   `;
 }
