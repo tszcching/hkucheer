@@ -184,34 +184,102 @@ window.FAKE_DB = {
   ],
   publicNews: [
     {
-      id: "N0", slug: "202612-winter-intake", date: "Dec 2026 – Jan 2027", tag: "Recruitment", readTime: "2 min read",
+      id: "N0", slug: "202612-winter-intake", date: "Dec 2026 – Jan 2027", tag: "Recruitment", readTime: "3 min read",
       img: "media/2025_regday/regday_2025_booth.jpg",
       title: "Winter Intake Open — Beginner Classes & Coed Bases!",
       body: "Missed September? Join our Winter Intake (Dec–Jan) right now! Annual Membership is HK$100 year-round (HK$70 during Aug–Sep O-Peak), with training fees billed every 2 months. Thursday beginner classes welcome total newcomers.",
+      facts: [
+        { k: "Intake Window", v: "Dec 2026 – Jan 2027" },
+        { k: "Training Days", v: "Thursdays & Sundays (1–2× / wk)" },
+        { k: "Membership", v: "HK$100 / yr (HK$70 Aug–Sep Peak)" },
+        { k: "Open Roles", v: "Coed Bases (Boys & Girls), Back Spots, Flyers" }
+      ],
+      highlights: [
+        "Zero prior cheerleading, dance, or gymnastics background required — Thursday Class covers spotting, grip mechanics, and safe progressions from Day 1.",
+        "Open to all HKU faculties, undergraduates, postgraduates, and exchange students.",
+        "Exam-friendly cadence: training intensity adjusts cleanly during HKU exam periods.",
+        "Active members get access to LCSD court schedules, squad apparel, and optional competition pathways."
+      ],
       paragraphs: [
         "Missed September Orientation? Our Winter Intake (Dec–Jan) is officially open for HKU students of all faculties — including exchange students and total beginners with zero cheerleading or gymnastics background.",
         "We train on Thursdays and Sundays, generally 1–2× per week depending on season and experience level, with adjusted intensity during HKU exam periods so you can balance academics and training cleanly.",
+        "We are especially welcoming new bases (boys and girls!) and back spots looking to build real strength, timing, and teamwork on the mat. Coed stunting is a skill sport — if you can commit to showing up and spotting safely, our coaching staff will teach you everything from scratch.",
         "Annual Society Membership is HK$100 year-round (HK$70 during Aug–Sep Orientation Peak), and training fees are billed every 2 months. Exchange students without PayMe/FPS can settle exact cash with our Financial Secretary."
+      ],
+      gallery: [
+        { src: "media/2025_regday/regday_2025_booth.jpg", cap: "HKU Cheer recruitment booth & squad kit showcase" },
+        { src: "media/2025_lucozade/lucozade_2025_arthur_james_tank.jpg", cap: "Coed bases training in HKU Cheer tank tops" },
+        { src: "media/2025_lucozade/lucozade_2025_char_crop_shorts.jpg", cap: "Regular training kit & fundamentals" },
+        { src: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", cap: "Full competition squad after a clean routine" }
       ]
     },
     {
-      id: "N1", slug: "202610-teamhku-10th-eim", date: "Oct 2026", tag: "Showcase", readTime: "2 min read",
+      id: "N1", slug: "202610-teamhku-10th-eim", date: "Oct 2026", tag: "Showcase", readTime: "3 min read",
       img: "media/2026_teamhku_10th_eim/teamhku_10th_eim_03.jpg",
       title: "HKU CHEER × TeamHKU 10th Anniversary EIM Showcase",
       body: "Thank you to everyone who cheered us on at HKU Happy Park! Follow @hkucheerleading for upcoming class openings and showcase clips.",
+      facts: [
+        { k: "Date", v: "October 2026" },
+        { k: "Venue", v: "HKU Happy Park" },
+        { k: "Partner", v: "TeamHKU · 10th Anniversary EIM" },
+        { k: "Format", v: "Outdoor Campus Coed Stunt & Pyramid Showcase" }
+      ],
+      highlights: [
+        "Performed live in the heart of HKU Happy Park celebrating TeamHKU's 10th Anniversary EIM milestone.",
+        "Featured full coed partner stunts, extended liberties, pyramid heart formations, and crowd-facing transitions.",
+        "Showcased both veteran competition athletes and fresh 2026–27 squad members in crimson-and-black event kit.",
+        "Huge campus turnout — sparking dozens of Winter Intake & beginner class inquiries right after the final pose."
+      ],
       paragraphs: [
-        "HKU Cheerleading Society hit the stage at HKU Happy Park for the TeamHKU 10th Anniversary EIM Showcase, bringing coed partner stunts, extensions, and pyramids right into the heart of campus.",
-        "Huge thanks to everyone who stopped by to cheer us on and asked about joining Winter Intake. Keep an eye on @hkucheerleading for full showcase clips and upcoming campus appearances."
+        "HKU Cheerleading Society hit the stage at HKU Happy Park for the TeamHKU 10th Anniversary EIM Showcase, bringing coed partner stunts, extended liberties, and high-energy pyramids right into the heart of campus.",
+        "Performing outdoors at Happy Park always carries a different electricity — surrounded by fellow HKU students, alumni, and TeamHKU athletes celebrating a decade of campus sports culture. Every stunt group hit clean counts from opening formation through our finale pyramid.",
+        "Huge thanks to TeamHKU for the invitation and to everyone who stopped by to cheer us on, take photos, and ask about joining Winter Intake. Scroll through the full 14-photo gallery from the showcase below, and keep an eye on @hkucheerleading for clips and upcoming campus appearances."
+      ],
+      gallery: [
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_03.jpg", cap: "Finale pyramid heart pose at HKU Happy Park" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_01.jpg", cap: "Event kit & pre-show campus lineup" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_02.jpg", cap: "Opening formation & crowd energy" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_04.jpg", cap: "Coed stunt extension sequence" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_05.jpg", cap: "Flyer liberty hold above Happy Park" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_06.jpg", cap: "Multi-group stunt synchronization" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_07.jpg", cap: "Mid-routine transition & spotting precision" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_08.jpg", cap: "Full squad pyramid showcase moment" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_09.jpg", cap: "TeamHKU 10th Anniversary stage energy" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_10.jpg", cap: "Partner stunt lock-out" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_11.jpg", cap: "Campus crowd cheering during stunt hits" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_12.jpg", cap: "High-energy dance & cheer transition" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_13.jpg", cap: "Post-showcase group celebration" },
+        { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_14.jpg", cap: "HKU Cheer × TeamHKU 10th Anniversary memories" }
       ]
     },
     {
-      id: "N2", slug: "202609-orientation-intake", date: "Sep 2026", tag: "Recruitment", readTime: "2 min read",
+      id: "N2", slug: "202609-orientation-intake", date: "Sep 2026", tag: "Recruitment", readTime: "3 min read",
       img: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg",
       title: "Orientation Intake & Base Recruitment Recap",
       body: "Huge turnout at RegDay & O-Day! Our next intakes run in Winter (Dec–Jan) and Summer (Apr–Jul).",
+      facts: [
+        { k: "Date", v: "September 2026" },
+        { k: "Events", v: "HKU RegDay Booth · O-Day Taster · Fall Kickoff" },
+        { k: "Partners", v: "Pocari Sweat HK · Lucozade HK" },
+        { k: "Next Intake", v: "Winter (Dec–Jan) & Summer (Apr–Jul)" }
+      ],
+      highlights: [
+        "Welcomed a packed wave of freshers, exchange students, and first-time cheer athletes across RegDay and O-Day.",
+        "First-timers safely hit their first thigh stands, preps, and spotting drills within a single O-Day afternoon.",
+        "Partnered with Pocari Sweat HK and Lucozade HK to keep athletes hydrated across fall sessions.",
+        "Kickstarted our two-track Class (Thursday fundamentals) and Team (competition progression) season."
+      ],
       paragraphs: [
-        "Thank you to every fresher and returning student who visited our RegDay booth and jumped into our O-Day taster sessions!",
-        "With fresh flyers, main bases, and back spots joining Thursday fundamentals, our 2026–27 squad is already building toward Hong Kong Championships 2027. Missed Orientation? Winter (Dec–Jan) and Summer (Apr–Jul) intakes are open next."
+        "Thank you to every fresher and returning student who visited our RegDay booth and jumped into our O-Day taster sessions! Seeing total beginners walk in nervous and walk out hitting their first clean stunts is always the best part of September.",
+        "Alongside our ExCo and coaching team, we introduced our two-track structure for the 2026–27 season: Thursday Beginner Class for building clean fundamentals, spotting habits, and stunt mechanics, and Sunday Team sessions for competition routines and advanced coed progression.",
+        "With fresh flyers, main bases, and back spots joining every week, our 2026–27 squad is already building toward Hong Kong Championships 2027. Missed Orientation? Winter (Dec–Jan) and Summer (Apr–Jul) intakes are open next."
+      ],
+      gallery: [
+        { src: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", cap: "Pocari Sweat HK × HKU Cheer hydration collab" },
+        { src: "media/2025_regday/regday_2025_booth.jpg", cap: "RegDay booth & society apparel display" },
+        { src: "media/2025_oday/oday_2025_exco_beach.jpg", cap: "O-Day beach socials & ExCo team bonding" },
+        { src: "media/2025_pocari_sweat/pocari_2025_candid_break.jpg", cap: "Water break & wrist-taping between stunt sets" },
+        { src: "media/2025_lucozade/lucozade_2025_karen_soc_tee.jpg", cap: "Training tee & Lucozade HK athlete feature" }
       ]
     },
     {
@@ -219,9 +287,29 @@ window.FAKE_DB = {
       img: "media/2026_sai_kung_comp/saikung_2026_double_ext_hero.jpg",
       title: "2026 Sai Kung District Cheerleading Competition — 2nd Place Silver",
       body: "Our squad teamed up with @cheerjokers at Hang Hau Sports Centre and brought home 2nd Place Silver in the Open division.",
+      facts: [
+        { k: "Date", v: "August 2026" },
+        { k: "Venue", v: "Hang Hau Sports Centre" },
+        { k: "Result", v: "2nd Place Silver 🥈 (Open Division w/ @cheerjokers)" },
+        { k: "Small Group", v: "Flyers: Masami, Helen, Char · Bases: Char, Tszki, James, Stephen, Justin, Jacky" }
+      ],
+      highlights: [
+        "Earned 2nd Place Silver 🥈 in the 2026 Sai Kung District Happy Gymnastics & Cheerleading Competition alongside @cheerjokers.",
+        "Clean execution across opening pose trio, double extensions, liberty stunts, and pyramid transitions.",
+        "Small-group lineup featured Masami, Helen, and Char flying with Char, Tszki, James, Stephen, Justin, and Jacky basing.",
+        "Capped off an intense summer training block led by Head Coach Fishball and our coaching staff."
+      ],
       paragraphs: [
         "After weeks of summer stunt drills and full-out run-throughs, HKU Cheerleading Society took the blue mat at Hang Hau Sports Centre alongside @cheerjokers — earning 2nd Place (Silver) in the 2026 Sai Kung District Happy Gymnastics & Cheerleading Competition.",
-        "From our opening pose trio to double extensions and pyramid transitions, every athlete left it all on the floor. Massive thank you to Head Coach Fishball, our coaching staff, and every teammate who pushed through summer prep."
+        "From our opening pose trio to double extensions, liberty holds, and pyramid transitions, every athlete left it all on the floor. Our small-group lineup — Masami, Helen, and Char flying with Char, Tszki, James, Stephen, Justin, and Jacky basing — locked in every stunt sequence under competition lights.",
+        "Massive thank you to Head Coach Fishball, our coaching staff, @cheerjokers, and every teammate who pushed through summer prep to bring home another podium for HKU Cheer."
+      ],
+      gallery: [
+        { src: "media/2026_sai_kung_comp/saikung_2026_double_ext_hero.jpg", cap: "Double extension hit on the Hang Hau competition mat" },
+        { src: "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg", cap: "Opening pose formation under competition lights" },
+        { src: "media/2026_sai_kung_comp/saikung_2026_pyramid_transition.jpg", cap: "Mid-routine pyramid transition & timing" },
+        { src: "media/2026_sai_kung_comp/saikung_2026_lib_stunt.jpg", cap: "Liberty stunt hold during the Open routine" },
+        { src: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", cap: "Full HKU Cheer competition squad celebrating 2nd Place Silver 🥈" }
       ]
     },
     {
@@ -229,19 +317,54 @@ window.FAKE_DB = {
       img: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg",
       title: "2025 Debut Competition — Two Silver Trophies on Our First Comp Mat",
       body: "HKU Cheerleading Society made its official competition debut on 22 March 2025, winning two 1st Runner-Up trophies and 4th Place.",
+      facts: [
+        { k: "Date", v: "22 March 2025" },
+        { k: "Milestone", v: "First Official Competition Appearance" },
+        { k: "Results", v: "2× 1st Runner-Up Silver 🥈🥈 + 4th Place" },
+        { k: "Squad", v: "HKU Cheer Inaugural Comp Team" }
+      ],
+      highlights: [
+        "Stepped onto an official Hong Kong cheerleading competition floor for the first time less than two years after founding.",
+        "Captured two 1st Runner-Up (Silver) trophies plus 4th Place across our debut divisions.",
+        "Debuted HKU Cheer's custom crimson-and-black competition uniforms and ribbon bows on the mat.",
+        "Set the competitive foundation for our 2026 Hong Kong Championships Bronze and Sai Kung Silver podiums."
+      ],
       paragraphs: [
         "On 22 March 2025, less than two years after our founding, HKU Cheerleading Society stepped onto the official Hong Kong competition floor for the very first time — and walked away with two 1st Runner-Up (Silver) trophies plus 4th Place.",
+        "For almost everyone on the roster, it was their first time competing in coed cheerleading — turning months of late-night LCSD court bookings, conditioning, and stunt drilling into a clean, high-energy performance in our custom crimson-and-black uniforms.",
         "The debut proved what a student-built university cheer squad can accomplish with disciplined fundamentals, trust in every catch, and relentless teamwork."
+      ],
+      gallery: [
+        { src: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg", cap: "Ending pyramid pose on our debut competition mat" },
+        { src: "media/2025_debut_comp/comp_2025_opening_uniform_bow.jpg", cap: "Opening formation in custom HKU Cheer uniforms & comp bows" },
+        { src: "media/2025_sai_kung_comp/saikung_2025_kick_full_toss.jpg", cap: "Kick-full basket toss on the competition floor" }
       ]
     },
     {
-      id: "N5", slug: "202411-gin-lee-showcase", date: "Nov 2024", tag: "Showcase", readTime: "2 min read",
+      id: "N5", slug: "202411-gin-lee-showcase", date: "Nov 2024", tag: "Showcase", readTime: "3 min read",
       img: "media/2024_commercial_radio/radio_2024_gin_lee_full.jpg",
       title: "Commercial Radio × Gin Lee Stage Showcase",
       body: "Our first-ever major live stage showcase — performing both a full group set with Gin Lee and our own small-group stunt showcase.",
+      facts: [
+        { k: "Date", v: "November 2024" },
+        { k: "Partner", v: "Commercial Radio (商台 903) × Gin Lee 李幸倪" },
+        { k: "Event", v: "廣東歌關注組 × Gin Lee《尋找跟我不一樣》" },
+        { k: "Sets", v: "1 Full Group Show × Gin Lee + 1 Small-Group HKU Cheer Stunt Set" }
+      ],
+      highlights: [
+        "Our first-ever major external stage production in partnership with Commercial Radio (商台).",
+        "Delivered two distinct sets: a full-squad collaboration stage alongside Gin Lee, plus a dedicated small-group HKU Cheer coed stunt showcase.",
+        "Built our live-stage blueprint for tight cue timing, stage dimensions, and brand-ready showmanship."
+      ],
       paragraphs: [
         "In November 2024, HKU Cheerleading Society took the stage for Commercial Radio (商台) × Gin Lee《尋找跟我不一樣》— delivering both a full-squad performance alongside Gin Lee and a dedicated small-group coed stunt showcase.",
-        "It marked our first major external stage production and laid the blueprint for how HKU Cheer partners with brands, media productions, and campus festivals."
+        "Adapting high-flying coed stunts and basket tosses to a live concert stage meant dialing in every count, lighting cue, and landing mark down to the inch. Both the full-group collaboration and our standalone small-group set brought the house down.",
+        "It marked our first major external stage production and laid the blueprint for how HKU Cheer partners with brands, media productions, and campus festivals across Hong Kong."
+      ],
+      gallery: [
+        { src: "media/2024_commercial_radio/radio_2024_gin_lee_full.jpg", cap: "Full-squad stage showcase with Gin Lee (Commercial Radio 商台)" },
+        { src: "media/2024_commercial_radio/radio_2024_small_group_toss.jpg", cap: "Small-group HKU Cheer coed stunt & toss showcase" },
+        { src: "media/2024_merrier_together/merrier_together_2024_podium_toss.jpg", cap: "Campus live showcase energy (Merrier Together, 2024)" }
       ]
     }
   ],

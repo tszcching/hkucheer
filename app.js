@@ -776,15 +776,41 @@ window.openNewsArticleModal = (idxOrSlug) => {
   render();
 };
 
+window.openNewsGalleryLightbox = (slug, idx) => {
+  const list = state.db.publicNews || [];
+  const n = list.find(x => x.slug === slug) || list[0];
+  if (!n || !n.gallery || !n.gallery.length) return;
+  const i = ((idx % n.gallery.length) + n.gallery.length) % n.gallery.length;
+  const item = n.gallery[i];
+  showModal(`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px">
+      <span class="pill pill-red">${n.tag} · ${i + 1} / ${n.gallery.length}</span>
+      <button class="btn btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div style="position:relative;background:#09090b;border-radius:10px;overflow:hidden;text-align:center">
+      <img src="${item.src}" alt="${item.cap || n.title}" style="width:100%;max-height:68vh;object-fit:contain;display:block;margin:0 auto" />
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px">
+      <button class="btn btn-sm" onclick="openNewsGalleryLightbox('${slug}', ${i - 1})">← Prev</button>
+      <div class="muted" style="font-size:13px;text-align:center;flex:1">${item.cap || n.title}</div>
+      <button class="btn btn-sm" onclick="openNewsGalleryLightbox('${slug}', ${i + 1})">Next →</button>
+    </div>
+  `);
+};
+
 function viewPublicNewsArticle() {
   const list = state.db.publicNews || [];
   const n = list.find(x => x.slug === state.newsSlug) || list[0];
   if (!n) return viewPublicNews();
   const others = list.filter(x => x.id !== n.id).slice(0, 3);
   const paras = n.paragraphs && n.paragraphs.length ? n.paragraphs : [n.body];
-  const shareUrl = `${location.origin}/news/${n.slug || n.id.toLowerCase()}/`;
+  const facts = n.facts || [];
+  const highlights = n.highlights || [];
+  const gallery = n.gallery || [];
+  const slug = n.slug || n.id.toLowerCase();
+  const shareUrl = `${location.origin}/news/${slug}/`;
   return `
-    <div class="v10-paper-wrap" style="max-width:860px">
+    <div class="v10-paper-wrap" style="max-width:920px">
       <div class="row-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.12);margin-bottom:28px">
         <button class="btn btn-sm v10-ink-btn" onclick="setTab('public_news')">← All News</button>
         <div class="row-actions" style="gap:8px">
@@ -794,15 +820,56 @@ function viewPublicNewsArticle() {
       </div>
 
       <article>
-        <div class="v10-story-meta">${n.tag} &nbsp;/&nbsp; ${n.date}${n.readTime ? ` &nbsp;/&nbsp; ${n.readTime}` : ""}</div>
+        <div class="v10-story-meta">${n.tag} &nbsp;/&nbsp; ${n.date}${n.readTime ? ` &nbsp;/&nbsp; ${n.readTime}` : ""}${gallery.length ? ` &nbsp;/&nbsp; ${gallery.length} Photos` : ""}</div>
         <h1 class="v10-lead-headline" style="font-size:clamp(30px,4.4vw,48px);margin-bottom:22px">${n.title}</h1>
-        <div class="v10-lead-photo" style="aspect-ratio:16/9;margin-bottom:28px">
-          <img src="${n.img || 'media/2025_regday/regday_2025_booth.jpg'}" alt="${n.title}" />
+        <div class="v10-lead-photo" style="aspect-ratio:16/9;margin-bottom:24px;cursor:${gallery.length ? 'pointer' : 'default'}" ${gallery.length ? `onclick="openNewsGalleryLightbox('${slug}', 0)"` : ""}>
+          <img src="${n.img || 'media/2025_regday/regday_2025_booth.jpg'}" alt="${n.title}" style="object-position:50% 24%" />
         </div>
-        <div style="max-width:66ch;font-size:16px;line-height:1.82;color:#d4d4d8">
+
+        ${facts.length ? `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;padding:16px 0;margin-bottom:26px;border-top:1px solid rgba(255,255,255,0.14);border-bottom:1px solid rgba(255,255,255,0.14)">
+            ${facts.map(f => `
+              <div>
+                <div style="font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#fca5a5;margin-bottom:4px">${f.k}</div>
+                <div style="font-size:13.5px;color:#f4f4f6;line-height:1.45">${f.v}</div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        <div style="max-width:68ch;font-size:16px;line-height:1.82;color:#d4d4d8">
           ${paras.map(p => `<p style="margin:0 0 18px">${p}</p>`).join("")}
         </div>
-        <div class="row-actions" style="gap:10px;margin-top:28px;padding-top:22px;border-top:1px solid rgba(255,255,255,0.12)">
+
+        ${highlights.length ? `
+          <div style="max-width:68ch;margin:26px 0 32px;padding-left:18px;border-left:2px solid #dc2626">
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#fca5a5;margin-bottom:10px">Event Highlights</div>
+            <ul style="margin:0;padding-left:16px;color:#e4e4e7;font-size:14.5px;line-height:1.72">
+              ${highlights.map(h => `<li style="margin-bottom:6px">${h}</li>`).join("")}
+            </ul>
+          </div>
+        ` : ""}
+
+        ${gallery.length > 1 ? `
+          <section style="margin-top:34px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.14)">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;gap:12px">
+              <div class="v10-col-label" style="margin:0">Photo Gallery · ${gallery.length} Shots</div>
+              <span style="font-size:12px;color:#a1a1aa">Tap any photo to view full size</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+              ${gallery.map((g, gi) => `
+                <figure style="margin:0;cursor:pointer;group" onclick="openNewsGalleryLightbox('${slug}', ${gi})">
+                  <div style="aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:#141418">
+                    <img src="${g.src}" alt="${g.cap || n.title}" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:50% 24%;transition:transform 0.35s ease;display:block" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'" />
+                  </div>
+                  ${g.cap ? `<figcaption style="font-size:12px;color:#a1a1aa;margin-top:6px;line-height:1.4">${g.cap}</figcaption>` : ""}
+                </figure>
+              `).join("")}
+            </div>
+          </section>
+        ` : ""}
+
+        <div class="row-actions" style="gap:10px;margin-top:32px;padding-top:22px;border-top:1px solid rgba(255,255,255,0.12)">
           <button class="btn btn-primary btn-sm" onclick="setTab('public_signup')">Join HKU Cheer</button>
           <button class="btn btn-sm v10-ink-btn" onclick="setTab('public_history')">Explore Our History</button>
         </div>
@@ -1242,13 +1309,13 @@ function viewPublicTeam() {
     { role: "Assistant Coach", group: "Coaches", name: "Justin", img: "media/2025_debut_comp/comp_2025_opening_uniform_bow.jpg", focus: "Athlete Conditioning · Drill Support · Stunt Technique & Progression · Coed Stunts", bio: "Supports athlete conditioning, drill execution, stunt technique progression, and coed stunt groups." }
   ];
   const exco = [
-    { role: "President (P)", group: "ExCo", name: "Liu Long Kiu", ig: "hkucheerleading", img: "media/2026_sai_kung_comp/saikung_2026_double_ext_hero.jpg", focus: "Strategy · External Partners · Society Governance", bio: "Chief executive representing HKU Cheerleading Society across HKU, CCSO, and external partners." },
-    { role: "Vice-President (VP)", group: "ExCo", name: "Vice-President", ig: "hkucheerleading", img: "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg", focus: "Internal Operations · Cross-Team Coordination · Events", bio: "Supports society leadership, internal operations, and cross-committee coordination." },
-    { role: "General Secretary (Gen Sec)", group: "ExCo", name: "Muzambli Mikail Muzafar Bin", ig: "hkucheerleading", img: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg", focus: "CCSO Compliance · AGM/EGM · Training Logistics", bio: "Oversees governance, CCSO compliance, AGM/EGM records, and regular training logistics." },
+    { role: "President (P)", group: "ExCo", name: "Karen", ig: "hkucheerleading", img: "media/2025_lucozade/lucozade_2025_karen_soc_tee.jpg", focus: "Strategy · External Partners · Society Governance", bio: "Chief executive representing HKU Cheerleading Society across HKU, CCSO, and external partners." },
+    { role: "Vice-President (VP)", group: "ExCo", name: "Shanice", ig: "hkucheerleading", img: "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg", focus: "Internal Operations · Cross-Team Coordination · Events", bio: "Supports society leadership, internal operations, and cross-committee coordination." },
+    { role: "General Secretary (Gen Sec)", group: "ExCo", name: "Mikail", ig: "hkucheerleading", img: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg", focus: "CCSO Compliance · AGM/EGM · Training Logistics", bio: "Oversees governance, CCSO compliance, AGM/EGM records, and regular training logistics." },
     { role: "Financial Secretary (Fin Sec)", group: "ExCo", name: "Jacky", ig: "hkucheerleading", img: "media/2025_regday/regday_2025_booth.jpg", focus: "Budgeting · Sponsorships · Transparent Audits", bio: "Manages society budgeting, fee receipts, LCSD reimbursements, and annual financial auditing." },
-    { role: "Publication Secretary (Pub Sec)", group: "ExCo", name: "Publication Secretary", ig: "hkucheerleading", img: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", focus: "Brand Identity · @hkucheerleading · Reels & Campaigns", bio: "Leads photography, Reels, design identity, and recruitment campaigns across @hkucheerleading." },
-    { role: "Team Coordinator (Team Co)", group: "ExCo", name: "Team Coordinator", ig: "hkucheerleading", img: "media/2026_sai_kung_comp/saikung_2026_pyramid_transition.jpg", focus: "Training Ops · Court Bookings · Squad Readiness", bio: "Coordinates LCSD courts, equipment, uniforms, and communication between coaches and athletes." },
-    { role: "Welfare Secretary (Wel Sec)", group: "ExCo", name: "Welfare Secretary", ig: "hkucheerleading", img: "media/2025_oday/oday_2025_exco_beach.jpg", focus: "Member Welfare · Brand Giveaways · Squad Socials", bio: "Builds team culture, socials, O-Day experiences, and member welfare sponsorships." }
+    { role: "Publication Secretary (Pub Sec)", group: "ExCo", name: "Raymond", ig: "hkucheerleading", img: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", focus: "Brand Identity · @hkucheerleading · Reels & Campaigns", bio: "Leads photography, Reels, design identity, and recruitment campaigns across @hkucheerleading." },
+    { role: "Team Coordinator (Team Co)", group: "ExCo", name: "Sophia", ig: "hkucheerleading", img: "media/2026_sai_kung_comp/saikung_2026_pyramid_transition.jpg", focus: "Training Ops · Court Bookings · Squad Readiness", bio: "Coordinates LCSD courts, equipment, uniforms, and communication between coaches and athletes." },
+    { role: "Welfare Secretary (Wel Sec)", group: "ExCo", name: "Nat", ig: "hkucheerleading", img: "media/2025_oday/oday_2025_exco_beach.jpg", focus: "Member Welfare · Brand Giveaways · Squad Socials", bio: "Builds team culture, socials, O-Day experiences, and member welfare sponsorships." }
   ];
   const advisors = [
     { role: "Internal Advisor", group: "Advisor", name: "Charlotte", img: "media/2024_commercial_radio/radio_2024_gin_lee_full.jpg", focus: "ExCo Operations · Governance Continuity · Alumni Bridge", bio: "Past ExCo alumni advisor supporting smooth session handovers, society governance, and operational continuity." }

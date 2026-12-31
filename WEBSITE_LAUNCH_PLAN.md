@@ -73,6 +73,7 @@
 ### D. Access Control, Staging Security & Handover
 - **Unknown Google Logins:** Create `AID` + `EID` and land on `Pending / Join Application` (zero venue/member data) until ExCo approves or links to a `TID`.
 - **Annual ExCo Handover ("過莊"):** 1-click Admin action downgrades outgoing ExCo `AID` permissions to Alumni/Teammate while preserving their `TID` history.
+- **Existing Member Launch Claim Email (`TID` ↔ `AID` Linking):** When Phase 2 launches with real D1 data, send every current active teammate (`T001`–`T0xx`) a 1-tap **"Activate Your HKU Cheer Account"** email with a signed claim link → they tap **Continue with Google** → automatically links their Google `AID` (even personal Gmail!) to their existing `TID` with zero duplicate profiles.
 - **Separate Staging Environment (Flagged right before real-data launch):** Keep all work in `main` for now. Right before publishing with real member data, branch `staging` (`staging.hkucheer.com` + separate `staging` D1/R2) protected by **Cloudflare Zero Trust Access** (free up to 50 users — hard login gate before any HTML/JS loads so outsiders can never see staging or internal ops).
 
 ### E. Real 2026–27 ExCo Roster (Pending Role Mapping + IG Handles)
