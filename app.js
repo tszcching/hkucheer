@@ -2501,7 +2501,7 @@ window.submitProofModal = (invId) => {
   inv.proofUrl = hasFile ? window._lastProofDataUrl : null;
   logAudit(inv.personName, `Uploaded ${method} proof (${inv.proofFile}) for ${inv.id}`, "Finance");
   closeModal();
-  toast(method === "Cash (at training)" ? "Cash payment noted! Settle with Fin Sec at next training." : "Proof uploaded! You can view it anytime while awaiting Fin approval.");
+  toast(method === "Cash (at training)" ? "Cash payment noted! Settle with Fin Sec at next training — official receipt sent once verified." : "Proof uploaded! Sent 'Upload Received (Pending Fin Sec Check)' email — official receipt & registration confirmation send upon Fin Sec approval.");
   render();
 };
 
