@@ -487,7 +487,9 @@ function renderChrome() {
 function render() {
   const isPublicPage = state.tab.startsWith("public_") || state.tab === "login";
   const isHubPage = state.tab.startsWith("member_");
+  const isLightPubPage = ["public_news", "public_store", "public_partners"].includes(state.tab);
   document.body.classList.toggle("is-public", isPublicPage);
+  document.body.classList.toggle("is-light-pub", isLightPubPage);
   document.body.classList.toggle("is-hub", isHubPage);
   document.body.classList.toggle("is-crm", !isPublicPage && !isHubPage);
   renderChrome();
@@ -721,90 +723,63 @@ function viewPublicNews() {
   const f = window._newsFilter || "All";
   const list = state.db.publicNews.map((n, idx) => ({ ...n, origIdx: idx })).filter(n => f === "All" || n.tag === f);
   const [lead, ...rest] = list;
-  const tickerItems = ["WINTER INTAKE OPEN", "2026 SAI KUNG COMP 🥈", "2026 HK CHAMPS 🥉", "COMMERCIAL RADIO × GIN LEE", "POCARI SWEAT × HKU CHEER", "@HKUCHEERLEADING"];
   return `
-    <section class="hc-hero-stage" id="hcHeroStage" style="height:128vh">
-      <div class="hc-hero-sticky">
-        <div class="hc-hero-bg" style="background-image:url('/stage_toss.jpg')"></div>
-        <div class="hc-hero-scrim"></div>
-        <div class="hc-scroll-cue" aria-hidden="true">Scroll ↓</div>
-        <div class="hc-hero-content">
-          <div class="hc-hero-grid" style="grid-template-columns:1fr">
-            <div class="hc-hero-left">
-              <div class="hc-hero-line"></div>
-              <h1>LATEST NEWS</h1>
-              <div class="hc-hero-serif">Showcases, competitions &amp; squad stories.</div>
-              <div class="hc-hero-details">
-                <p>Announcements, event recaps, and highlights straight from <strong>@hkucheerleading</strong>.</p>
-                <div class="row-actions" style="margin-top:18px">
-                  <a class="btn btn-primary" href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener" style="border-radius:4px;text-decoration:none">Follow @hkucheerleading ↗</a>
-                </div>
-              </div>
-            </div>
-          </div>
+    <div class="v10-paper-wrap">
+      <header class="v10-masthead">
+        <div>
+          <h1 class="v10-mast-title">The HKU Cheer Journal</h1>
+          <p class="v10-mast-sub">Showcases, championship recaps, and squad dispatches from @hkucheerleading.</p>
         </div>
-      </div>
-    </section>
+        <a class="btn btn-sm v10-ink-btn" href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener" style="text-decoration:none">Follow on Instagram</a>
+      </header>
 
-    <div class="v4-marquee" aria-hidden="true">
-      <div class="v4-marquee-track">
-        ${[...tickerItems, ...tickerItems].map(t => `<span class="v4-marquee-item">${t}<span class="v4-marquee-dot">✦</span></span>`).join("")}
-      </div>
-    </div>
-
-    <div class="ace-ed-section">
-      <div class="flat-tabs" style="margin-bottom:28px">
-        ${tags.map(t => `<button class="flat-tab ${f === t ? 'active' : ''}" onclick="window._newsFilter='${t}';render()">${t}</button>`).join("")}
-      </div>
+      <nav class="v10-paper-tabs" aria-label="Filter stories">
+        ${tags.map(t => `<button class="v10-ptab ${f === t ? 'active' : ''}" onclick="window._newsFilter='${t}';render()">${t}</button>`).join("")}
+      </nav>
 
       ${lead ? `
-        <article class="v4-reveal" onclick="openNewsArticleModal(${lead.origIdx})" style="cursor:pointer;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:center;padding-bottom:36px;margin-bottom:36px;border-bottom:1px solid rgba(255,255,255,0.12)">
-          <div style="aspect-ratio:16/10;overflow:hidden;border-radius:4px;background:#14141a">
-            <img src="${imgs[lead.origIdx] || imgs[0]}" alt="${lead.title}" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.45s ease" />
-          </div>
-          <div>
-            <div style="font-size:12px;color:var(--primary);font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px">${lead.tag} · ${lead.date}</div>
-            <h2 style="font-family:var(--font-title);font-size:clamp(30px,3.6vw,44px);line-height:1.02;color:#ffffff;margin:0 0 12px">${lead.title}</h2>
-            <p class="muted" style="font-size:15.5px;line-height:1.65;margin:0 0 18px;max-width:52ch">${lead.body}</p>
-            <div class="row-actions" style="gap:10px">
-              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openNewsArticleModal(${lead.origIdx})">Read Full Story →</button>
-              <button class="btn btn-sm" onclick="event.stopPropagation();setTab('public_signup')">Join HKU Cheer</button>
+        <section class="v10-frontpage">
+          <article class="v10-lead-story" onclick="openNewsArticleModal(${lead.origIdx})">
+            <div class="v10-lead-photo">
+              <img src="${imgs[lead.origIdx] || imgs[0]}" alt="${lead.title}" />
             </div>
-          </div>
-        </article>
+            <div class="v10-story-meta">${lead.tag} &nbsp;/&nbsp; ${lead.date}</div>
+            <h2 class="v10-lead-headline">${lead.title}</h2>
+            <p class="v10-lead-deck">${lead.body}</p>
+            <div class="row-actions" style="gap:10px;margin-top:16px">
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openNewsArticleModal(${lead.origIdx})">Read full story</button>
+              <button class="btn btn-sm v10-ink-btn" onclick="event.stopPropagation();setTab('public_signup')">Join HKU Cheer</button>
+            </div>
+          </article>
+
+          <aside class="v10-index-col">
+            <div class="v10-col-label">Recent Dispatches</div>
+            ${rest.length ? rest.map(n => `
+              <article class="v10-index-item" onclick="openNewsArticleModal(${n.origIdx})">
+                <div class="v10-story-meta">${n.date} &nbsp;/&nbsp; ${n.tag}</div>
+                <h3 class="v10-index-title">${n.title}</h3>
+                <p class="v10-index-excerpt">${n.body}</p>
+              </article>
+            `).join("") : `<p class="v10-index-excerpt">No other stories in this category yet.</p>`}
+          </aside>
+        </section>
       ` : ""}
 
-      ${rest.length ? `
-        <div class="v9-blog-grid">
-          ${rest.map(n => `
-            <article class="v9-blog-card v4-reveal" onclick="openNewsArticleModal(${n.origIdx})">
-              <div class="v9-blog-img">
-                <img src="${imgs[n.origIdx] || 'media/2025_regday/regday_2025_booth.jpg'}" alt="${n.title}" />
-                <span class="v9-blog-tag">${n.tag}</span>
-              </div>
-              <div class="v9-blog-meta">${n.date} · 2 min read</div>
-              <h3 class="v9-blog-title">${n.title}</h3>
-              <p class="v9-blog-excerpt">${n.body}</p>
-              <div class="v9-blog-read">Read Article →</div>
-            </article>
+      <section class="v10-contact-sheet">
+        <div class="v10-sheet-head">
+          <h2>From @hkucheerleading</h2>
+          <a href="https://www.instagram.com/hkucheerleading/" target="_blank" rel="noopener">View Instagram</a>
+        </div>
+        <div class="v10-ig-grid">
+          ${state.db.igPosts.map(p => `
+            <a href="${p.url}" target="_blank" rel="noopener" class="v10-ig-tile">
+              <div class="v10-ig-photo"><img src="${p.img}" alt="${p.tag}" /></div>
+              <div class="v10-ig-date">${p.date}</div>
+              <div class="v10-ig-cap">${p.caption}</div>
+            </a>
           `).join("")}
         </div>
-      ` : ""}
-
-      <div class="ace-editorial-head" style="margin-bottom:18px">
-        <h2>FROM @HKUCHEERLEADING</h2>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px">
-        ${state.db.igPosts.map(p => `
-          <a href="${p.url}" target="_blank" rel="noopener" style="position:relative;aspect-ratio:4/5;border-radius:6px;overflow:hidden;display:block;text-decoration:none;background:#14141a">
-            <img src="${p.img}" alt="${p.tag}" style="width:100%;height:100%;object-fit:cover;display:block" />
-            <div style="position:absolute;inset:auto 0 0 0;padding:40px 14px 14px;background:linear-gradient(to top,rgba(10,10,13,0.92),rgba(10,10,13,0.45) 60%,transparent);color:#fff">
-              <div style="font-size:11.5px;color:#d4d4d8;margin-bottom:4px">${p.date} · #${p.tag}</div>
-              <div style="font-size:13.5px;line-height:1.4;font-weight:500">${p.caption}</div>
-            </div>
-          </a>
-        `).join("")}
-      </div>
+      </section>
     </div>
   `;
 }
@@ -812,7 +787,7 @@ function viewPublicNews() {
 window._storeFilter = "All";
 function viewPublicStore() {
   if (state.role !== "public") {
-    return `<div class="ace-ed-section">${viewMemberShop()}</div>`;
+    return `<div class="v10-paper-wrap">${viewMemberShop()}</div>`;
   }
   const sf = window._storeFilter || "All";
   const uniqueItems = [];
@@ -823,53 +798,52 @@ function viewPublicStore() {
   const filteredItems = sf === "Public" ? [] : sf === "All" ? uniqueItems : uniqueItems.filter(i => (i.tag || "").toLowerCase().includes(sf.toLowerCase()) || (sf === "Training" && !/comp|event/i.test(i.name)));
 
   return `
-    <div class="ace-ed-section">
-      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <div class="v10-paper-wrap">
+      <header class="v10-masthead">
         <div>
-          <h1 class="ace-ed-title">HKU CHEER STORE</h1>
-          <p class="ace-ed-sub" style="margin-bottom:0">Public merch available to everyone. Log in as a member for official HKU Cheer training kits, bundles &amp; locker stock.</p>
+          <h1 class="v10-mast-title">HKU Cheer Store</h1>
+          <p class="v10-mast-sub">Public merch open to everyone. Sign in for official training kits, bundles, and locker stock.</p>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="setTab('login')">Member Login for Kits →</button>
-      </div>
+        <button class="btn btn-primary btn-sm" onclick="setTab('login')">Member Login</button>
+      </header>
 
-      <div class="v4-reveal" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-top:1px solid rgba(255,255,255,0.14);border-bottom:1px solid rgba(255,255,255,0.14);margin-bottom:26px">
+      <div class="v10-bundle-bar">
         <div>
-          <span style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--primary)">NEW MEMBER STARTER BUNDLE</span>
-          <div style="font-size:16px;font-weight:700;color:#ffffff;margin-top:2px">Training Tee ($150) + Cheer Shorts ($180) = <span style="color:var(--primary)">HK$300</span> <span class="muted" style="font-size:13px">(Save HK$30 inside Member Store)</span></div>
+          <strong>New Member Starter Bundle</strong> — Training Tee ($150) + Cheer Shorts ($180) for <strong style="color:#c81e1e">HK$300</strong> <span style="color:#78716c">(Save HK$30)</span>
         </div>
-        <button class="btn btn-sm" onclick="setTab('login')">Unlock Member Bundle</button>
+        <button class="btn btn-sm v10-ink-btn" onclick="setTab('login')">Unlock in Member Store</button>
       </div>
 
-      <div class="flat-tabs" style="margin-bottom:24px">
-        ${["All", "Public", "Training", "Uniform"].map(t => `<button class="flat-tab ${sf === t ? 'active' : ''}" onclick="window._storeFilter='${t}';render()">${t === "All" ? "All Gear" : t === "Public" ? "Public Merch" : t === "Training" ? "Training Kits" : "Performance / Uniform"}</button>`).join("")}
-      </div>
+      <nav class="v10-paper-tabs" aria-label="Filter store">
+        ${["All", "Public", "Training", "Uniform"].map(t => `<button class="v10-ptab ${sf === t ? 'active' : ''}" onclick="window._storeFilter='${t}';render()">${t === "All" ? "All Gear" : t === "Public" ? "Public Merch" : t === "Training" ? "Training Kits" : "Performance / Uniform"}</button>`).join("")}
+      </nav>
 
-      <div class="ace-shop-grid">
+      <div class="v10-drop-grid">
         ${showSticker ? `
-        <div class="ace-shop-tile v4-reveal" onclick="openGuestStickerOrderModal()">
-          <div class="ace-shop-img-wrap">
+        <article class="v10-drop-item" onclick="openGuestStickerOrderModal()">
+          <div class="v10-drop-photo">
             <img src="media/2025_regday/regday_2025_booth.jpg" alt="HKU Cheer Sticker Pack" />
-            <span class="ace-shop-badge" style="background:var(--primary)">Public · Order Online</span>
+            <span class="v10-drop-flag is-open">Order Online</span>
           </div>
-          <div class="ace-shop-meta">
+          <div class="v10-drop-row">
             <h3>HKU Cheer Sticker Pack (4 Designs)</h3>
-            <span class="ace-shop-price">HK$20</span>
+            <span class="v10-drop-price">HK$20</span>
           </div>
-          <div class="muted" style="font-size:13px;margin-top:2px">Red Crown, HKU Cheer, Metal 港大競啦, Est. 2023</div>
-        </div>` : ""}
+          <div class="v10-drop-note">Red Crown, HKU Cheer, Metal 港大競啦, Est. 2023</div>
+        </article>` : ""}
 
         ${filteredItems.map(item => `
-          <div class="ace-shop-tile v4-reveal" onclick="setTab('login')">
-            <div class="ace-shop-img-wrap">
-              <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" style="filter:saturate(0.88)" />
-              <span class="ace-shop-badge">Members only</span>
+          <article class="v10-drop-item" onclick="setTab('login')">
+            <div class="v10-drop-photo">
+              <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" />
+              <span class="v10-drop-flag">Members Only</span>
             </div>
-            <div class="ace-shop-meta">
+            <div class="v10-drop-row">
               <h3>${item.name}</h3>
-              <span class="ace-shop-price" style="color:var(--muted)">Login</span>
+              <span class="v10-drop-price is-muted">Login</span>
             </div>
-            <div class="muted" style="font-size:13px;margin-top:2px">${item.tag} · Active HKU Cheer members</div>
-          </div>
+            <div class="v10-drop-note">${item.tag}</div>
+          </article>
         `).join("")}
       </div>
     </div>
@@ -1217,140 +1191,119 @@ window.applyFitToQuote = () => {
 };
 
 function viewPublicPartners() {
-  const pNames = ["Commercial Radio (商台) × Gin Lee", "CEDARS × Starbucks (MERRIER TOGETHER)", "Pocari Sweat HK", "Lucozade HK", "TeamHKU 10th Anniversary", "2025新春籃球賀歲盃", "Havaianas", "s/ash 5G"];
   const isLowCeil = window._pfCeil.includes("Under 4m");
   const isRush = window._pfLead.includes("Rush");
   const fitMsg = isLowCeil
-    ? "Low ceiling detected — we can adapt with partner stunts, low pyramids & high-energy crowd choreography (no high basket tosses)."
+    ? "Low ceiling detected — we adapt with partner stunts, low pyramids & crowd choreography (no high basket tosses)."
     : isRush
-    ? "Short notice (< 3 weeks) — availability depends on HKU exam schedules & routine complexity. Submit below so ExCo can check fast!"
-    : "Great fit! Full coed stunts, pyramids & basket tosses unlocked (max ~3 min high-impact showcase).";
+    ? "Short notice (< 3 weeks) — availability depends on HKU exam schedules & routine complexity. Submit your details so ExCo can check fast."
+    : "Great fit — full coed stunts, pyramids & basket tosses unlocked (max ~3 min high-impact showcase).";
 
   return `
-    <div class="v4-marquee" aria-hidden="true" style="margin-bottom:0">
-      <div class="v4-marquee-track">
-        ${[...pNames, ...pNames].map(t => `<span class="v4-marquee-item">${t}<span class="v4-marquee-dot">✦</span></span>`).join("")}
-      </div>
-    </div>
-
-    <div class="ace-ed-section">
-      <div class="row-actions" style="justify-content:space-between;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap;gap:14px">
+    <div class="v10-paper-wrap">
+      <header class="v10-masthead">
         <div>
-          <div style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--primary);margin-bottom:6px">BRAND DECK &amp; LIVE BOOKINGS</div>
-          <h1 class="ace-ed-title">PARTNER WITH HKU CHEER</h1>
-          <p class="ace-ed-sub" style="margin-bottom:0">High-impact coed stunts, pyramids, campus sampling &amp; student-athlete brand activations at The University of Hong Kong.</p>
+          <h1 class="v10-mast-title">Partner with HKU Cheer</h1>
+          <p class="v10-mast-sub">Live coed stunt showcases, campus product sampling, and student-athlete campaigns at The University of Hong Kong.</p>
         </div>
         <div class="row-actions" style="gap:8px;flex-wrap:wrap">
-          <a class="btn btn-sm" href="https://wa.me/85251854122?text=Hi%20HKU%20Cheer%20Partnership%20Team%2C%20we%27re%20inquiring%20from%20hkucheer.com%20about%20a%20showcase%20or%20brand%20collaboration!" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp Partnership Team</a>
-          <a class="btn btn-primary btn-sm" href="#partners-quote" onclick="document.getElementById('partnerQuoteCard')?.scrollIntoView({behavior:'smooth'});return false" style="text-decoration:none">Request a Quote ↓</a>
+          <a class="btn btn-sm v10-ink-btn" href="https://wa.me/85251854122?text=Hi%20HKU%20Cheer%20Partnership%20Team%2C%20we%27re%20inquiring%20from%20hkucheer.com%20about%20a%20showcase%20or%20brand%20collaboration!" target="_blank" rel="noopener" style="text-decoration:none">WhatsApp Partnership Team</a>
+          <a class="btn btn-primary btn-sm" href="#partnerQuoteCard" onclick="document.getElementById('partnerQuoteCard')?.scrollIntoView({behavior:'smooth'});return false" style="text-decoration:none">Request a Quote</a>
         </div>
-      </div>
+      </header>
 
-      <div class="v4-score-strip v4-reveal">
-        <div class="v4-score-cell"><div class="v4-score-num">30+</div><div class="v4-score-lbl">Active HKU Athletes</div></div>
-        <div class="v4-score-cell"><div class="v4-score-num">3 Min</div><div class="v4-score-lbl">Peak Stunt Showcases</div></div>
-        <div class="v4-score-cell"><div class="v4-score-num">8+</div><div class="v4-score-lbl">Major Brand Collabs</div></div>
-        <div class="v4-score-cell"><div class="v4-score-num">3–4 Wk</div><div class="v4-score-lbl">Standard Lead Time</div></div>
-      </div>
+      <section class="v10-cap-grid">
+        <div class="v10-cap-col">
+          <h3>Live Stage &amp; Event Showcases</h3>
+          <p>Custom <strong>~2–3 min stunt &amp; pyramid sets</strong> tailored to your venue (4–5m+ ceiling or adapted low-ceiling staging). Proven at <strong>Commercial Radio × Gin Lee</strong> and <strong>TeamHKU 10th Anniversary</strong>.</p>
+        </div>
+        <div class="v10-cap-col">
+          <h3>Product &amp; Hydration Sampling</h3>
+          <p>Direct student-athlete sampling at O-Day, RegDay, and squad sessions, plus member welfare discounts. Trusted by <strong>Pocari Sweat</strong>, <strong>Lucozade</strong>, <strong>Havaianas</strong>, and <strong>s/ash 5G</strong>.</p>
+        </div>
+        <div class="v10-cap-col">
+          <h3>Campus &amp; Social Campaigns</h3>
+          <p>High-retention stunt Reels, athlete-tagged coverage on <strong>@hkucheerleading</strong>, and live campus activations such as <strong>MERRIER TOGETHER (CEDARS × Starbucks)</strong>.</p>
+        </div>
+      </section>
 
-      <div class="ed-spec-strip v4-reveal" style="margin-top:8px">
-        <div class="ed-spec-col">
-          <div class="ed-spec-num">01 · LIVE SHOWCASES</div>
-          <h3>Stage, Mall &amp; Sports Halftimes</h3>
-          <p>Custom <strong>~2–3 min stunt &amp; pyramid routines</strong> tailored to your stage (4–5m+ ceiling or adapted low-ceiling sets). Proven on major stages like <strong>Commercial Radio × Gin Lee</strong> &amp; <strong>TeamHKU 10th Anniversary</strong>.</p>
+      <section class="v10-showcase-band">
+        <div class="v10-sheet-head">
+          <h2>Selected Showcases &amp; Brand Collabs</h2>
+          <span style="font-size:13px;color:#57534e">30+ HKU Athletes &nbsp;/&nbsp; 3–4 Weeks Standard Notice</span>
         </div>
-        <div class="ed-spec-col">
-          <div class="ed-spec-num">02 · PRODUCT &amp; SAMPLING</div>
-          <h3>O-Day, RegDay &amp; Training Drops</h3>
-          <p>Direct student-athlete sampling, member welfare discounts, and branded O-Day / training content. Trusted by <strong>Pocari Sweat</strong>, <strong>Lucozade</strong>, <strong>Havaianas</strong> &amp; <strong>s/ash 5G</strong>.</p>
+        <div class="ace-mosaic v10-sharp-mosaic" style="margin-bottom:18px">
+          <div class="ace-mosaic-item featured" onclick="openStoryModal(6)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee</div></div>
+          <div class="ace-mosaic-item" onclick="openStoryModal(0)"><img src="stage_toss.jpg" alt="Commercial Radio Solo Set" /><div class="ace-mosaic-cap">Commercial Radio (商台) Set</div></div>
+          <div class="ace-mosaic-item" onclick="openStoryModal(3)"><img src="hku_podium.jpg" alt="MERRIER TOGETHER" /><div class="ace-mosaic-cap">MERRIER TOGETHER (Starbucks)</div></div>
+          <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="outdoor_pyramid.jpg" alt="2025 Debut Competition" /><div class="ace-mosaic-cap">2025 Debut Competition</div></div>
+          <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg" alt="Pocari Sweat 2025 O-Day" style="object-position:center 68%" /><div class="ace-mosaic-cap">Pocari Sweat × HKU Cheer</div></div>
         </div>
-        <div class="ed-spec-col">
-          <div class="ed-spec-num">03 · CAMPUS &amp; REELS</div>
-          <h3>Co-Branded Social Campaigns</h3>
-          <p>High-retention stunt Reels, athlete-tagged IG stories on <strong>@hkucheerleading</strong>, and live HKU campus activations like <strong>MERRIER TOGETHER (CEDARS × Starbucks)</strong>.</p>
+        <div class="v10-partner-line">
+          ${["Commercial Radio (商台) × Gin Lee", "CEDARS × Starbucks (MERRIER TOGETHER)", "Pocari Sweat HK", "Lucozade HK", "TeamHKU 10th Anniversary", "2025新春籃球賀歲盃", "Havaianas", "s/ash 5G", "@costs_official"].join(" &nbsp;/&nbsp; ")}
         </div>
-      </div>
+      </section>
 
-      <div class="v4-fit-box v4-reveal">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--primary);margin-bottom:6px">INTERACTIVE SHOWCASE FIT CHECKER</div>
-        <h2 style="font-family:var(--font-title);font-size:30px;color:#ffffff;margin:0 0 14px">Check Your Venue &amp; Timeline in 3 Taps</h2>
-        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
-          <div class="row-actions" style="flex-wrap:wrap;gap:8px">
-            <span class="muted" style="font-size:12px;min-width:92px">Event Type:</span>
-            ${["Brand / Mall Activation", "Campus / Gala", "Sports Halftime", "Product / Welfare Collab"].map(v => `<button type="button" class="v4-chip ${window._pfType === v ? 'active' : ''}" onclick="window._pfType='${v}';render()">${v}</button>`).join("")}
+      <section class="v10-split-quote" id="partnerQuoteCard">
+        <div class="v10-fit-col">
+          <h2 style="margin:0 0 8px;font-size:24px;letter-spacing:-0.02em">Check Venue &amp; Timeline Fit</h2>
+          <p style="color:#57534e;font-size:14px;line-height:1.6;margin:0 0 18px">Select your event setup below to check stunt clearance and pre-fill the quote form.</p>
+          <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:18px">
+            <div>
+              <div class="v10-field-lbl">Event Type</div>
+              <div class="row-actions" style="flex-wrap:wrap;gap:6px;margin-top:6px">
+                ${["Brand / Mall Activation", "Campus / Gala", "Sports Halftime", "Product / Welfare Collab"].map(v => `<button type="button" class="v10-pchip ${window._pfType === v ? 'active' : ''}" onclick="window._pfType='${v}';render()">${v}</button>`).join("")}
+              </div>
+            </div>
+            <div>
+              <div class="v10-field-lbl">Ceiling &amp; Floor</div>
+              <div class="row-actions" style="flex-wrap:wrap;gap:6px;margin-top:6px">
+                ${["4–5m+ Ceiling", "Outdoor Open Air", "Under 4m (Adapted)"].map(v => `<button type="button" class="v10-pchip ${window._pfCeil === v ? 'active' : ''}" onclick="window._pfCeil='${v}';render()">${v}</button>`).join("")}
+              </div>
+            </div>
+            <div>
+              <div class="v10-field-lbl">Notice Window</div>
+              <div class="row-actions" style="flex-wrap:wrap;gap:6px;margin-top:6px">
+                ${["3–4+ Weeks", "Rush (< 3 Weeks)"].map(v => `<button type="button" class="v10-pchip ${window._pfLead === v ? 'active' : ''}" onclick="window._pfLead='${v}';render()">${v}</button>`).join("")}
+              </div>
+            </div>
           </div>
-          <div class="row-actions" style="flex-wrap:wrap;gap:8px">
-            <span class="muted" style="font-size:12px;min-width:92px">Ceiling / Floor:</span>
-            ${["4–5m+ Ceiling", "Outdoor Open Air", "Under 4m (Adapted)"].map(v => `<button type="button" class="v4-chip ${window._pfCeil === v ? 'active' : ''}" onclick="window._pfCeil='${v}';render()">${v}</button>`).join("")}
-          </div>
-          <div class="row-actions" style="flex-wrap:wrap;gap:8px">
-            <span class="muted" style="font-size:12px;min-width:92px">Notice Window:</span>
-            ${["3–4+ Weeks", "Rush (< 3 Weeks)"].map(v => `<button type="button" class="v4-chip ${window._pfLead === v ? 'active' : ''}" onclick="window._pfLead='${v}';render()">${v}</button>`).join("")}
+          <div class="v10-fit-note">
+            <div style="font-size:13.5px;line-height:1.55;margin-bottom:10px">${fitMsg}</div>
+            <button type="button" class="btn btn-sm v10-ink-btn" onclick="applyFitToQuote()">Apply to quote form</button>
           </div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:rgba(255,255,255,0.04);border-left:3px solid var(--primary)">
-          <div style="font-size:13.5px;color:#f4f4f5;max-width:64ch">${fitMsg}</div>
-          <button type="button" class="btn btn-primary btn-sm" onclick="applyFitToQuote()">Pre-Fill Quote Form ↓</button>
-        </div>
-      </div>
 
-      <div class="ace-editorial-head">
-        <h2>PAST SHOWCASES &amp; BRAND COLLABS</h2>
-      </div>
-      <div class="ace-mosaic" style="margin-bottom:24px">
-        <div class="ace-mosaic-item featured" onclick="openStoryModal(6)"><img src="gin_lee.jpg" alt="Commercial Radio x Gin Lee" /><div class="ace-mosaic-cap">Commercial Radio × Gin Lee</div></div>
-        <div class="ace-mosaic-item" onclick="openStoryModal(0)"><img src="stage_toss.jpg" alt="Commercial Radio Solo Set" /><div class="ace-mosaic-cap">Commercial Radio (商台) Set</div></div>
-        <div class="ace-mosaic-item" onclick="openStoryModal(3)"><img src="hku_podium.jpg" alt="MERRIER TOGETHER" /><div class="ace-mosaic-cap">MERRIER TOGETHER (Starbucks)</div></div>
-        <div class="ace-mosaic-item" onclick="openStoryModal(2)"><img src="outdoor_pyramid.jpg" alt="2025 Debut Competition" /><div class="ace-mosaic-cap">2025 Debut Competition</div></div>
-        <div class="ace-mosaic-item" onclick="openStoryModal(5)"><img src="media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg" alt="Pocari Sweat 2025 O-Day" style="object-position:center 68%" /><div class="ace-mosaic-cap">Pocari Sweat × HKU Cheer</div></div>
-      </div>
-      <div class="ed-partner-wall">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:#71717a;margin-bottom:14px">Selected Partners &amp; Past Events</div>
-        <div class="ed-partner-names">
-          ${[
-            "Commercial Radio (商台) × Gin Lee",
-            "CEDARS × Starbucks (MERRIER TOGETHER)",
-            "Pocari Sweat HK",
-            "Lucozade HK",
-            "TeamHKU 10th Anniversary",
-            "2025新春籃球賀歲盃",
-            "Havaianas",
-            "s/ash 5G",
-            "@costs_official"
-          ].map((p, idx, arr) => `<span>${p}</span>${idx < arr.length - 1 ? `<span class="ed-partner-sep">/</span>` : ""}`).join("")}
+        <div class="v10-quote-col">
+          <h2 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.02em">Request a Quote</h2>
+          <p style="color:#57534e;font-size:13.5px;margin:0 0 16px">Notifies our President, Publicity, Finance &amp; Coach for venue safety and squad readiness review.</p>
+          <form onsubmit="handlePartnerQuote(event)">
+            <div class="grid grid-2">
+              <div class="form-group"><label>Organization / Brand</label><input id="pqOrg" required placeholder="e.g. Brand / Event Agency / HKU Unit" /></div>
+              <div class="form-group"><label>Contact Name &amp; Email / WhatsApp</label><input id="pqContact" required placeholder="e.g. Chris · chris@brand.com" /></div>
+            </div>
+            <div class="form-group">
+              <label>Inquiry Type</label>
+              <select id="pqType" style="width:100%;padding:9px;border-radius:4px;border:1px solid #d6d0c4;background:#fff">
+                <option>Live Showcase (Stunts &amp; Pyramids)</option>
+                <option>Brand / Social Media Collab</option>
+                <option>Sponsorship / Product Partnership</option>
+              </select>
+            </div>
+            <div class="grid grid-2">
+              <div class="form-group"><label>Target Event Date</label><input id="pqDate" type="date" required /></div>
+              <div class="form-group"><label>Target Time / Period</label><input id="pqTime" required placeholder="e.g. 14:00–16:00" /></div>
+            </div>
+            <div class="grid grid-2">
+              <div class="form-group"><label>Venue &amp; Ceiling Height</label><input id="pqVenue" required placeholder="e.g. Indoor hall, ~4–5m ceiling" /></div>
+              <div class="form-group"><label>Estimated Budget (Optional)</label><input id="pqBudget" placeholder="e.g. HK$5,000 – $10,000 or TBD" /></div>
+            </div>
+            <div class="form-group"><label>Brief Notes</label><textarea id="pqNotes" rows="3" style="width:100%;padding:10px;border-radius:4px;border:1px solid #d6d0c4;background:#fff;font-family:inherit" placeholder="Tell us about your event, audience, and theme..."></textarea></div>
+            <button class="btn btn-primary" type="submit">Send Quote Request</button>
+          </form>
+          <div id="pqResult" style="margin-top:14px"></div>
         </div>
-      </div>
-
-      <div id="partnerQuoteCard" class="card" style="max-width:680px;margin:0 auto">
-        <span class="pill pill-red">Direct Quote Request</span>
-        <h2 style="margin:8px 0 4px">Request a Showcase or Collab Quote</h2>
-        <p class="muted" style="margin-bottom:14px">Submitting notifies our <strong>President, Publicity, Finance &amp; Coach</strong> (for venue safety &amp; squad readiness check) so we can reply with a tailored quote.</p>
-        <form onsubmit="handlePartnerQuote(event)">
-          <div class="grid grid-2">
-            <div class="form-group"><label>Organization / Brand</label><input id="pqOrg" required placeholder="e.g. Brand / Event Agency / HKU Unit" /></div>
-            <div class="form-group"><label>Contact Name &amp; Email / WhatsApp</label><input id="pqContact" required placeholder="e.g. Chris · chris@brand.com / 91234567" /></div>
-          </div>
-          <div class="form-group">
-            <label>Inquiry Type</label>
-            <select id="pqType" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border)">
-              <option>Live Showcase (Stunts &amp; Pyramids)</option>
-              <option>Brand / Social Media Collab</option>
-              <option>Sponsorship / Product Partnership</option>
-            </select>
-          </div>
-          <div class="grid grid-2">
-            <div class="form-group"><label>Target Event Date</label><input id="pqDate" type="date" required /></div>
-            <div class="form-group"><label>Target Event Time / Period</label><input id="pqTime" required placeholder="e.g. 14:00–16:00 or Evening / Afternoon" /></div>
-          </div>
-          <div class="grid grid-2">
-            <div class="form-group"><label>Venue &amp; Indoor/Outdoor + Ceiling Height</label><input id="pqVenue" required placeholder="e.g. Indoor hall, ~4–5m ceiling" /></div>
-            <div class="form-group"><label>Estimated Budget Range (Optional)</label><input id="pqBudget" placeholder="e.g. HK$5,000 – $10,000 or TBD" /></div>
-          </div>
-          <div class="form-group"><label>Brief Notes (Routine length, audience, theme)</label><textarea id="pqNotes" rows="3" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font-family:inherit" placeholder="Tell us about your event..."></textarea></div>
-          <button class="btn btn-primary" type="submit">Submit Quote Request</button>
-        </form>
-        <div id="pqResult" style="margin-top:14px"></div>
-      </div>
+      </section>
     </div>
   `;
 }
@@ -2422,52 +2375,51 @@ function viewMemberShop() {
   });
   const cartTotal = state.cart.reduce((s, x) => s + x.priceHkd, 0);
   return `
-    <div class="hub-hero-flat">
+    <header class="v10-masthead">
       <div>
-        <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--primary);margin-bottom:4px">Official Member Lookbook</div>
-        <h2 style="margin:0 0 4px;font-size:24px;letter-spacing:-0.02em">HKU Cheer Store</h2>
-        <div class="muted" style="font-size:13px">Add items or bundles to cart and settle in one PayMe / FPS transfer. Shoe rentals are internal case-by-case.</div>
+        <h1 class="v10-mast-title">HKU Cheer Store</h1>
+        <p class="v10-mast-sub">Add training gear or kit bundles to cart and settle in one PayMe / FPS transfer. Shoe rentals are case-by-case via ExCo.</p>
       </div>
-      <button class="btn btn-primary" onclick="openCartModal()">🛒 Cart (${state.cart.length})${cartTotal ? ` · HK$${cartTotal}` : ""}</button>
-    </div>
+      <button class="btn btn-primary btn-sm" onclick="openCartModal()">Cart (${state.cart.length})${cartTotal ? ` · HK$${cartTotal}` : ""}</button>
+    </header>
 
-    <div style="margin-bottom:28px">
-      <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#f59e0b;margin-bottom:10px">Starter &amp; Kit Bundles</div>
-      <div class="grid grid-2" style="gap:20px">
+    <section style="margin-bottom:34px">
+      <div class="v10-col-label" style="margin-bottom:14px">Kit Bundles</div>
+      <div class="v10-bundle-grid">
         ${state.db.bundles.map(b => `
-          <div class="ace-shop-tile" onclick="openBundleModal('${b.id}')">
-            <div class="ace-shop-img-wrap" style="aspect-ratio:16/9">
+          <article class="v10-drop-item" onclick="openBundleModal('${b.id}')">
+            <div class="v10-drop-photo" style="aspect-ratio:16/10">
               <img src="${b.img}" alt="${b.name}" />
-              <span class="ace-shop-badge" style="background:#059669">Save HK$${b.saveHkd}</span>
+              <span class="v10-drop-flag is-save">Save HK$${b.saveHkd}</span>
             </div>
-            <div class="ace-shop-meta">
+            <div class="v10-drop-row">
               <h3>${b.name}</h3>
-              <span class="ace-shop-price">HK$${b.priceHkd}</span>
+              <span class="v10-drop-price">HK$${b.priceHkd}</span>
             </div>
-            <div class="muted" style="font-size:12.5px;margin-top:2px">${b.items} · Tap to choose sizes →</div>
-          </div>
+            <div class="v10-drop-note">${b.items}</div>
+          </article>
         `).join("")}
       </div>
-    </div>
+    </section>
 
-    <div>
-      <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#a1a1aa;margin-bottom:12px">Individual Gear (Tap for Size Guide &amp; Options)</div>
-      <div class="ace-shop-grid">
+    <section>
+      <div class="v10-col-label" style="margin-bottom:14px">Individual Gear</div>
+      <div class="v10-drop-grid">
         ${uniqueByName.map(item => `
-          <div class="ace-shop-tile" onclick="openProductModal('${item.id}')">
-            <div class="ace-shop-img-wrap">
+          <article class="v10-drop-item" onclick="openProductModal('${item.id}')">
+            <div class="v10-drop-photo">
               <img src="${item.img || 'ace_kit_squad.jpg'}" alt="${item.name}" />
-              <span class="ace-shop-badge">${item.tag}</span>
+              <span class="v10-drop-flag">${item.tag}</span>
             </div>
-            <div class="ace-shop-meta">
+            <div class="v10-drop-row">
               <h3>${item.name}</h3>
-              <span class="ace-shop-price">HK$${item.priceHkd}</span>
+              <span class="v10-drop-price">HK$${item.priceHkd}</span>
             </div>
-            <div class="muted" style="font-size:12.5px;margin-top:2px">Tap to select size &amp; add to cart →</div>
-          </div>
+            <div class="v10-drop-note">Select size &amp; options</div>
+          </article>
         `).join("")}
       </div>
-    </div>
+    </section>
   `;
 }
 
