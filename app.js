@@ -1146,9 +1146,17 @@ function viewPublicHistory() {
   const filter = window._histFilter || "All";
   const years = (state.db.historyMilestones || []).map(y => ({
     ...y,
-    items: filter === "All" ? y.items : y.items.filter(it => it.cat === filter)
+    items: (y.items || []).map((it, origIdx) => ({ ...it, origIdx })).filter(it => filter === "All" || it.cat === filter)
   })).filter(y => y.items.length > 0);
-  const cats = ["All", "Competitions", "Showcases", "Milestones"];
+  const cats = ["All", "Competitions", "Showcases & Collabs", "Camps & Trainings", "Orientation", "Socials", "Milestones"];
+  const catStyle = {
+    "Competitions": "background:rgba(245,158,11,0.18);color:#fcd34d",
+    "Showcases & Collabs": "background:rgba(220,38,38,0.2);color:#fca5a5",
+    "Camps & Trainings": "background:rgba(20,184,166,0.18);color:#5eead4",
+    "Orientation": "background:rgba(139,92,246,0.2);color:#c4b5fd",
+    "Socials": "background:rgba(236,72,153,0.18);color:#f9a8d4",
+    "Milestones": "background:rgba(255,255,255,0.12);color:#e4e4e7"
+  };
 
   return `
     <section class="hc-hero-stage" id="hcHeroStage" style="height:135vh">
@@ -1163,7 +1171,7 @@ function viewPublicHistory() {
               <h1>HKU CHEER HISTORY</h1>
               <div class="hc-hero-serif">Est. April 2023 · The University of Hong Kong.</div>
               <div class="hc-hero-details">
-                <p>Four years of coed stunting, overseas training, stage showcases, and Hong Kong championship podiums.</p>
+                <p>Coed stunting, overseas training, stage showcases, and Hong Kong championship podiums since April 2023.</p>
               </div>
             </div>
           </div>
@@ -1180,7 +1188,7 @@ function viewPublicHistory() {
       </div>
 
       <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px">
-        <div class="flat-tabs" style="margin-bottom:0">
+        <div class="flat-tabs" style="margin-bottom:0;flex-wrap:wrap">
           ${cats.map(c => `
             <button class="flat-tab ${filter === c ? "active" : ""}" onclick="window._histFilter='${c}';render()">${c}</button>
           `).join("")}
@@ -1197,11 +1205,12 @@ function viewPublicHistory() {
             <div class="ed-tl-year">${y.year}</div>
             <div class="ed-tl-headline">${y.headline}</div>
             <div>
-              ${y.items.map((it, idx) => {
+              ${y.items.map((it) => {
                 const evPhotos = (it.photos || []).slice(0, 4);
+                const cStyle = catStyle[it.cat] || "background:rgba(255,255,255,0.12);color:#e4e4e7";
                 return `
-                <div class="ed-tl-item v9-tl-clickable" onclick="openHistoryEventStory('${y.year}', ${idx})">
-                  <div class="ed-tl-date">${it.date}<div style="color:#71717a;font-size:10px;margin-top:2px">${it.cat}</div></div>
+                <div class="ed-tl-item v9-tl-clickable" onclick="openHistoryEventStory('${y.year}', ${it.origIdx})">
+                  <div class="ed-tl-date">${it.date}<div style="margin-top:4px"><span style="display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;padding:2px 6px;border-radius:4px;${cStyle}">${it.cat}</span></div></div>
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
                       <span>${it.text}</span>
