@@ -492,6 +492,35 @@ function render() {
   document.body.classList.toggle("is-light-pub", isLightPubPage);
   document.body.classList.toggle("is-hub", isHubPage);
   document.body.classList.toggle("is-crm", !isPublicPage && !isHubPage);
+  const TAB_TITLES = {
+    public_home: "HKU Cheerleading Society (港大競技啦啦隊學會)",
+    public_team: "Our Team & Leadership | HKU Cheer",
+    public_news: "Latest News & Journal | HKU Cheer",
+    public_history: "Our History (2023–2026) | HKU Cheer",
+    public_store: "HKU Cheer Store & Merch",
+    public_partners: "Partner with HKU Cheer | Showcases & Collabs",
+    public_signup: "Join HKU Cheer | Intakes & Beginner Classes",
+    login: "Member & ExCo Login | HKU Cheer",
+    member_dash: "Teammate Hub | HKU Cheer",
+    member_cal: "Schedule & Sensing | HKU Cheer Hub",
+    member_pay: "Easy Pay & Receipts | HKU Cheer Hub",
+    member_rules: "Rules & T&C | HKU Cheer Hub",
+    member_shop: "Member Store | HKU Cheer Hub",
+    member_profile: "Profile & Password | HKU Cheer Hub",
+    crm_dash: "ExCo Ops Dashboard | HKU Cheer CRM",
+    crm_attendance: "Attendance | HKU Cheer CRM",
+    crm_finance: "Finance & Ledger | HKU Cheer CRM",
+    crm_growth: "Growth & CS Funnel | HKU Cheer CRM",
+    crm_people: "People & Teammates | HKU Cheer CRM",
+    crm_ccso: "CCSO & Governance | HKU Cheer CRM",
+    crm_coach: "教練名單 Coach Roster | HKU Cheer",
+    crm_coach_stunts: "托舉分組 Stunt Groups | HKU Cheer",
+    crm_coach_cal: "訓練時間表 Coach Schedule | HKU Cheer",
+    crm_dev: "Webmaster Dev Hub (GI) | HKU Cheer"
+  };
+  if (state.tab !== "public_news_article" && TAB_TITLES[state.tab]) {
+    document.title = TAB_TITLES[state.tab];
+  }
   renderChrome();
   const app = document.getElementById("app");
   const views = {
@@ -1625,7 +1654,7 @@ function viewLogin() {
       </div>
 
       <div class="card">
-        <h2>1-Click Demo Accounts (4 Roles)</h2>
+        <h2>1-Click Demo Accounts (6 Roles)</h2>
         <p class="muted">Click any account below to preview the <strong>Teammate Hub</strong> or <strong>Internal Ops</strong> immediately.</p>
         <div class="grid" style="gap:10px;margin-top:12px">
           ${DEMO_ACCOUNTS.map(a => `
@@ -1843,7 +1872,7 @@ function viewPublicSignup() {
         <div class="form-group"><label>Full Name *</label><input id="suName" required placeholder="e.g. Jordan Mak" /></div>
         <div class="grid grid-2">
           <div class="form-group"><label>HKU UID *</label><input id="suUid" required placeholder="e.g. 3036123456" /></div>
-          <div class="form-group"><label>Date of Birth *</label><input id="suDob" type="date" required value="2006-05-15" /></div>
+          <div class="form-group"><label>Date of Birth *</label><input id="suDob" type="date" required /></div>
         </div>
         <div class="grid grid-2">
           <div class="form-group"><label>Email *</label><input id="suEmail" type="email" required placeholder="jordan@connect.hku.hk" /></div>
@@ -2091,6 +2120,7 @@ function viewMemberDash() {
       </section>
     </div>
 
+    ${hasPaidSeason ? `
     <div class="card bento-crimson" style="margin-top:24px">
       <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
         <div>
@@ -2112,7 +2142,7 @@ function viewMemberDash() {
           </div>`;
         }).join("")}
       </div>
-    </div>
+    </div>` : ""}
 
     <div class="hub-album-strip">
       <div>
@@ -3350,12 +3380,12 @@ function viewCrmDash() {
     <div class="card bento-aurora" style="margin-bottom:18px">
       <div class="row-actions" style="justify-content:space-between;flex-wrap:wrap;gap:12px">
         <div>
-          <h2 style="margin:0 0 4px;color:#fff">ExCo Ops Dashboard</h2>
-          <div style="color:#a1a1aa;font-size:13.5px">Session 2026–27 · Action-first overview for <strong>${state.userName || state.role}</strong></div>
+          <h2 style="margin:0 0 4px;border-bottom:none;padding-bottom:0">ExCo Ops Dashboard</h2>
+          <div class="muted" style="font-size:13.5px">Session 2026–27 · Action-first overview for <strong>${state.userName || state.role}</strong></div>
         </div>
         <div class="row-actions" style="gap:8px">
-          <button class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border:none" onclick="navigator.clipboard?.writeText(location.origin + '/partners/#partners-quote');toast('Copied Partner Quote Link!')">📋 Copy Quote Link</button>
-          <button class="btn btn-primary btn-sm" onclick="setTab('crm_attendance')">Take Attendance →</button>
+          <button class="btn btn-sm" onclick="navigator.clipboard?.writeText(location.origin + '/partners/#partners-quote');toast('Copied Partner Quote Link!')">Copy Quote Link</button>
+          <button class="btn btn-primary btn-sm" onclick="setTab('crm_attendance')">Take Attendance</button>
         </div>
       </div>
     </div>
@@ -4205,13 +4235,11 @@ window._stuntBoard = window._stuntBoard || [
 window._dragChip = null;
 
 function roleChipStyle(role, dup) {
-  const map = {
-    "Flyer": "background:#fee2e2;color:#991b1b;border-color:#fca5a5",
-    "Main Base": "background:#dbeafe;color:#1e40af;border-color:#93c5fd",
-    "Side Base": "background:#ccfbf1;color:#115e59;border-color:#5eead4",
-    "Back Spot": "background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe"
-  };
-  const base = map[role] || "background:#f4f4f5;color:#27272a;border-color:#d4d4d8";
+  const r = String(role || "");
+  let base = "background:#f4f4f5;color:#27272a;border-color:#d4d4d8";
+  if (/flyer/i.test(r)) base = "background:#fee2e2;color:#991b1b;border-color:#fca5a5";
+  else if (/base/i.test(r)) base = "background:#dbeafe;color:#1e40af;border-color:#93c5fd";
+  else if (/back/i.test(r)) base = "background:#f3e8ff;color:#6b21a8;border-color:#d8b4fe";
   return dup ? `${base};box-shadow:0 0 0 2px #f59e0b` : base;
 }
 
@@ -4219,11 +4247,16 @@ window.stuntDragStart = (pid, fromGid, idx) => { window._dragChip = { pid, fromG
 window.stuntDrop = (toGid) => {
   const c = window._dragChip;
   if (!c) return;
-  if (c.fromGid !== "POOL") {
-    const src = window._stuntBoard.find(g => g.id === c.fromGid);
-    if (src) src.members.splice(c.idx, 1);
-  }
-  if (toGid !== "POOL") {
+  if (toGid === "POOL") {
+    // Unassign athlete cleanly from all groups so they appear in UNASSIGNED POOL
+    window._stuntBoard.forEach(g => {
+      g.members = g.members.filter(m => m.pid !== c.pid);
+    });
+  } else {
+    if (c.fromGid !== "POOL") {
+      const src = window._stuntBoard.find(g => g.id === c.fromGid);
+      if (src) src.members.splice(c.idx, 1);
+    }
     const dst = window._stuntBoard.find(g => g.id === toGid);
     if (dst) dst.members.push({ pid: c.pid, dup: false });
   }
@@ -5725,7 +5758,7 @@ function renderBotWidget() {
     : ["Is it super chur?", "How to join?", "Book a showcase"];
 
   if (!window._botOpen) {
-    root.innerHTML = `<button onclick="window._botOpen=true;renderBotWidget()" style="background:rgba(243,26,26,0.84);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:999px;padding:11px 16px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,0.34),inset 0 1px 0 rgba(255,255,255,0.35)">💬 Ask HKU Cheer</button>`;
+    root.innerHTML = `<button class="v13-chat-fab" aria-label="Ask HKU Cheer" title="Ask HKU Cheer" onclick="window._botOpen=true;renderBotWidget()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>`;
     return;
   }
   root.innerHTML = `
@@ -5915,13 +5948,17 @@ function initScrollReveals() {
     _v4Observer = new IntersectionObserver((entries) => {
       entries.forEach((entry, idx) => {
         if (entry.isIntersecting) {
-          entry.target.style.transitionDelay = `${Math.min(idx * 55, 220)}ms`;
+          entry.target.style.transitionDelay = `${Math.min(idx * 45, 180)}ms`;
           entry.target.classList.add("is-in");
           _v4Observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
-    stdEls.forEach(el => _v4Observer.observe(el));
+    }, { threshold: 0.02, rootMargin: "0px 0px 80px 0px" });
+    stdEls.forEach(el => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 80) el.classList.add("is-in");
+      else _v4Observer.observe(el);
+    });
   }
 
   if (tlEls.length) {
