@@ -1243,7 +1243,7 @@ function viewPublicHistory() {
               <h1>HKU CHEER HISTORY</h1>
               <div class="hc-hero-serif">Est. April 2023 · The University of Hong Kong.</div>
               <div class="hc-hero-details">
-                <p>Coed stunting, overseas training, stage showcases, and Hong Kong championship podiums since April 2023.</p>
+                <p>Coed stunting, monthly squad socials, overseas training camps, live showcases, and Hong Kong championship podiums since April 2023.</p>
               </div>
             </div>
           </div>
