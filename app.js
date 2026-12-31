@@ -574,8 +574,21 @@ function viewPublicHome() {
       </div>
     </section>
 
-    <div class="hc-break-bar">
-      KEEP THE FAITH, BE THE ACE &nbsp;·&nbsp; HKU CHEERLEADING SOCIETY &nbsp;·&nbsp; 香港大學競技啦啦隊學會
+    <div class="v4-marquee" onclick="setTab('public_signup')" style="cursor:pointer;background:#111116;border-top:1px solid rgba(220,38,38,0.45);border-bottom:1px solid rgba(220,38,38,0.45)" title="Join Winter Intake">
+      <div class="v4-marquee-track">
+        ${[
+          "WINTER INTAKE OPEN (DEC–JAN)",
+          "ACTIVELY RECRUITING COED BASES & BOYS",
+          "ZERO EXPERIENCE NEEDED",
+          "KEEP THE FAITH, BE THE ACE",
+          "HKU CHEERLEADING SOCIETY · 港大競技啦啦隊學會",
+          "WINTER INTAKE OPEN (DEC–JAN)",
+          "ACTIVELY RECRUITING COED BASES & BOYS",
+          "ZERO EXPERIENCE NEEDED",
+          "KEEP THE FAITH, BE THE ACE",
+          "HKU CHEERLEADING SOCIETY · 港大競技啦啦隊學會"
+        ].map(t => `<span class="v4-marquee-item">${t}<span class="v4-marquee-dot">✦</span></span>`).join("")}
+      </div>
     </div>
 
     <section class="hc-checker-wrap">
@@ -838,10 +851,28 @@ window.stepShopSlide = (e, trackId, dir) => {
   const track = document.getElementById(trackId);
   if (!track) return;
   const w = track.clientWidth || 1;
-  const total = track.children.length;
+  const realCount = Number(track.dataset.count) || track.children.length;
+  if (realCount < 2) return;
   const cur = Math.round(track.scrollLeft / w);
-  const next = (cur + dir + total) % total;
-  track.scrollTo({ left: next * w, behavior: "smooth" });
+  if (dir > 0) {
+    if (cur >= realCount - 1) {
+      track.scrollTo({ left: realCount * w, behavior: "smooth" });
+      clearTimeout(track._loopT);
+      track._loopT = setTimeout(() => {
+        track.scrollTo({ left: 0, behavior: "instant" });
+        syncShopDots(track);
+      }, 380);
+    } else {
+      track.scrollTo({ left: (cur + 1) * w, behavior: "smooth" });
+    }
+  } else {
+    if (cur <= 0) {
+      track.scrollTo({ left: realCount * w, behavior: "instant" });
+      requestAnimationFrame(() => track.scrollTo({ left: (realCount - 1) * w, behavior: "smooth" }));
+    } else {
+      track.scrollTo({ left: (cur - 1) * w, behavior: "smooth" });
+    }
+  }
 };
 window.jumpShopSlide = (e, trackId, idx) => {
   e.stopPropagation();
@@ -851,7 +882,9 @@ window.jumpShopSlide = (e, trackId, idx) => {
 };
 window.syncShopDots = (track) => {
   const w = track.clientWidth || 1;
-  const idx = Math.round(track.scrollLeft / w);
+  const realCount = Number(track.dataset.count) || track.children.length;
+  const rawIdx = Math.round(track.scrollLeft / w);
+  const idx = rawIdx >= realCount ? 0 : rawIdx;
   const wrap = track.parentElement;
   if (!wrap) return;
   wrap.querySelectorAll(".v11-dot").forEach((d, i) => d.classList.toggle("active", i === idx));
@@ -861,10 +894,11 @@ window.syncShopDots = (track) => {
 };
 function renderShopPhotoReel(trackId, slides, flagHtml) {
   const list = (slides && slides.length) ? slides : [{ src: "ace_kit_squad.jpg", label: "Product" }];
+  const withLoop = list.length > 1 ? [...list, { ...list[0], isClone: true }] : list;
   return `
     <div class="v10-drop-photo v11-reel-wrap">
-      <div class="v11-reel-track" id="${trackId}" onscroll="syncShopDots(this)">
-        ${list.map(s => `<div class="v11-reel-slide" data-label="${s.label || ''}"><img src="${s.src}" alt="${s.label || 'HKU Cheer Merch'}" loading="lazy" /></div>`).join("")}
+      <div class="v11-reel-track" id="${trackId}" data-count="${list.length}" onscroll="syncShopDots(this)">
+        ${withLoop.map(s => `<div class="v11-reel-slide" data-label="${s.label || ''}"><img src="${s.src}" alt="${s.label || 'HKU Cheer Merch'}" loading="lazy" /></div>`).join("")}
       </div>
       ${flagHtml || ""}
       ${list.length > 1 ? `
@@ -914,7 +948,7 @@ function viewPublicStore() {
         ${["All", "Public", "Training", "Uniform"].map(t => `<button class="v10-ptab ${sf === t ? 'active' : ''}" onclick="window._storeFilter='${t}';render()">${t === "All" ? "All Gear" : t === "Public" ? "Public Merch" : t === "Training" ? "Training Kits" : "Performance / Uniform"}</button>`).join("")}
       </nav>
 
-      <div class="v10-drop-grid">
+      <div class="v10-drop-grid v12-balanced-grid" data-count="${(showSticker ? 1 : 0) + filteredItems.length}">
         ${showSticker ? `
         <article class="v10-drop-item" onclick="openGuestStickerOrderModal()">
           ${renderShopPhotoReel("pub-stk-reel", [
@@ -1026,9 +1060,9 @@ function viewPublicHistory() {
 
     <div class="ace-ed-section">
       <div class="v4-score-strip v4-reveal">
-        <div class="v4-score-cell"><div class="v4-score-num">4</div><div class="v4-score-lbl">Seasons Strong</div></div>
-        <div class="v4-score-cell"><div class="v4-score-num">4+</div><div class="v4-score-lbl">HK Comp Trophies</div></div>
-        <div class="v4-score-cell"><div class="v4-score-num">10+</div><div class="v4-score-lbl">Stage &amp; Brand Shows</div></div>
+        <div class="v4-score-cell"><div class="v4-score-num">2</div><div class="v4-score-lbl">Competitive Seasons</div></div>
+        <div class="v4-score-cell"><div class="v4-score-num">5</div><div class="v4-score-lbl">Comp Trophies (4 Comps)</div></div>
+        <div class="v4-score-cell"><div class="v4-score-num">10+</div><div class="v4-score-lbl">Brand Collabs &amp; Shows</div></div>
         <div class="v4-score-cell"><div class="v4-score-num">2023</div><div class="v4-score-lbl">Founded at HKU</div></div>
       </div>
 
@@ -1044,35 +1078,36 @@ function viewPublicHistory() {
       </div>
 
       <div class="ed-timeline">
-        ${years.map(y => {
-          const yPhotos = (state.db.mediaLibrary || []).filter(m => String(m.year) === String(y.year) && m.type === "photo" && m.category !== "archive").slice(0, 5);
-          return `
+        ${years.map(y => `
           <div class="ed-tl-block v4-reveal" id="hist-y-${y.year}">
             <div class="ed-tl-dot"></div>
             <div class="ed-tl-year">${y.year}</div>
             <div class="ed-tl-headline">${y.headline}</div>
             <div>
-              ${y.items.map((it, idx) => `
+              ${y.items.map((it, idx) => {
+                const evPhotos = (it.photos || []).slice(0, 4);
+                return `
                 <div class="ed-tl-item v9-tl-clickable" onclick="openHistoryEventStory('${y.year}', ${idx})">
                   <div class="ed-tl-date">${it.date}<div style="color:#71717a;font-size:10px;margin-top:2px">${it.cat}</div></div>
-                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
-                    <span>${it.text}</span>
-                    <span class="v9-tl-link">Story ↗</span>
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+                      <span>${it.text}</span>
+                      <span class="v9-tl-link">Story ↗</span>
+                    </div>
+                    ${evPhotos.length ? `
+                      <div class="v12-ev-photos">
+                        ${evPhotos.map(src => `
+                          <div class="v12-ev-photo" onclick="event.stopPropagation();showModal('<div class=\\'row-actions\\' style=\\'justify-content:space-between;margin-bottom:10px\\'><strong>${it.date} · ${it.cat}</strong><button class=\\'btn btn-sm\\' onclick=\\'closeModal()\\'>✕</button></div><img src=\\'${src}\\' style=\\'width:100%;max-height:72vh;object-fit:contain;border-radius:4px\\' />')">
+                            <img src="${src}" alt="${it.cat}" loading="lazy" />
+                          </div>
+                        `).join("")}
+                      </div>
+                    ` : ""}
                   </div>
-                </div>
-              `).join("")}
+                </div>`;
+              }).join("")}
             </div>
-            ${yPhotos.length ? `
-              <div class="v4-hist-photo-strip v9-hist-5">
-                ${yPhotos.map(ph => `
-                  <div class="v4-hist-photo" onclick="showModal('<div class=\\'row-actions\\' style=\\'justify-content:space-between;margin-bottom:10px\\'><strong>${ph.title.replace(/'/g, '')}</strong><button class=\\'btn btn-sm\\' onclick=\\'closeModal()\\'>✕</button></div><img src=\\'${ph.src}\\' style=\\'width:100%;max-height:70vh;object-fit:contain;border-radius:6px\\' />')">
-                    <img src="${ph.src}" alt="${ph.title}" />
-                  </div>
-                `).join("")}
-              </div>
-            ` : ""}
-          </div>`;
-        }).join("")}
+          </div>`).join("")}
       </div>
 
       <div class="ace-editorial-head" style="margin-bottom:18px">
@@ -1253,17 +1288,17 @@ function viewPublicTeam() {
 
       ${tf === "All" || tf === "Coaches" ? `
         <div class="ace-editorial-head" style="margin-bottom:20px"><h2>COACHING STAFF</h2></div>
-        <div class="team-grid" style="margin-bottom:48px">${coaches.map(renderFlipCard).join("")}</div>
+        <div class="team-grid v12-balanced-grid" data-count="${coaches.length}" style="margin-bottom:48px">${coaches.map(renderFlipCard).join("")}</div>
       ` : ""}
 
       ${tf === "All" || tf === "ExCo" ? `
         <div class="ace-editorial-head" style="margin-bottom:20px"><h2>EXECUTIVE COMMITTEE (SESSION 2026–27)</h2></div>
-        <div class="team-grid" style="margin-bottom:48px">${exco.map(renderFlipCard).join("")}</div>
+        <div class="team-grid v12-balanced-grid" data-count="${exco.length}" style="margin-bottom:48px">${exco.map(renderFlipCard).join("")}</div>
       ` : ""}
 
       ${tf === "All" || tf === "Advisor" ? `
         <div class="ace-editorial-head" style="margin-bottom:20px"><h2>INTERNAL ADVISOR</h2></div>
-        <div class="team-grid" style="margin-bottom:48px">${advisors.map(renderFlipCard).join("")}</div>
+        <div class="team-grid v12-balanced-grid" data-count="${advisors.length}" style="margin-bottom:48px">${advisors.map(renderFlipCard).join("")}</div>
       ` : ""}
 
       ${tf === "All" || tf === "Archive" ? `
@@ -1744,10 +1779,58 @@ function viewPublicSignup() {
     `;
   }
   return `
+    <div class="v4-marquee" style="margin:-12px -20px 24px;background:#111116;border-top:1px solid rgba(220,38,38,0.45);border-bottom:1px solid rgba(220,38,38,0.45)" aria-hidden="true">
+      <div class="v4-marquee-track">
+        ${[
+          "WINTER INTAKE OPEN (DEC–JAN)",
+          "ACTIVELY RECRUITING COED BASES & BOYS",
+          "FLYERS, BASES & BACK SPOTS WELCOME",
+          "ZERO CHEER EXPERIENCE NEEDED",
+          "EXCHANGE STUDENTS WELCOME",
+          "WINTER INTAKE OPEN (DEC–JAN)",
+          "ACTIVELY RECRUITING COED BASES & BOYS",
+          "FLYERS, BASES & BACK SPOTS WELCOME",
+          "ZERO CHEER EXPERIENCE NEEDED",
+          "EXCHANGE STUDENTS WELCOME"
+        ].map(t => `<span class="v4-marquee-item">${t}<span class="v4-marquee-dot">✦</span></span>`).join("")}
+      </div>
+    </div>
     <div class="flat-tabs" style="max-width:520px;margin:0 auto 18px">
       <button class="flat-tab" onclick="setTab('login')">Member &amp; ExCo Login</button>
       <button class="flat-tab active" onclick="setTab('public_signup')">New Member? Join HKU Cheer</button>
     </div>
+    <section class="v12-season-road" style="max-width:960px;margin:0 auto 28px">
+      <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#f87171;margin-bottom:6px">Typical Annual Rhythm</div>
+      <h3 style="margin:0 0 14px;font-size:20px;color:#fff">What a Year with HKU Cheer Looks Like</h3>
+      <div class="v12-season-grid">
+        <div class="v12-season-step">
+          <div class="v12-season-mo">Aug – Sep</div>
+          <strong>Orientation Intake</strong>
+          <p>RegDay booth, O-Day tasters &amp; early-bird membership (HK$70). Beginner fundamentals kick off.</p>
+        </div>
+        <div class="v12-season-step">
+          <div class="v12-season-mo">Oct – Nov</div>
+          <strong>Fall Training &amp; Showcases</strong>
+          <p>Weekly Thu &amp; Sun stunt progression, campus showcases &amp; adjusted intensity during midterms.</p>
+        </div>
+        <div class="v12-season-step">
+          <div class="v12-season-mo">Dec – Jan</div>
+          <strong>Winter Intake &amp; Comp Prep</strong>
+          <p>Second intake window (HK$100 year-round) + Competition Squad selection &amp; routine choreography.</p>
+        </div>
+        <div class="v12-season-step">
+          <div class="v12-season-mo">Mar</div>
+          <strong>HK Championships</strong>
+          <p>Annual Hong Kong Cheerleading Championships — represent HKU on the competition mat.</p>
+        </div>
+        <div class="v12-season-step">
+          <div class="v12-season-mo">Apr – Jul</div>
+          <strong>Summer Intake &amp; Socials</strong>
+          <p>Post-exam Summer intake, skill upgrades, overseas training camp &amp; squad socials.</p>
+        </div>
+      </div>
+    </section>
+
     <div class="card" style="max-width:520px;margin:0 auto">
       <span class="pill pill-red">Step 1 of 3 · Basic Registration</span>
       <h2 style="margin-top:8px">Join HKU Cheerleading Society</h2>
@@ -2507,7 +2590,7 @@ function viewMemberShop() {
 
     <section>
       <div class="v10-col-label" style="margin-bottom:14px">Individual Gear</div>
-      <div class="v10-drop-grid">
+      <div class="v10-drop-grid v12-balanced-grid" data-count="${uniqueByName.length}">
         ${uniqueByName.map((item, idx) => `
           <article class="v10-drop-item" onclick="openProductModal('${item.id}')">
             ${renderShopPhotoReel("mem-reel-" + idx, item.gallery || [{ src: item.img || "ace_kit_squad.jpg", label: "Product" }], `<span class="v10-drop-flag">${item.tag}</span>`)}

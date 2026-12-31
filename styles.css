@@ -3363,6 +3363,100 @@ body.is-light-pub .topbar {
   .v11-reel-arrow { display: none; }
 }
 
+/* === v12 Smart Balanced Grids (No Lonely Single-Item Row), Per-Event History Photos & /join/ Annual Season Timeline === */
+.v12-balanced-grid {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 28px 24px !important;
+}
+.v12-balanced-grid > * {
+  flex: 0 1 calc(33.333% - 18px);
+  min-width: 240px;
+  max-width: 340px;
+}
+/* Smart 3 + 4 layout when exactly 7 items (e.g., 7 ExCo) on wide screens */
+@media (min-width: 980px) {
+  .v12-balanced-grid[data-count="7"] > *:nth-child(-n+3) {
+    flex: 0 1 calc(33.333% - 18px);
+    max-width: 330px;
+  }
+  .v12-balanced-grid[data-count="7"] > *:nth-child(n+4) {
+    flex: 0 1 calc(25% - 18px);
+    min-width: 210px;
+    max-width: 265px;
+  }
+}
+@media (max-width: 680px) {
+  .v12-balanced-grid > * {
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Per-Event Curated Photos inside History Timeline (Max 4) */
+.v12-ev-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  max-width: 600px;
+}
+.v12-ev-photo {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #14141a;
+  cursor: zoom-in;
+}
+.v12-ev-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+.v12-ev-photo:hover img { transform: scale(1.06); }
+
+/* /join/ Annual HKU Cheer Season Timeline */
+.v12-season-road {
+  padding: 20px 4px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.v12-season-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+.v12-season-step {
+  border-left: 2px solid rgba(220, 38, 38, 0.45);
+  padding-left: 12px;
+}
+.v12-season-mo {
+  font-size: 11px;
+  font-weight: 800;
+  color: #f87171;
+  margin-bottom: 3px;
+}
+.v12-season-step strong {
+  display: block;
+  font-size: 13.5px;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+.v12-season-step p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #a1a1aa;
+  margin: 0;
+}
+@media (max-width: 820px) {
+  .v12-season-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .v12-season-grid { grid-template-columns: 1fr; }
+}
+
 /* Partners Dark Graphite Agency Media Kit */
 .v10-cap-grid {
   display: grid;

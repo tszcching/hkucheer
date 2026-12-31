@@ -258,7 +258,7 @@ window.FAKE_DB = {
       headline: "Hong Kong Championships podium, Sai Kung Comp & EIM 10th",
       items: [
         { date: "Oct – Nov 2026", cat: "Showcases", text: "TeamHKU 10th Anniversary EIM Showcase at Happy Park and 3A Club Festival." },
-        { date: "Aug 2026", cat: "Competitions", text: "2026 Sai Kung District Happy Gymnastics & Cheerleading Competition — 2nd Place (🥈) with @cheerjokers." },
+        { date: "Aug 2026", cat: "Competitions", text: "2026 Sai Kung District Happy Gymnastics & Cheerleading Competition — 2nd Place (🥈) with @cheerjokers.", photos: ["media/2026_sai_kung_comp/saikung_2026_double_ext_hero.jpg", "media/2026_sai_kung_comp/saikung_2026_lib_stunt.jpg", "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg", "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg"] },
         { date: "Feb – Mar 2026", cat: "Competitions", text: "PHAB Comp-Prep Camp and HK Cheerleading Championships 2026 — 3rd Place (🥉) Open Group (25 athletes)." }
       ]
     },
@@ -267,8 +267,8 @@ window.FAKE_DB = {
       headline: "Debut competition medals & Class of 2025",
       items: [
         { date: "Nov 2025", cat: "Milestones", text: "Superpass Dinner and seasonal squad socials." },
-        { date: "Jun – Aug 2025", cat: "Milestones", text: "Lucozade HK partnership, first graduating class (Class of 2025), and Joint HKU–HKUST Boat Party." },
-        { date: "Mar 22, 2025", cat: "Competitions", text: "Debut Competition — won two 1st Runner-Up trophies (🥈🥈) and 4th Place." },
+        { date: "Jun – Aug 2025", cat: "Milestones", text: "Lucozade HK & Pocari Sweat partnerships, first graduating class (Class of 2025), and Joint HKU–HKUST Boat Party.", photos: ["media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", "media/2025_lucozade/lucozade_2025_char_crop_shorts.jpg", "media/2025_lucozade/lucozade_2025_karen_soc_tee.jpg", "media/2025_lucozade/lucozade_2025_arthur_james_tank.jpg"] },
+        { date: "Mar 22, 2025", cat: "Competitions", text: "Debut Competition — won two 1st Runner-Up trophies (🥈🥈) and 4th Place.", photos: ["media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg", "media/2025_debut_comp/comp_2025_opening_uniform_bow.jpg", "media/2025_sai_kung_comp/saikung_2025_kick_full_toss.jpg"] },
         { date: "Feb 2025", cat: "Showcases", text: "2025新春籃球賀歲盃 live halftime cheer showcase." }
       ]
     },
@@ -276,7 +276,7 @@ window.FAKE_DB = {
       year: "2024",
       headline: "Guangzhou camp, Gin Lee & Merrier Together",
       items: [
-        { date: "Nov 2024", cat: "Showcases", text: "Merrier Together (CEDARS × Starbucks) and our first-ever stage showcase for Commercial Radio × Gin Lee." },
+        { date: "Nov 2024", cat: "Showcases", text: "Merrier Together (CEDARS × Starbucks) and our first-ever stage showcase for Commercial Radio × Gin Lee.", photos: ["media/2024_commercial_radio/radio_2024_gin_lee_full.jpg", "media/2024_commercial_radio/radio_2024_small_group_toss.jpg", "media/2024_merrier_together/merrier_together_2024_podium_toss.jpg"] },
         { date: "Sep 2024", cat: "Milestones", text: "Guangzhou Summer Overseas Camp at Guangzhou Sport University with @legos_cheer; Havaianas and s/ash 5G collabs." },
         { date: "Jun – Aug 2024", cat: "Milestones", text: "AGM 23–24 handover, RegDay '24 (Booth #6), and O-Day '24 at Discovery Bay." }
       ]
