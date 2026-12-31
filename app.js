@@ -1090,6 +1090,7 @@ function viewPublicTeam() {
       <div class="v4-flip-inner">
         <div class="v4-flip-front">
           <img src="${c.img}" alt="${c.name}" />
+          <span class="v10-corner-peel" aria-hidden="true"></span>
         </div>
         <div class="v4-flip-back">
           <div>

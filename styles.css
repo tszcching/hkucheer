@@ -2763,6 +2763,23 @@ body.is-crm .mob-bt-btn.active::before {
 .v4-flip-front img {
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
+.v10-corner-peel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, rgba(220, 38, 38, 0.78) 49%, #09090b 51%);
+  box-shadow: -3px -3px 8px rgba(0, 0, 0, 0.38);
+  border-top-left-radius: 3px;
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v4-flip-card:hover .v10-corner-peel,
+.v4-flip-card.is-edge-zoom .v10-corner-peel {
+  width: 30px;
+  height: 30px;
+}
 .v9-archive-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
