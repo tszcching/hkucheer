@@ -1388,15 +1388,15 @@ function viewPublicTeam() {
   const tf = window._teamFilter || "All";
   const ts = window._teamSession || "2026-27";
   const coaches = [
-    { role: "Head Coach", group: "Coaches", name: "Fishball", img: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", bgImg: "media/2026_sai_kung_comp/saikung_2026_double_ext_hero.jpg", focus: "Competition Routine · Coed Stunts · Safety Progression · High-Level Technique", bio: "Leads competition routine choreography, coed stunt progression, high-level technique, and Hong Kong championship preparation." },
+    { role: "Head Coach", group: "Coaches", name: "Fishball", img: "media/portraits/fishball_portrait.jpg", bgImg: "media/2026_sai_kung_comp/saikung_2026_double_ext_hero.jpg", focus: "Competition Routine · Coed Stunts · Safety Progression · High-Level Technique", bio: "Leads competition routine choreography, coed stunt progression, high-level technique, and Hong Kong championship preparation." },
     { role: "Class Coach", group: "Coaches", name: "Charlotte", img: "media/portraits/charlotte_portrait.jpg", bgImg: "media/portraits/charlotte_arabesque_stunt.jpg", focus: "Beginner Fundamentals · Spotting · Stunt Technique · S&C · Routine", bio: "Leads beginner fundamentals, spotting, stunt technique, strength & conditioning programming, and routine readiness." },
-    { role: "Assistant Coach", group: "Coaches", name: "Justin", img: "media/2025_debut_comp/comp_2025_opening_uniform_bow.jpg", bgImg: "media/2025_sai_kung_comp/saikung_2025_kick_full_toss.jpg", focus: "Athlete Conditioning · Drill Support · Stunt Technique & Progression · Coed Stunts", bio: "Supports athlete conditioning, drill execution, stunt technique progression, and coed stunt groups." }
+    { role: "Assistant Coach", group: "Coaches", name: "Justin", img: "media/portraits/justin_portrait.jpg", bgImg: "media/2025_sai_kung_comp/saikung_2025_kick_full_toss.jpg", focus: "Athlete Conditioning · Drill Support · Stunt Technique & Progression · Coed Stunts", bio: "Supports athlete conditioning, drill execution, stunt technique progression, and coed stunt groups." }
   ];
   const exco = [
     { role: "President (P)", group: "ExCo", name: "Karen", ig: "_karen__liu_", img: "media/2025_lucozade/lucozade_2025_karen_soc_tee.jpg", bgImg: "media/2026_teamhku_10th_eim/teamhku_10th_eim_03.jpg", focus: "Strategy · External Partners · Society Governance", bio: "Chief executive representing HKU Cheerleading Society across HKU, CCSO, and external partners." },
     { role: "Vice-President (VP)", group: "ExCo", name: "Shanice", ig: "shaniceksy", img: "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg", bgImg: "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg", focus: "Internal Operations · Cross-Team Coordination · Events", bio: "Supports society leadership, internal operations, and cross-committee coordination." },
     { role: "General Secretary (Gen Sec)", group: "ExCo", name: "Mikail", ig: "m5k62l", img: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg", bgImg: "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg", focus: "CCSO Compliance · AGM/EGM · Training Logistics", bio: "Oversees governance, CCSO compliance, AGM/EGM records, and regular training logistics." },
-    { role: "Financial Secretary (Fin Sec)", group: "ExCo", name: "Jacky", ig: "jacky1u", img: "media/2025_regday/regday_2025_booth.jpg", bgImg: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", focus: "Budgeting · Sponsorships · Transparent Audits", bio: "Manages society budgeting, fee receipts, LCSD reimbursements, and annual financial auditing." },
+    { role: "Financial Secretary (Fin Sec)", group: "ExCo", name: "Jacky", ig: "jacky1u", img: "media/2025_lucozade/lucozade_2025_jacky.png", bgImg: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", focus: "Budgeting · Sponsorships · Transparent Audits", bio: "Manages society budgeting, fee receipts, LCSD reimbursements, and annual financial auditing." },
     { role: "Publication Secretary (Pub Sec)", group: "ExCo", name: "Raymond", ig: "_w_h_y_0825_", img: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", bgImg: "media/2025_pocari_sweat/pocari_2025_water_your_day_poster.jpg", focus: "Brand Identity · @hkucheerleading · Reels & Campaigns", bio: "Leads photography, Reels, design identity, and recruitment campaigns across @hkucheerleading." },
     { role: "Team Coordinator (Team Co)", group: "ExCo", name: "Sophia", ig: "sk_tttccc._", img: "media/portraits/sophia_cupie_stunt.jpg", bgImg: "media/portraits/sophia_cupie_stunt.jpg", focus: "Training Ops · Court Bookings · Squad Readiness", bio: "Coordinates LCSD courts, equipment, uniforms, and communication between coaches and athletes." },
     { role: "Welfare Secretary (Wel Sec)", group: "ExCo", name: "Nat", ig: "christmas9876", img: "media/2025_oday/oday_2025_exco_beach.jpg", bgImg: "media/2025_oday/oday_2025_exco_beach.jpg", focus: "Member Welfare · Brand Giveaways · Squad Socials", bio: "Builds team culture, socials, O-Day experiences, and member welfare sponsorships." }
@@ -4773,11 +4773,11 @@ function viewCrmDev() {
           <h2 style="margin:6px 0 2px">Developer GI Command Hub</h2>
           <span class="muted" style="font-size:12.5px">Live interactive System Mindmap (42 nodes, Fit/Zoom), CRM &amp; Role Flows, and Granular 35-Task Linear Launch Roadmap.</span>
         </div>
-        <a class="btn btn-primary btn-sm" href="dev_hub.html?v=20261231z31" target="_blank" rel="noopener" style="text-decoration:none">Open Fullscreen ↗</a>
+        <a class="btn btn-primary btn-sm" href="dev_hub.html?v=20261231z32" target="_blank" rel="noopener" style="text-decoration:none">Open Fullscreen ↗</a>
       </div>
     </div>
     <div class="card" style="padding:0;overflow:hidden">
-      <iframe src="dev_hub.html?v=20261231z31" title="HKU Cheer Webmaster Dev Hub" style="width:100%;height:82vh;min-height:680px;border:none;display:block;background:#f8fafc"></iframe>
+      <iframe src="dev_hub.html?v=20261231z32" title="HKU Cheer Webmaster Dev Hub" style="width:100%;height:82vh;min-height:680px;border:none;display:block;background:#f8fafc"></iframe>
     </div>
   `;
 }

@@ -15,11 +15,11 @@
     - [x] Fact-check **History (2023–2026)** entries via `/grill-me` (Option A 6-category split incl. Monthly Socials, exact 4 Comps / 5 Trophies, Nov 30 Merrier Together, cancelled Nov 2026 3A moved to internal CRM `auditLog`).
     - [x] **Create Free Google Cloud OAuth Client ID (Pre-Launch):** Free project `hkucheer-auth-519407` under `hkucheer@gmail.com` + `/privacy/` HK PDPO page live + `Continue with Google` wired on `/login/` and `/join/`. *(Workers Secret storage queued for Phase 2 backend.)*
     - [ ] Clean up stale IG Highlights on Instagram (`info💭` still mixes 2023–2025 O-Day fees/dates/Booth #6; `collab` only shows 2024 promos).
-    - [ ] Remaining photo uploads (95 curated photos live ✓ — Lib Knee HQ edit, TeamHKU EIM, GZ Camp HD, Gin Lee HD, Merrier Together, Sai Kung '25 Trophy, Feb '25 Bball + 慶功, Monthly Socials, PHAB Camp, WIS, O-Day '25 Beach & 9 Sponsors, Basic Cheer Shoes 3-shot all DONE!):
-      - **2 Event Gaps:** 2026 HK Championships 🥉 (Mar 2026) & Superpass Dinner 2025 (Nov 2025).
-      - **2 Low-Res Comp Swaps:** `comp_2025_ending_pose_pyramid.jpg` (75 KB) & `comp_2025_team_lowres.jpg` (60 KB) *(+ optional 2024 RegDay `booth.jpg`)*.
-      - **Remaining `/team/` Portraits:** Coaches Fishball & Justin · ExCo Shanice, Mikail, Jacky, Raymond, Nat (+ Sophia front) · Seasonal Captains (23–24 Henri, 24–25 Justin, 25–26 Arthur).
-      - **Store Flat-Lays / 3-Shot Sets:** Flat-Lay & Zoom-In for Apparel (Tee, Shorts, Tank, Skirt) + full 3-shot sets for Sticker Pack, Comp Bow, Comp Uniform, Sports Tape.
+    - [ ] Remaining photo uploads (125+ curated photos live ✓ — all 3 Coaches portraits Fishball/Charlotte/Justin + Jacky DONE ✓, 2025 Comp CFHK Prize Giving HD DONE ✓, Oronine/Lucozade HD DONE ✓, Oct '25 Halloween DONE ✓):
+      - **2 Event Gaps + 1 Top-Up:** 2026 HK Championships 🥉 (Mar 2026), Superpass Dinner 2025 (Nov 2025), and collect more **Oct 2025 Halloween** photos from teammates.
+      - **1 Low-Res Comp Swap Left:** `comp_2025_ending_pose_pyramid.jpg` (indoor mat, 75 KB) *(+ optional 2024 RegDay `booth.jpg`)*.
+      - **Remaining `/team/` Portraits:** ExCo Shanice, Mikail, Raymond, Nat (+ Sophia front) · Seasonal Captains (23–24 Henri, 25–26 Arthur — 24–25 Justin portrait is DONE ✓!).
+      - **AI Studio Product Photos for `/store/`:** Generate clean studio flat-lay product photos for every Store item (using our real reference shots: `comp_uniform_front_back_ref.jpg`, `crown_socks_ref.jpg`, real tees/shorts/tanks/skirts/shoes).
     - [ ] Optional: Create remaining dedicated `/news/<slug>/` recap articles (7 live now w/ Merrier Together added; optional extras: 2025 Sai Kung, 2026 HK Champs, 2024 GZ Camp, Feb 2025 Bball).
     - [x] **Legal & Policy Pre-Launch Polish (Published v39 ✓):** Upgraded `/privacy/` with humanized Terms, Refund/Pro-Rata/Rental Deposit rule, Media Consent, Cookies/3rd-Party note, and HKU student-society disclaimer; added unchecked consent checkbox on `/join/` + 1-line notice on `/partners/` & `/contact/`; synced `/hub/rules/` + exported ExCo PDF review pack. *(Pending Jacky confirming PayMe/BOCHK numbers.)*
     - [ ] **Phase 1 Performance Pre-Launch:** Compress JPEGs > 400 KB safely with Python Pillow (NEVER `sips`!) + add Cloudflare `_headers` long-term `Cache-Control` for `/media/`.
