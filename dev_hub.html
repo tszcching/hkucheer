@@ -499,7 +499,7 @@
     }
 
     // ==================== TAB 3: GRANULAR LINEAR ROADMAP + DAILY FOCUS ====================
-    const STORAGE_KEY = "hkucheer_launch_subchecks_v4";
+    const STORAGE_KEY = "hkucheer_launch_subchecks_v5";
     const STEPS = [
       {
         id: "s1", num: 1, day: "Completed (v38)", phase: "phase1", owner: "Agent", needsCharlotte: false,
@@ -575,7 +575,9 @@
           { id: "s7_1", text: "Connect custom domain hkucheer.com in Cloudflare Pages/Workers DNS (under hkucheer@gmail.com Cloudflare account) + enable free zero-cookie Cloudflare Web Analytics", done: false },
           { id: "s7_2", text: "Wire Google Sign-In & /join/ Step 1 to live Cloudflare D1 EID leads table + analytics_events funnel table", done: false },
           { id: "s7_3", text: "Wire /partners/ quote form & /contact/ feedback form to live D1 PID/feedback tables + email/WhatsApp alert", done: false },
-          { id: "s7_4", text: "Remove Prototype Banner & hide Demo Accounts on main → Final iPhone + Desktop smoke test → Share hkucheer.com in IG bio!", done: false }
+          { id: "s7_4", text: "Remove Prototype Banner & hide Demo Accounts on main → Final iPhone + Desktop smoke test → Share hkucheer.com in IG bio!", done: false },
+          { id: "s7_5", text: "Legal & Policy Pre-Launch (Locked Jan 1): Add Terms, Standard HKU Refund/Pro-Rata/Rental Deposit rule, Cookies & 3rd-Party Scripts note (no EU banner needed under HK PDPO) & SAHKU student-society disclaimer to /privacy/ + explicit PDPO checkbox on /join/ + 1-line notice on /partners/ & /contact/ + keyboard focus polish", done: false },
+          { id: "s7_6", text: "Phase 1 Performance Pre-Launch: Compress JPEGs > 400 KB safely via Python Pillow (NEVER sips!) + add Cloudflare _headers long-term Cache-Control for /media/", done: false }
         ]
       },
       {
@@ -590,7 +592,8 @@
           { id: "s8_5", text: "Strict 2-Stage Payment & Official Emails (Resend/Cloudflare Email): Upload triggers AI pre-check + 'Upload Received' email ONLY; ONLY Fin Sec/P 1-tap approval triggers Verified Paid, auto-confirmed registration, unlocked LCSD venues & Official Receipt Email (RCPT-XXXX)", done: false },
           { id: "s8_6", text: "Launch Account-Claim Email (TID ↔ AID Linking): Send every active teammate (T001–T0xx) a 1-tap signed 'Activate Your HKU Cheer Account' email → tap Continue with Google → auto-links their Google AID (even personal Gmail) to their existing TID with zero duplicate profiles", done: false },
           { id: "s8_7", text: "Create Separate Staging Branch + Cloudflare Zero Trust Access (Free up to 50 users): Right before publishing real member data on main, branch staging (staging.hkucheer.com + staging D1/R2) behind a hard Zero Trust login gate so outsiders can never view staging or internal ops", done: false },
-          { id: "s8_8", text: "Seasonal Homepage Mode Toggle (Future Backlog): Switch Home layout between 'Intake Mode' (Aug–Sep, Dec–Jan, Apr–Jul: Student Recruitment #1) and 'Off-Season Showcase/Partner Mode' (Oct–Nov, Feb–Mar: promote Partners & Showcases higher on Home)", done: false }
+          { id: "s8_8", text: "Seasonal Homepage Mode Toggle (Future Backlog): Switch Home layout between 'Intake Mode' (Aug–Sep, Dec–Jan, Apr–Jul: Student Recruitment #1) and 'Off-Season Showcase/Partner Mode' (Oct–Nov, Feb–Mar: promote Partners & Showcases higher on Home)", done: false },
+          { id: "s8_9", text: "Phase 2 Backend Performance (4-Point Speed Guardrails): D1 env.DB.batch() for multi-row saves, ctx.waitUntil() non-blocking receipt/alert emails, Optimistic UI on phone Sensing/Attendance taps, and Cloudflare Edge Caching (60–300s) for public reads", done: false }
         ]
       },
       {

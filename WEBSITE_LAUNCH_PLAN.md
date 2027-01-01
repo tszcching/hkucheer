@@ -21,6 +21,8 @@
       - **Remaining `/team/` Portraits:** Coaches Fishball & Justin · ExCo Shanice, Mikail, Jacky, Raymond, Nat (+ Sophia front) · Seasonal Captains (23–24 Henri, 24–25 Justin, 25–26 Arthur).
       - **Store Flat-Lays / 3-Shot Sets:** Flat-Lay & Zoom-In for Apparel (Tee, Shorts, Tank, Skirt) + full 3-shot sets for Sticker Pack, Comp Bow, Comp Uniform, Sports Tape.
     - [ ] Optional: Create remaining dedicated `/news/<slug>/` recap articles (7 live now w/ Merrier Together added; optional extras: 2025 Sai Kung, 2026 HK Champs, 2024 GZ Camp, Feb 2025 Bball).
+    - [ ] **Legal & Policy Pre-Launch Polish (Locked Jan 1 `/grill-me`):** Upgrade `/privacy/` to add Terms & Conditions, Standard HKU Refund/Pro-Rata/Rental Deposit rule, Cookies & 3rd-Party Scripts note (Google Sign-In/Fonts, zero-cookie Cloudflare Analytics — no EU cookie banner needed under HK PDPO), and HKU Sports Association student-society disclaimer; add explicit unchecked PDPO consent checkbox on `/join/` + frictionless 1-line Privacy notice on `/partners/` & `/contact/`; add keyboard focus-ring polish.
+    - [ ] **Phase 1 Performance Pre-Launch:** Compress JPEGs > 400 KB safely with Python Pillow (NEVER `sips`!) + add Cloudflare `_headers` long-term `Cache-Control` for `/media/`.
     - [ ] Connect `hkucheer.com` custom domain in Cloudflare (`hkucheer@gmail.com` account) + enable **free zero-cookie Cloudflare Web Analytics** + wire `/crm/growth/` first-party D1 `analytics_events` funnel tracking.
     - [ ] Wire Google Sign-In, `/join/` (Step 1 lead capture), `/contact/`, and `/partners/` quote form to a live Cloudflare Worker + D1 endpoint so zero real Winter Intake leads are lost.
     - [ ] Keep `/hub/` and `/crm/` clearly marked as **ExCo/Member Preview** (or behind Phase 2) until real auth + DB are live — **NEVER put real member PII/waivers/payments into static `fake_data.js`**.
@@ -33,6 +35,7 @@
   - [ ] **CCSO Working Docs:** Link `/crm/ccso/` to 1 shared `ExCo Governance` Google Drive folder for 1-step annual handover.
   - [ ] **Security & PDPO Audit:** Verify `403 Forbidden` on all `/api/crm/*` routes for non-ExCo, verify Tier 0 Chatbot guardrails, and test `Transfer President / Revoke Old ExCo` handover flow.
   - [ ] **Uniform Measurements (Phase 2 D1 Persistence):** CRM UI & CSV export are built (`/crm/people/` Edit modal + `/crm/locker/` CSV export); wire `uniform_measurements` columns to D1 + add optional direct member-submission link (`/hub/measurements/`) when an order window opens.
+  - [ ] **Phase 2 Backend Performance (4-Point Speed Guardrails):** Use D1 `env.DB.batch()` for multi-row saves (attendance / sheet imports), `ctx.waitUntil()` for non-blocking receipt/alert emails, **Optimistic UI** on phone Sensing/Attendance taps, and Cloudflare Edge Caching (60–300s) for public reads (`news`, `qa_knowledge`).
   - [ ] **Future Backlog:** PWA install banner (`manifest.json`), S&C / Rugby 7s coaching plans & homework tracker, and **Seasonal Homepage Mode Toggle (`Intake Mode` vs `Off-Season Partners/Showcase Mode`)** — keeps Student Recruitment #1 during intake windows (Aug–Sep, Dec–Jan, Apr–Jul) and promotes Partners & Showcases higher on Home during off-recruitment months (Oct–Nov, Feb–Mar).
 
 ---
@@ -84,3 +87,14 @@
 ### E. Real 2026–27 ExCo Roster & Seasonal Captains
 - **2026–27 ExCo:** P: Karen (`@_karen__liu_`) · VP: Shanice (`@shaniceksy`) · Gen Sec: Mikail (`@m5k62l`) · Fin Sec: Jacky (`@jacky1u`) · Pub Sec: Raymond (`@_w_h_y_0825_`) · Team Co: Sophia (`@sk_tttccc._`) · Wel Sec: Nat (`@christmas9876`)
 - **Seasonal Team Captains (Portraits Flagged):** 2023–24 Henri · 2024–25 Justin · 2025–26 Arthur · 2026–27 TBA
+
+---
+
+## 5. Locked-In Legal (HK PDPO) & Speed Checklist (Jan 1 `/grill-me`)
+
+- **Refund, Pro-Rata & Rental Deposit Rule (Phase 1 Pre-Launch → `/privacy/` & `/store/`):** Membership & 2-month training fees are non-refundable (mid-cycle pro-rata available); merch is non-refundable once collected (size swap if unworn); uniform/shoe rental deposits are refunded in full upon clean, undamaged return.
+- **Form Consent (Phase 1 Pre-Launch):** Explicit unchecked PDPO & Terms checkbox on `/join/`; frictionless 1-line *"By submitting you agree to our Privacy Policy"* note on `/partners/` and `/contact/`.
+- **Cookies & Third-Party Scripts (Phase 1 Pre-Launch → `/privacy/`):** No EU cookie popup needed under HK PDPO because we use zero-cookie Cloudflare Web Analytics + strictly necessary session cookies only; disclose Google Sign-In, Google Fonts, and HKU Sports Association (SAHKU) student-society non-official-university status in `/privacy/`.
+- **Performance (Split by Phase):**
+  - *Phase 1 Pre-Launch:* Pillow image compression for > 400 KB photos (never `sips`) + Cloudflare `_headers` immutable caching for `/media/`.
+  - *Phase 2 Backend:* D1 `DB.batch()` writes, Workers `ctx.waitUntil()` non-blocking emails, Optimistic UI on phone taps, and Edge Caching for public reads.
