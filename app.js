@@ -133,7 +133,32 @@ function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.remove("hidden");
-  setTimeout(() => el.classList.add("hidden"), 2800);
+  el.classList.remove("ux-confirm-pulse");
+  void el.offsetWidth;
+  el.classList.add("ux-confirm-pulse");
+  const active = document.activeElement;
+  if (active && active.matches && active.matches("button, .btn")) {
+    active.classList.remove("ux-confirm-pulse");
+    void active.offsetWidth;
+    active.classList.add("ux-confirm-pulse");
+  }
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+}
+if (!window._uxGlobalListenersBound) {
+  window._uxGlobalListenersBound = true;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const m = document.getElementById("aceModal");
+      if (m && !m.classList.contains("hidden") && typeof closeModal === "function") closeModal();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest && e.target.closest(".v28-flip-card");
+    if (card && !e.target.closest("a")) {
+      card.classList.toggle("is-flipped");
+    }
+  });
 }
 
 window.showModal = (html, opts = {}) => {
@@ -2816,7 +2841,7 @@ function viewMemberRules() {
         <h2 style="margin:0 0 4px;font-size:24px;letter-spacing:-0.02em">Rules &amp; Payment T&amp;C</h2>
         <div class="muted" style="font-size:13px">Keep The Faith, Be The ACE · Tap any section below to expand.</div>
       </div>
-      <button class="btn btn-primary btn-sm" onclick="openIndemnityModal()">📄 View Health Declaration &amp; Waiver (Appendix E)</button>
+      <button class="btn btn-primary btn-sm" onclick="openIndemnityModal()" style="display:inline-flex;align-items:center;gap:7px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>View Health Declaration &amp; Waiver (Appendix E)</button>
     </div>
 
     <div class="v9-rules-list">
@@ -4773,11 +4798,11 @@ function viewCrmDev() {
           <h2 style="margin:6px 0 2px">Developer GI Command Hub</h2>
           <span class="muted" style="font-size:12.5px">Live interactive System Mindmap (42 nodes, Fit/Zoom), CRM &amp; Role Flows, and Granular 35-Task Linear Launch Roadmap.</span>
         </div>
-        <a class="btn btn-primary btn-sm" href="dev_hub.html?v=20261231z32" target="_blank" rel="noopener" style="text-decoration:none">Open Fullscreen ↗</a>
+        <a class="btn btn-primary btn-sm" href="dev_hub.html?v=20261231z34" target="_blank" rel="noopener" style="text-decoration:none">Open Fullscreen ↗</a>
       </div>
     </div>
     <div class="card" style="padding:0;overflow:hidden">
-      <iframe src="dev_hub.html?v=20261231z32" title="HKU Cheer Webmaster Dev Hub" style="width:100%;height:82vh;min-height:680px;border:none;display:block;background:#f8fafc"></iframe>
+      <iframe src="dev_hub.html?v=20261231z34" title="HKU Cheer Webmaster Dev Hub" style="width:100%;height:82vh;min-height:680px;border:none;display:block;background:#f8fafc"></iframe>
     </div>
   `;
 }

@@ -1392,10 +1392,11 @@ html, body { max-width: 100%; overflow-x: clip; }
   .hc-hero-card { padding: 18px 18px; position: relative; z-index: 3; }
   .hc-hero-card h3 { font-size: 24px; }
   .hc-checker-wrap { padding: 48px 5vw; }
-  .hc-checker-row { grid-template-columns: 1fr; min-height: auto; }
+  .hc-checker-row { grid-template-columns: 1fr; min-height: auto; max-height: none !important; height: auto !important; overflow: visible !important; }
   .hc-checker-row.reverse .hc-checker-img { order: -1; }
-  .hc-checker-img img { min-height: 240px; max-height: 280px; }
-  .hc-checker-card { padding: 28px 20px; }
+  .hc-checker-img { max-height: 280px; }
+  .hc-checker-img img { min-height: 220px; max-height: 280px; }
+  .hc-checker-card { padding: 26px 20px 30px; min-height: auto; }
   .hc-watermark-wall { padding: 64px 5vw; }
   .hc-vibe-grid { grid-template-columns: 1fr; }
   .hc-vibe-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.14); padding: 20px 0; }
@@ -3683,3 +3684,192 @@ body.is-crm .card .card {
 .v28-back-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 26%; opacity: 0.78; filter: saturate(1.06) contrast(1.05); pointer-events: none; z-index: 1; }
 .v4-flip-back::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(245,242,234,0.68) 0%, rgba(245,242,234,0.18) 50%, rgba(245,242,234,0.72) 100%); }
 .v4-flip-back > div { text-shadow: 0 1px 8px rgba(245,242,234,0.95), 0 0 2px rgba(245,242,234,0.95); }
+
+
+/* ==========================================================================
+   v41 — Unslop Craft, Art Director Loop Fixes & UI/UX Motion System
+   (Pulse-to-Confirm · Shared Expand · Blur Crossfade · Rubber-Band Spring ·
+    Masked Reveals · Fitts >= 44px · Hick's Law · Doherty < 220ms)
+   ========================================================================== */
+
+/* 1. Critical Mobile Overflow & Clipping Fixes (History, Team, Home) */
+.ed-tl-item > div,
+.ed-tl-item,
+.ed-tl-block {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+.v10-paper-tabs {
+  display: flex;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+.v10-paper-tabs::-webkit-scrollbar { display: none; }
+.v10-paper-tabs button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+}
+
+/* 2. Fitts's Law: >= 44px Touch Targets on Mobile & Touch Devices */
+@media (max-width: 860px) {
+  .mob-menu-btn,
+  .hc-nav-right .btn,
+  .hc-nav-right button,
+  .hc-checker-card .btn,
+  .v10-paper-tabs button,
+  .flat-tab,
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="password"],
+  select {
+    min-height: 44px !important;
+  }
+  .hc-quick-jump a,
+  .hc-bottom-partners a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 4px;
+  }
+  /* Store carousel arrows always accessible on touch devices */
+  .v11-reel-arrow {
+    opacity: 0.92 !important;
+    width: 44px !important;
+    height: 44px !important;
+    font-size: 20px !important;
+  }
+  .v11-dot {
+    width: 10px !important;
+    height: 10px !important;
+  }
+  /* Lift Chat FAB cleanly above Hub/CRM mobile bottom tab bar */
+  body.has-bottom-bar #cheerBotRoot {
+    bottom: 84px !important;
+    right: 12px !important;
+  }
+}
+@media (hover: none) {
+  .v11-reel-arrow {
+    opacity: 0.92 !important;
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+
+/* 3. /team/ Flip-Card Back Readability Veil (Athlete Stunt Visible + Crisp Text) */
+.v28-flip-back {
+  cursor: pointer;
+}
+.v28-flip-back .v28-back-inner,
+.v28-flip-back > div:not(.v28-back-bg) {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(246, 244, 239, 0.88) 0%, rgba(246, 244, 239, 0.72) 45%, rgba(246, 244, 239, 0.92) 100%);
+  border-radius: 6px;
+}
+
+/* 4. Masked Reveals (Crisp 420ms GPU clip-path + opacity — zero dim-lag sections!) */
+.v4-reveal {
+  opacity: 0;
+  clip-path: inset(0 0 10% 0);
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              clip-path 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v4-reveal.is-in {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transform: translate3d(0, 0, 0);
+}
+
+/* 5. Blur + Opacity Crossfade on View / Modal Swaps (< 220ms Doherty Threshold) */
+@keyframes uxBlurCrossfade {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+.modal-box,
+.hc-lb-stage {
+  animation: uxBlurCrossfade 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 6. Shared-Element-Style Smooth Accordion Expand (grid-template-rows 0fr -> 1fr) */
+.v9-rule-body-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  opacity: 0;
+}
+.v9-rule-row.is-open .v9-rule-body-wrap {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.v9-rule-body-wrap > div {
+  overflow: hidden;
+}
+
+/* 7. Rubber-Band Spring Press Feedback (GPU transform only) */
+.btn,
+.mob-bt-btn,
+.side-btn,
+.v28-flip-card {
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.16s ease,
+              border-color 0.16s ease,
+              color 0.16s ease;
+}
+.btn:active,
+.mob-bt-btn:active,
+.side-btn:active {
+  transform: scale(0.96);
+}
+
+/* 8. Pulse-to-Confirm Feedback (Single 360ms confirmation ring on action success) */
+@keyframes uxConfirmPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); transform: scale(0.98); }
+  55%  { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); transform: scale(1.015); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); transform: scale(1); }
+}
+.ux-confirm-pulse {
+  animation: uxConfirmPulse 0.38s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* 9. Toast Positioning: Never Overlap Top Cards */
+#toast {
+  bottom: 24px !important;
+  top: auto !important;
+}
+@media (max-width: 860px) {
+  body.has-bottom-bar #toast {
+    bottom: 84px !important;
+  }
+}
+
+/* 10. Clean Reduced-Motion Guardrail */
+@media (prefers-reduced-motion: reduce) {
+  .v4-reveal, .modal-box, .hc-lb-stage, .ux-confirm-pulse, .v9-rule-body-wrap {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
