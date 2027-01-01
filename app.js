@@ -1636,6 +1636,7 @@ function viewPublicPartners() {
             </div>
             <div class="form-group"><label>Brief Notes</label><textarea id="pqNotes" rows="3" style="width:100%;padding:10px;border-radius:4px;border:1px solid #d6d0c4;background:#fff;font-family:inherit" placeholder="Tell us about your event, audience, and theme..."></textarea></div>
             <button class="btn btn-primary" type="submit">Send Quote Request</button>
+            <p class="muted" style="font-size:12px;margin:10px 0 0;line-height:1.5">By submitting, you agree to our <a href="/privacy/" style="color:inherit;text-decoration:underline">Privacy Policy</a>. We only use your details to respond to your enquiry.</p>
           </form>
           <div id="pqResult" style="margin-top:14px"></div>
         </div>
@@ -1925,6 +1926,7 @@ function viewPublicContact() {
               <textarea id="fbMsg" rows="4" required style="width:100%;padding:10px;font-family:inherit" placeholder="Tell us what didn't make sense, what broke, or what you'd love to see..."></textarea>
             </div>
             <button class="btn btn-primary" type="submit">Send Feedback</button>
+            <p class="muted" style="font-size:12px;margin:10px 0 0;line-height:1.5">By submitting, you agree to our <a href="/privacy/" style="color:inherit;text-decoration:underline">Privacy Policy</a>. We only use your details to respond to your enquiry.</p>
           </form>
           <div id="fbResult"></div>
         </div>
@@ -2137,6 +2139,10 @@ function viewPublicSignup() {
           <div class="form-group"><label>Email *</label><input id="suEmail" type="email" required placeholder="jordan@connect.hku.hk" /></div>
           <div class="form-group"><label>WhatsApp Phone *</label><input id="suPhone" required placeholder="e.g. 9123 4567" /></div>
         </div>
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.5;color:#d4d4d8;margin:4px 0 14px;cursor:pointer">
+          <input id="suPolicyAgree" type="checkbox" required style="margin-top:3px;width:auto" />
+          <span>I agree to the HKU Cheerleading Society <a href="/privacy/" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">Privacy Policy and Terms</a>, and confirm my details are accurate.</span>
+        </label>
         <button class="btn btn-primary" type="submit" style="width:100%">Continue to Step 2 →</button>
       </form>
     </div>
@@ -2771,35 +2777,35 @@ window._ruleOpen = 0;
 function viewMemberRules() {
   const sections = [
     {
-      num: "01", title: "General Conduct, Safety & Training Attire", tag: "Safety First",
+      num: "01", title: "General conduct, safety, and training attire", tag: "Safety",
       points: [
-        "Respect teammates, spotters, and coaches at all times — clear communication and <strong>safety first</strong> on every stunt.",
-        "<strong>Thursday Class:</strong> HKU Cheer Training Tee is required; clean indoor cheer shoes only on mats (nails trimmed short, hair tied up, zero jewelry).",
-        "<strong>Team Selection:</strong> Competition &amp; Performance Team lineups and stunt roles are decided by the coaching staff based on commitment, availability, and skill readiness."
+        "Respect teammates, spotters, and coaches at all times, and put clear communication and safety first on every stunt.",
+        "For Thursday Class, wear the HKU Cheer Training Tee and clean indoor cheer shoes on the mats. Keep nails trimmed short, tie hair up, and remove all jewelry.",
+        "Coaching staff decide competition and performance team lineups and stunt roles based on commitment, availability, and skill readiness."
       ]
     },
     {
-      num: "02", title: "Attendance Sensing, Late & Ditch Policy", tag: "Accountability",
+      num: "02", title: "Attendance sensing, late fees, and ditch policy", tag: "Attendance",
       points: [
-        "Venue &amp; time details are announced <strong>~5 days</strong> before training. Confirm your sensing RSVP at least <strong>2 days before by 23:59</strong>.",
-        "<strong>Late Fee:</strong> <strong>HK$5 per 5 minutes late</strong> (partial 5 mins rounds up; capped at HK$50) + whole-team accountability sets.",
-        "<strong>Ditch Fee:</strong> <strong>HK$80</strong> for unexcused no-shows. For emergencies or sickness, notify ExCo / the group ASAP."
+        "Venue and time details are announced around 5 days before training. Confirm your sensing RSVP at least 2 days before by 23:59.",
+        "Late arrivals are charged HK$5 per 5 minutes (rounded up to the next 5 minutes, capped at HK$50), plus whole-team accountability sets.",
+        "Unexcused no-shows incur an HK$80 ditch fee. If you are sick or have an emergency, notify ExCo or the group as soon as possible."
       ]
     },
     {
-      num: "03", title: "Payment Methods, Deadlines & Fee Support", tag: "Finance",
+      num: "03", title: "Payment methods, deadlines, and fee support", tag: "Finance",
       points: [
-        "<strong>PayMe / FPS:</strong> <code>67173754</code> · <strong>BOCHK:</strong> <code>012-358-2-017438-7</code> · <strong>Exact Cash:</strong> Text Fin Sec (Jacky) before the deadline &amp; settle at next training.",
-        "Always put your <strong>Full Name</strong> in transfer remarks and upload your screenshot inside <em>Easy Pay &amp; Receipts</em>.",
-        "Facing financial difficulty, exchange hiatus, or needing a fee waiver? Message Fin Sec (Jacky) confidentially."
+        "Pay by PayMe or FPS (<code>67173754</code>), BOCHK (<code>012-358-2-017438-7</code>), or exact cash (message Financial Secretary Jacky before the deadline and settle at the next training).",
+        "Include your full name in transfer remarks and upload your screenshot in <em>Easy Pay and Receipts</em>.",
+        "If you face financial difficulty, are going on exchange, or need a fee waiver, message Financial Secretary Jacky confidentially."
       ]
     },
     {
-      num: "04", title: "Refund Policy, Rentals & Gear", tag: "Policy",
+      num: "04", title: "Refunds, rentals, and gear", tag: "Policy",
       points: [
-        "<strong>Annual Membership Fee:</strong> Non-refundable (covers year-round society access &amp; welfare package).",
-        "<strong>Training Fee:</strong> Refunds with valid justification are considered up to a <strong>maximum of 60%</strong>. Last-minute LCSD court or coach adjustments are non-refundable.",
-        "<strong>Uniform / Shoe Rentals:</strong> Deposits are refunded in full once gear is returned clean and undamaged."
+        "Annual membership fees are non-refundable and cover year-round society access and the welfare package.",
+        "Training fee refunds with valid justification may be considered up to a maximum of 60%. Last-minute LCSD court or coaching changes are non-refundable.",
+        "Uniform and shoe rental deposits are refunded in full once gear is returned clean and undamaged."
       ]
     }
   ];
@@ -4767,11 +4773,11 @@ function viewCrmDev() {
           <h2 style="margin:6px 0 2px">Developer GI Command Hub</h2>
           <span class="muted" style="font-size:12.5px">Live interactive System Mindmap (42 nodes, Fit/Zoom), CRM &amp; Role Flows, and Granular 35-Task Linear Launch Roadmap.</span>
         </div>
-        <a class="btn btn-primary btn-sm" href="dev_hub.html?v=20261231z30" target="_blank" rel="noopener" style="text-decoration:none">Open Fullscreen ↗</a>
+        <a class="btn btn-primary btn-sm" href="dev_hub.html?v=20261231z31" target="_blank" rel="noopener" style="text-decoration:none">Open Fullscreen ↗</a>
       </div>
     </div>
     <div class="card" style="padding:0;overflow:hidden">
-      <iframe src="dev_hub.html?v=20261231z30" title="HKU Cheer Webmaster Dev Hub" style="width:100%;height:82vh;min-height:680px;border:none;display:block;background:#f8fafc"></iframe>
+      <iframe src="dev_hub.html?v=20261231z31" title="HKU Cheer Webmaster Dev Hub" style="width:100%;height:82vh;min-height:680px;border:none;display:block;background:#f8fafc"></iframe>
     </div>
   `;
 }
