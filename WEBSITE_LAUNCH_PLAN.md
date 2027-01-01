@@ -12,12 +12,17 @@
   - Public pages live for **Winter Intake (Dec–Jan)**, Partners/Showcases, News, Store, History, Our Team, and Tier 1 Public Q&A Chatbot.
   - **Pre-Launch Must-Dos:**
     - [x] Audit `@hkucheerleading` IG Highlights & past DMs → `/grill-me` outdated vs. current facts → updated Q&A Knowledge Base (`QA-01`–`QA-14`), Home, `/partners/`, and `/join/`.
+    - [x] Fact-check **History (2023–2026)** entries via `/grill-me` (Option A 6-category split incl. Monthly Socials, exact 4 Comps / 5 Trophies, Nov 30 Merrier Together, cancelled Nov 2026 3A moved to internal CRM `auditLog`).
+    - [x] **Create Free Google Cloud OAuth Client ID (Pre-Launch):** Free project `hkucheer-auth-519407` under `hkucheer@gmail.com` + `/privacy/` HK PDPO page live + `Continue with Google` wired on `/login/` and `/join/`. *(Workers Secret storage queued for Phase 2 backend.)*
     - [ ] Clean up stale IG Highlights on Instagram (`info💭` still mixes 2023–2025 O-Day fees/dates/Booth #6; `collab` only shows 2024 promos).
-    - [ ] Remaining photo uploads & edits: Superpass 2025, TeamHKU 10th Anniversary EIM, **Store 3-Shot Photo Set for EVERY item** (`1. Product Flat-Lay/Front` + `2. Detail/Zoom-In` + `3. On Teammate` for Sticker Pack, Training Tee, Training Shorts, Tank Top, Event Skirt, Comp Bow, Comp Uniform, Basic Cheer Shoes, Sports Tape), **re-upload high-res** `training_camp.jpg` (2024 GZ Camp), `booth.jpg` (2024 RegDay), `radio_2024_team_lowres.jpg` (Gin Lee/Radio Team), `comp_2025_team_lowres.jpg` (2025 Comp Team), and **edit `saikung_2026_lib_stunt.jpg`** *(✓ Done — 90° horizontal Lib + red shoelaces + crisp skirt, 100% untouched faces!)*. *(Done: All 21 root photos audited & filed into clean `/media/<event>/` folders with readable IDs!)*
-    - [ ] Fact-check **History (2023–2026)** entries via `/grill-me` **and create a dedicated `/news/<slug>/` article post for EVERY History milestone** (so every `Story ↗` link on `/history/` opens its own full recap page with photos).
-    - [ ] **Create Free Google Cloud OAuth Client ID (Pre-Launch):** Free standard Google Cloud Project (`openid email profile` scope, no paid Workspace Org needed) so 1-tap **Continue with Google** immediately captures verified `email + full_name` into D1 on Day 1.
-    - [ ] Connect `hkucheer.com` custom domain in Cloudflare + enable **free zero-cookie Cloudflare Web Analytics** (1 click in Cloudflare) + wire `/crm/growth/` first-party D1 `analytics_events` funnel tracking.
-    - [ ] Wire Google Sign-In, `/join/` (Step 1 lead capture), and `/partners/` quote form to a live Cloudflare Worker + D1 endpoint so zero real Winter Intake leads are lost.
+    - [ ] Remaining photo uploads (95 curated photos live ✓ — Lib Knee HQ edit, TeamHKU EIM, GZ Camp HD, Gin Lee HD, Merrier Together, Sai Kung '25 Trophy, Feb '25 Bball + 慶功, Monthly Socials, PHAB Camp, WIS, O-Day '25 Beach & 9 Sponsors, Basic Cheer Shoes 3-shot all DONE!):
+      - **2 Event Gaps:** 2026 HK Championships 🥉 (Mar 2026) & Superpass Dinner 2025 (Nov 2025).
+      - **2 Low-Res Comp Swaps:** `comp_2025_ending_pose_pyramid.jpg` (75 KB) & `comp_2025_team_lowres.jpg` (60 KB) *(+ optional 2024 RegDay `booth.jpg`)*.
+      - **Remaining `/team/` Portraits:** Coaches Fishball & Justin · ExCo Shanice, Mikail, Jacky, Raymond, Nat (+ Sophia front) · Seasonal Captains (23–24 Henri, 24–25 Justin, 25–26 Arthur).
+      - **Store Flat-Lays / 3-Shot Sets:** Flat-Lay & Zoom-In for Apparel (Tee, Shorts, Tank, Skirt) + full 3-shot sets for Sticker Pack, Comp Bow, Comp Uniform, Sports Tape.
+    - [ ] Optional: Create remaining dedicated `/news/<slug>/` recap articles (7 live now w/ Merrier Together added; optional extras: 2025 Sai Kung, 2026 HK Champs, 2024 GZ Camp, Feb 2025 Bball).
+    - [ ] Connect `hkucheer.com` custom domain in Cloudflare (`hkucheer@gmail.com` account) + enable **free zero-cookie Cloudflare Web Analytics** + wire `/crm/growth/` first-party D1 `analytics_events` funnel tracking.
+    - [ ] Wire Google Sign-In, `/join/` (Step 1 lead capture), `/contact/`, and `/partners/` quote form to a live Cloudflare Worker + D1 endpoint so zero real Winter Intake leads are lost.
     - [ ] Keep `/hub/` and `/crm/` clearly marked as **ExCo/Member Preview** (or behind Phase 2) until real auth + DB are live — **NEVER put real member PII/waivers/payments into static `fake_data.js`**.
 
 - **Phase 2 — Live Teammate Hub & ExCo Ops CRM (FLAGGED QUEUE — Target: Mid-Jan 2027, before Sem 2)**

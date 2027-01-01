@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HKU Cheer — Website &amp; CRM GI Command Hub</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --primary: #b91c1c;
+      --primary-foreground: #ffffff;
+      --muted-foreground: #64748b;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --link: #2563eb;
+    }
+  </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
   <div class="max-w-6xl mx-auto space-y-5">
@@ -12,7 +27,7 @@
     <!-- Top Header -->
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
       <div>
-        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">HKU Cheerleading Society · hkucheer.com · Build v14</div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">HKU Cheerleading Society · hkucheer.com · Build v38 (95 Photos · Live Google OAuth)</div>
         <h1 class="text-2xl font-bold mt-1">Website &amp; CRM Command Hub (GI)</h1>
         <p class="text-xs text-[var(--muted-foreground)] mt-1">Interactive System Mindmap · CRM &amp; Role Flows · Launch Status &amp; Linear Roadmap</p>
       </div>
@@ -161,9 +176,9 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
-          <div class="text-xs text-[var(--muted-foreground)]">Phase 1 · Pre-Launch (Public + Google Sign-In)</div>
-          <div class="text-xl font-bold mt-1 text-[var(--success)]">UI Complete</div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-1">4 pre-launch steps left (photos, history, Google OAuth, domain)</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Phase 1 · Pre-Launch (Public + Google OAuth)</div>
+          <div class="text-xl font-bold mt-1 text-[var(--success)]">UI + OAuth Live ✓</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">95 photos live · Left: domain, 2 event photos, 2 HD swaps, portraits, Store flat-lays, IG cleanup</div>
         </div>
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
           <div class="text-xs text-[var(--muted-foreground)]">Phase 2 · Live Hub &amp; CRM Backend</div>
@@ -201,7 +216,7 @@
             <h2 class="text-base font-bold">4-Persona Live QA Bug Log &amp; Suggested Fixes</h2>
             <p class="text-xs text-[var(--muted-foreground)]">Every bug caught walking through New Lead, Teammate, ExCo, and Coach on desktop (1280×900) &amp; mobile (390×844).</p>
           </div>
-          <span class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-semibold text-[var(--success)]">13 / 15 Fixed in v13–v14</span>
+          <span class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-semibold text-[var(--success)]">19 / 21 Fixed in v13–v38</span>
         </div>
         <div id="bugsList" class="space-y-2.5 text-xs"></div>
       </section>
@@ -215,7 +230,7 @@
             <h2 class="text-base font-bold">Photo Preview, Missing Events, Low-Res Re-Uploads &amp; Store 3-Shot Tracker</h2>
             <p class="text-xs text-[var(--muted-foreground)]">Live inventory of what's already imported vs. what still needs uploading or editing before launch.</p>
           </div>
-          <span class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-semibold text-[var(--primary)]">TeamHKU 10th EIM: 14 Photos Live ✓</span>
+          <span class="px-2.5 py-1 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-semibold text-[var(--primary)]">95 Curated Photos Live ✓ · Only 2 Low-Res Left</span>
         </div>
         <div id="photosTracker" class="space-y-3 text-xs"></div>
       </section>
@@ -484,26 +499,26 @@
     }
 
     // ==================== TAB 3: GRANULAR LINEAR ROADMAP + DAILY FOCUS ====================
-    const STORAGE_KEY = "hkucheer_launch_subchecks_v3";
+    const STORAGE_KEY = "hkucheer_launch_subchecks_v4";
     const STEPS = [
       {
-        id: "s1", num: 1, day: "Completed (v12)", phase: "phase1", owner: "Agent", needsCharlotte: false,
-        title: "Public Website, Dark Editorial Pages & Dedicated /news/<slug>/ Blog (v12)",
-        desc: "6s hero intro w/ slow crown pullback, bases/boys recruitment marquee, dark editorial News (/news/<slug>/), infinite-loop Store cards, balanced Team (Fishball/Charlotte/Justin + Internal Advisor + beige flip cards), History per-event photos & /join/ Annual Season Timeline.",
+        id: "s1", num: 1, day: "Completed (v38)", phase: "phase1", owner: "Agent", needsCharlotte: false,
+        title: "Public Website, Editorial Pages, Natural-Ratio News & History (v38)",
+        desc: "6s hero intro w/ slow crown pullback, Bases/Boys marquee, warm off-white Home checkerboard w/ subtle quick-jump bar, 7 dedicated /news/<slug>/ articles w/ natural-aspect-ratio filmstrip & dark-cinema Lightbox, 6-category History (incl. Monthly Socials), real 2026–27 ExCo + Past ExCo + Seasonal Captains, infinite-loop Store, /privacy/ & /contact/.",
         subtasks: [
-          { id: "s1_1", text: "6s hero intro video w/ linear slow crown pullback + 60fps scroll hero + Bases/Boys marquee", done: true },
-          { id: "s1_2", text: "Dedicated /news/<slug>/ article pages (6 stubs) + 68/32 dark editorial News front page", done: true },
-          { id: "s1_3", text: "Swipeable infinite-loop Store carousels + smart balanced Team/Store grids (3+4 for 7 ExCo)", done: true },
-          { id: "s1_4", text: "History stats fixed (2 seasons, 5 trophies, 10+ collabs) + per-event curated photos + /join/ Annual Season Timeline", done: true }
+          { id: "s1_1", text: "Home hero + warm off-white 01–03 contrast + subtle Hero quick-jump bar + quiet bottom Partners note (v33–v34)", done: true },
+          { id: "s1_2", text: "7 dedicated /news/<slug>/ articles w/ natural-aspect-ratio horizontal filmstrips & frameless dark Lightbox (v26–v27)", done: true },
+          { id: "s1_3", text: "Real 2026–27 ExCo (7 + IG handles), Past ExCo (23–26), Seasonal Captains & high-visibility sport-action card backs (v19–v30)", done: true },
+          { id: "s1_4", text: "6-category History (4 Comps / 5 Trophies + Monthly Socials pillar + cancelled 3A moved to internal CRM auditLog) + /privacy/ HK PDPO page (v22–v38)", done: true }
         ]
       },
       {
-        id: "s2", num: 2, day: "Completed (v12)", phase: "phase1", owner: "Agent", needsCharlotte: false,
+        id: "s2", num: 2, day: "Completed (v34)", phase: "phase1", owner: "Agent", needsCharlotte: false,
         title: "Royal Luminous Bento Hub, Warm Zen MUJI ExCo CRM & Bilingual Coach UI",
-        desc: "HKU Cheer Crimson/Gold/Obsidian Hub (3 selective glass cards + open feeds), Warm Zen MUJI ExCo CRM with status colors & de-boxed nested cards, Two-Ledger Finance, Drive/R2 CCSO, Coach 繁中/EN portal, Uniform Measurements.",
+        desc: "HKU Cheer Crimson/Gold/Obsidian Hub, Warm Zen MUJI ExCo CRM w/ Website Traffic & Join Drop-Off Funnel (/crm/growth/), Two-Ledger Finance, Drive/R2 CCSO, Coach 繁中/EN portal, Uniform Measurements.",
         subtasks: [
           { id: "s2_1", text: "Royal Luminous Bento Teammate Hub (mixed open + 3 glass cards, Accordion Rules, SVG bottom bar)", done: true },
-          { id: "s2_2", text: "Warm Zen MUJI ExCo Ops CRM w/ status color coding, Linear CS Funnel (/crm/growth/) & card-stacked phone tables", done: true },
+          { id: "s2_2", text: "Warm Zen MUJI ExCo Ops CRM w/ Linear CS Funnel + Traffic/CTA/Drop-Off Analytics (/crm/growth/) & card-stacked phone tables", done: true },
           { id: "s2_3", text: "Bilingual Coach Portal (4 tabs: Roster, Stunts w/ Sensing filter, Schedule, Profile)", done: true },
           { id: "s2_4", text: "Auto-filled Uniform Measurements on Store uniform order → read-only in /crm/people/ + CSV in /crm/locker/", done: true }
         ]
@@ -519,58 +534,58 @@
         ]
       },
       {
-        id: "s4", num: 4, day: "Day 1 · 15 mins", phase: "phase1", owner: "Charlotte", needsCharlotte: true,
-        title: "Swap 6 Flagged Placeholder Photos + Optional Hero Video",
-        desc: "Drop real photos into /Users/tszcching/Documents/GitHub/hkucheer so zero temporary photos go live.",
+        id: "s4", num: 4, day: "Day 1 · Remaining Photos", phase: "phase1", owner: "Charlotte", needsCharlotte: true,
+        title: "Finish Remaining Missing Photos, 2 Low-Res Swaps & Team Portraits (95 Live ✓)",
+        desc: "95 curated photos are already live (incl. Lib Knee HQ edit, GZ Camp HD, Gin Lee HD, Merrier Together, Sai Kung '25 Trophy, Feb '25 Bball, PHAB Camp, WIS, O-Day '25 Beach & 9 Sponsors, Monthly Socials, Basic Cheer Shoes 3-shot). Only the items below remain:",
         subtasks: [
-          { id: "s4_1", text: "Upload Superpass Dinner 2025 photo (TeamHKU 10th Anniversary EIM ✓ 14 photos imported & wired!)", done: false },
-          { id: "s4_2", text: "Edit saikung_2026_lib_stunt.jpg — lift bent Lib knee (white sleeve) cleanly horizontal (90°) (✓ Done — untouched faces + crisp skirt + red laces!)", done: true },
-          { id: "s4_3", text: "Store 3-Shot Photo Set for EVERY item (1. Product Flat-Lay · 2. Detail/Zoom-In · 3. On Teammate) across Sticker Pack, Tee, Shorts, Tank, Skirt, Bow, Uniform, Shoes & Tape", done: false },
-          { id: "s4_4", text: "Re-upload high-res 2024 GZ Training Camp (training_camp.jpg), 2024 RegDay Booth (booth.jpg), Gin Lee Team & 2025 Comp Team", done: false },
-          { id: "s4_5", text: "Shoot/collect clean individual portraits for all 7 ExCo (Karen, Shanice, Mikail, Jacky, Raymond, Sophia, Nat), 3 Coaches (Fishball, Charlotte, Justin), Internal Advisor & Seasonal Captains (23–24 Henri · 24–25 Justin · 25–26 Arthur · 26–27 TBA)", done: false }
+          { id: "s4_1", text: "Upload 2 missing History events: 2026 HK Cheerleading Championships 🥉 (Mar 2026) & Superpass Dinner 2025 (Nov 2025)", done: false },
+          { id: "s4_2", text: "Edit saikung_2026_lib_stunt.jpg — 90° horizontal Lib + red laces + clean black skirt + natural open eyes (✓ Done v24c!)", done: true },
+          { id: "s4_3", text: "Re-upload 2 remaining low-res Mar 2025 Comp photos: comp_2025_ending_pose_pyramid.jpg (75 KB) & comp_2025_team_lowres.jpg (60 KB) (+ optional 2024 RegDay booth.jpg)", done: false },
+          { id: "s4_4", text: "Store Flat-Lay & Zoom-In shots: Basic Cheer Shoes 3-shot ✓ Done; Training Tee/Shorts/Tank/Skirt have Action shots (need Flat-Lay/Detail); Sticker Pack, Comp Bow, Comp Uniform, Sports Tape need 3-shot set", done: false },
+          { id: "s4_5", text: "Remaining individual portraits for /team/: Coaches (Fishball, Justin) · ExCo (Shanice, Mikail, Jacky, Raymond, Nat + Sophia front) · Seasonal Captains (23–24 Henri, 24–25 Justin, 25–26 Arthur) [Done ✓: Charlotte, Masami, Karen, Sophia stunt back]", done: false }
         ]
       },
       {
         id: "s5", num: 5, day: "Day 2 · 15 mins", phase: "phase1", owner: "Charlotte", needsCharlotte: true,
-        title: "Fact-Check History (2023–2026) + Dedicated News Post per Milestone + Clean IG Highlights",
-        desc: "Ensure zero factual clashes between /history/ and Instagram, and give every History milestone its own /news/<slug>/ recap page.",
+        title: "History Fact-Check (Done ✓) + Remaining Milestone Articles + Clean IG Highlights",
+        desc: "History 2023–2026 is fact-checked & split cleanly into 6 categories (incl. Monthly Socials). Remaining: optional extra /news/<slug>/ recaps & Instagram Highlight cleanup.",
         subtasks: [
-          { id: "s5_1", text: "Run /grill-me fact check on 2023–2024 History entries (✓ Done in v22: Option A 6-category split + Sep 7 2023 Official Recognition + Past ExCo names)", done: true },
-          { id: "s5_2", text: "Run /grill-me fact check on 2025–2026 History entries (✓ Done in v22: Exact 4 Comps / 5 Trophies — 2025 Champs 2nd Big+Small, 2025 Sai Kung 4th, 2026 Champs 3rd, 2026 Sai Kung 2nd)", done: true },
-          { id: "s5_3", text: "Create dedicated /news/<slug>/ recap articles for remaining History milestones (6 live now w/ full photo galleries & Lightbox in v20; add remaining ones like 2025 Sai Kung, 2026 HK Champs, GZ Camp, Merrier Together)", done: false },
+          { id: "s5_1", text: "Fact-check 2023–2024 History (✓ Done: Option A 6-category split, Sep 7 2023 Recognition, Nov 30 Merrier Together, Oct/Dec Socials, Sep GZ Camp)", done: true },
+          { id: "s5_2", text: "Fact-check 2025–2026 History (✓ Done: Exact 4 Comps / 5 Trophies, Feb Bball + 慶功, Jul Junk Party, Aug O-Day '25, Feb PHAB Camp, cancelled 3A removed)", done: true },
+          { id: "s5_3", text: "Create dedicated /news/<slug>/ recap articles for remaining History milestones (7 live now w/ Merrier Together added; optional: 2025 Sai Kung, 2026 HK Champs, 2024 GZ Camp, Feb 2025 Bball)", done: false },
           { id: "s5_4", text: "Clean up stale IG 'info💭' highlight (old 2023–25 O-Day prices/dates) & 'collab' (2024 only)", done: false }
         ]
       },
       {
-        id: "s6", num: 6, day: "Day 3 · 10 mins", phase: "phase1", owner: "Charlotte", needsCharlotte: true,
-        title: "Create Free Google Cloud OAuth Client ID (Pre-Launch Google Sign-In)",
-        desc: "FREE standard Google Cloud Project (NO paid Workspace Org needed!) for 1-tap Continue with Google.",
+        id: "s6", num: 6, day: "Almost Done (3/4 ✓)", phase: "phase1", owner: "Charlotte", needsCharlotte: true,
+        title: "Google Cloud OAuth Client ID (Live on /login/ & /join/ ✓)",
+        desc: "Free Google Cloud Project 'hkucheer-auth-519407' under hkucheer@gmail.com is live on /login/ & /join/. Only Workers Secrets storage left for Phase 2 backend.",
         subtasks: [
           { id: "s6_1", text: "Create free project 'hkucheer-auth-519407' under hkucheer@gmail.com in console.cloud.google.com", done: true },
           { id: "s6_2", text: "Configure Branding (/privacy/ HK PDPO page live!) & Publish App on Audience (External, openid/email/profile)", done: true },
-          { id: "s6_3", text: "Create OAuth 2.0 Web Client ID & wire live Continue with Google on /login/ & /join/ (✓ Live in v18–v23!)", done: true },
-          { id: "s6_4", text: "Store GOOGLE_CLIENT_ID (and server-side secret if needed) in Cloudflare Workers Secrets when D1 backend is deployed", done: false }
+          { id: "s6_3", text: "Create OAuth 2.0 Web Client ID & wire live Continue with Google on /login/ & /join/ (✓ Live in v18–v38!)", done: true },
+          { id: "s6_4", text: "Store GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in Cloudflare Workers Secrets when D1 backend is deployed (NEVER in GitHub)", done: false }
         ]
       },
       {
-        id: "s7", num: 7, day: "Day 4 · 20 mins", phase: "phase1", owner: "Together", needsCharlotte: true,
+        id: "s7", num: 7, day: "Day 3 · 20 mins", phase: "phase1", owner: "Together", needsCharlotte: true,
         title: "Connect hkucheer.com Domain + Live Lead Capture (Soft Launch!)",
-        desc: "Go live with Public Website + real Google Sign-In email capture & Partner quote capture.",
+        desc: "Go live on hkucheer.com with Cloudflare Web Analytics + real Cloudflare Worker/D1 lead capture so zero Winter Intake or Partner leads are lost.",
         subtasks: [
-          { id: "s7_1", text: "Connect custom domain hkucheer.com in Cloudflare Pages/Workers DNS + enable free zero-cookie Cloudflare Web Analytics + wire D1 analytics_events for /crm/growth/ Funnel & Drop-Off dashboard", done: false },
-          { id: "s7_2", text: "Wire Google Sign-In & /join/ Step 1 to live Cloudflare D1 EID leads table (zero lost leads)", done: false },
-          { id: "s7_3", text: "Wire /partners/ quote form to live D1 PID table + email/WhatsApp alert", done: false },
+          { id: "s7_1", text: "Connect custom domain hkucheer.com in Cloudflare Pages/Workers DNS (under hkucheer@gmail.com Cloudflare account) + enable free zero-cookie Cloudflare Web Analytics", done: false },
+          { id: "s7_2", text: "Wire Google Sign-In & /join/ Step 1 to live Cloudflare D1 EID leads table + analytics_events funnel table", done: false },
+          { id: "s7_3", text: "Wire /partners/ quote form & /contact/ feedback form to live D1 PID/feedback tables + email/WhatsApp alert", done: false },
           { id: "s7_4", text: "Remove Prototype Banner & hide Demo Accounts on main → Final iPhone + Desktop smoke test → Share hkucheer.com in IG bio!", done: false }
         ]
       },
       {
-        id: "s8", num: 8, day: "Day 5 · Agent Build", phase: "phase2", owner: "Agent", needsCharlotte: false,
+        id: "s8", num: 8, day: "Phase 2 · Backend Build", phase: "phase2", owner: "Agent", needsCharlotte: false,
         title: "Build Phase 2 Backend: Cloudflare D1 (5-ID Schema) + Private R2 + Workers RBAC",
-        desc: "Replace demo fake_data.js with real secured Cloudflare D1 SQL & Private R2 storage.",
+        desc: "Replace demo fake_data.js with real secured Cloudflare D1 SQL (5-ID PDPO model) & Private R2 storage.",
         subtasks: [
           { id: "s8_1", text: "Create D1 5-ID Schema (EID Enquiries · TID Teammates/Alumni/Coaches · AID Google Accounts · SID optional HKU UID · PID Partners) + uniform_measurements, sensing, attendance, official_ledger, internal_ops_ledger, qa_knowledge, audit_log", done: false },
           { id: "s8_2", text: "Create Private R2 bucket (no public access) + 60-second signed URL endpoint for proofs/waivers/headshots + Under-18 Guardian PDF hard mat-safety alert", done: false },
-          { id: "s8_3", text: "Implement signed HttpOnly session cookies + server-side RBAC (403 on unauthorized /api/crm/*)", done: false },
+          { id: "s8_3", text: "Implement signed HttpOnly session cookies + server-side RBAC (403 on unauthorized /api/crm/*; Height/Weight Coaches+Admin only; HKID ExCo+Admin only)", done: false },
           { id: "s8_4", text: "Add 6-digit Email OTP fallback for non-Gmail users", done: false },
           { id: "s8_5", text: "Strict 2-Stage Payment & Official Emails (Resend/Cloudflare Email): Upload triggers AI pre-check + 'Upload Received' email ONLY; ONLY Fin Sec/P 1-tap approval triggers Verified Paid, auto-confirmed registration, unlocked LCSD venues & Official Receipt Email (RCPT-XXXX)", done: false },
           { id: "s8_6", text: "Launch Account-Claim Email (TID ↔ AID Linking): Send every active teammate (T001–T0xx) a 1-tap signed 'Activate Your HKU Cheer Account' email → tap Continue with Google → auto-links their Google AID (even personal Gmail) to their existing TID with zero duplicate profiles", done: false },
@@ -579,22 +594,22 @@
         ]
       },
       {
-        id: "s9", num: 9, day: "Day 6 · 20 mins", phase: "phase2", owner: "Together", needsCharlotte: true,
-        title: "Read-Only Google Drive Extraction + 1 Shared ExCo Governance Folder",
-        desc: "Pull existing Drive roster/responses into D1 without moving or deleting any Drive files.",
+        id: "s9", num: 9, day: "Phase 2 · Data Cleanup", phase: "phase2", owner: "Together", needsCharlotte: true,
+        title: "Clean 28-Tab Google Sheet → Read-Only Drive Extraction + ExCo Governance Folder",
+        desc: "Audit & deduplicate the 28-tab Members' Form Responses Google Sheet into clean 5-ID D1 tables (without moving or deleting original Drive files).",
         subtasks: [
           { id: "s9_1", text: "Group CCSO working docs into 1 shared 'ExCo Governance' Google Drive folder & paste link in /crm/ccso/", done: false },
-          { id: "s9_2", text: "Confirm which Drive sheets/forms to import read-only into D1", done: false },
-          { id: "s9_3", text: "Import active members + past/inactive members as archive records (no login accounts for inactive)", done: false }
+          { id: "s9_2", text: "Audit & clean 28-tab Members' Form Responses sheet via /grill-me (reconcile pre-O vs post-O sheets, duplicates, active vs alumni)", done: false },
+          { id: "s9_3", text: "Import active members (TID) + past/inactive members as archive records (no login accounts for inactive) + 20/3 March Comp avails & blackout dates into D1", done: false }
         ]
       },
       {
-        id: "s10", num: 10, day: "Day 7 · Launch Gate", phase: "phase2", owner: "Together", needsCharlotte: false,
+        id: "s10", num: 10, day: "Launch Gate", phase: "phase2", owner: "Together", needsCharlotte: false,
         title: "Security, PDPO & Handover Stress-Test → Full Live Hub & CRM",
         desc: "Final cybersecurity verification before opening Hub & CRM to all teammates, Coach & ExCo.",
         subtasks: [
-          { id: "s10_1", text: "Verify General ExCo gets 403 on /api/crm/finance & Internal Ops rows never appear in CCSO CSV", done: false },
-          { id: "s10_2", text: "Verify Tier 0 Chatbot guardrails block PII/medical/passwords/petty cash", done: false },
+          { id: "s10_1", text: "Verify General ExCo gets 403 on /api/crm/finance, Height/Weight hidden from non-Coaches, HKID hidden from Coaches, & Internal Ops rows never appear in CCSO CSV", done: false },
+          { id: "s10_2", text: "Verify Tier 0 Chatbot guardrails block PII/medical/passwords/petty cash & Under-18 red mat-safety alert fires when Guardian PDF is unsigned", done: false },
           { id: "s10_3", text: "Test yearly handover 'Transfer President / Revoke Old ExCo' flow", done: false },
           { id: "s10_4", text: "Onboard Coach (繁中/EN) & ExCo onto phone bottom-bar CRM → Full Live Launch!", done: false }
         ]
@@ -707,7 +722,13 @@
       { id: "BUG-10", persona: "ExCo / Store", status: "FIXED v13", title: "Mobile filter tabs clipped ('Int') on /crm/finance/ & wrapped on /store/", fix: "Converted tab bars to smooth single-line horizontal scroll on mobile." },
       { id: "BUG-11", persona: "All 4", status: "FIXED v13", title: "Stale browser <title> after SPA navigation & Login said '4 Roles' instead of 6", fix: "Added dynamic TAB_TITLES sync on every render() and fixed Login heading to 6 Roles." },
       { id: "BUG-12", persona: "New Lead", status: "OPEN (Polish)", title: "Home hero CTAs sit near bottom fold on shorter 1280×768 laptops", fix: "Suggested edit: tighten .hc-hero-stage height slightly on short-height desktop viewports (@media (max-height: 820px))." },
-      { id: "BUG-13", persona: "Auth / Phase 2", status: "OPEN (Next)", title: "Continue with Google & Contact/Join forms currently log locally (demo mode)", fix: "Next step: Create free Google Cloud OAuth Client ID (hkucheer-auth) + wire Cloudflare Worker + D1 endpoint." }
+      { id: "BUG-13", persona: "Auth / Phase 2", status: "OPEN (Backend)", title: "Google OAuth Client ID is LIVE on /login/ & /join/, but leads/accounts still save locally until D1 Worker deploys", fix: "Next step: Deploy Cloudflare Worker + D1 5-ID backend & store GOOGLE_CLIENT_SECRET in Workers Secrets." },
+      { id: "BUG-14", persona: "Privacy / PDPO", status: "FIXED v23", title: "Real member UID was exposed in static fake_data.js + /login/ Google iframe had dark background box", fix: "Scrubbed to demo UID 3035990010, wrapped Google button in color-scheme: light, added /privacy/ HK PDPO policy." },
+      { id: "BUG-15", persona: "New Lead", status: "FIXED v23", title: "openHistoryEventStory broke on /history/ & /partners/ 'Request a Quote' jumped to Home due to <base href='/'>", fix: "Fixed historyMilestones lookup + smooth scrollIntoView on #quoteForm." },
+      { id: "BUG-16", persona: "New Lead", status: "FIXED v27", title: "News photo grids forced horizontal photos into vertical crops & popup preview looked cramped", fix: "Rebuilt all 7 /news/<slug>/ galleries into uniform-height natural-aspect-ratio horizontal filmstrips + frameless dark-cinema Lightbox." },
+      { id: "BUG-17", persona: "Team / Mobile", status: "FIXED v30", title: "Team flip-card back stunt photos were double-faded (~11% visibility) and invisible behind text", fix: "Boosted .v28-back-bg to opacity 0.78 with soft 0.68→0.18→0.72 gradient + text halo; visually verified live." },
+      { id: "BUG-18", persona: "New Lead", status: "FIXED v32", title: "History category pill wrapped awkwardly across 2 lines ('SHOWCASES & COLLABS') & cancelled Nov 2026 3A Club Festival still appeared publicly", fix: "Switched to sleek single-line dot-labels (● SHOWCASES) + moved cancelled 3A Club Festival to internal CRM auditLog." },
+      { id: "BUG-19", persona: "New Lead", status: "FIXED v33–v34", title: "Home 01–03 cards were too tall/dark & bottom Partner CTA felt pushy", fix: "Restored warm off-white (#f6f4ef) 01–03 checkerboard capped at 410px, added subtle Hero quick-jump links & quiet bottom Partners note." }
     ];
     function renderBugs() {
       document.getElementById("bugsList").innerHTML = QA_BUGS.map(b => {
@@ -728,37 +749,43 @@
     // ==================== TAB 5: PHOTO CHECKLIST & EDITS ====================
     const PHOTO_GROUPS = [
       {
-        title: "1. Event & Showcase Photos",
+        title: "1. Event, Comp, Camp & Social Photos (95 Curated Photos Live ✓)",
         items: [
-          { name: "TeamHKU 10th Anniversary EIM Showcase (Oct 2026)", status: "DONE ✓", note: "14 high-res edited photos imported to media/2026_teamhku_10th_eim/ — wired to News, History 2026, Partners & Store Skirt!" },
-          { name: "Superpass Dinner 2025 (Nov 2025)", status: "MISSING", note: "Need 1–2 squad social photos for History 2025 & News recap." },
-          { name: "2026 HK Cheerleading Championships 🥉 (Mar 2026)", status: "MISSING", note: "Need podium trophy + mat action shots for History 2026." },
-          { name: "2025新春籃球賀歲盃 (Feb 2025)", status: "MISSING", note: "Need 1–2 halftime showcase photos for History 2025." }
+          { name: "2026 HK Cheerleading Championships 🥉 (Mar 2026)", status: "MISSING", note: "Need 2–4 podium trophy + mat action shots for History 2026 & dedicated News recap." },
+          { name: "Superpass Dinner 2025 (Nov 2025)", status: "MISSING", note: "Need 1–2 squad social photos for History 2025 > Socials." },
+          { name: "TeamHKU 10th Anniversary EIM (Oct 2026)", status: "DONE ✓", note: "14 edited HD photos live across News, History 2026, Partners & Store Skirt." },
+          { name: "2026 Sai Kung Comp 🥈 + Lib Knee Edit (Aug 2026)", status: "DONE ✓", note: "5 HD photos live incl. pixel-exact approved Lib Knee HQ edit (90° knee + red laces + crisp skirt + natural open eyes)." },
+          { name: "Summer 2026 West Island School (WIS) Practice & Feb 2026 PHAB Camp", status: "DONE ✓", note: "3 WIS stunt/review shots + PHAB Comp-Prep Camp full squad live & tagged." },
+          { name: "2025 O-Day Discovery Bay + 9 Brand Sponsor Proof Photos", status: "DONE ✓", note: "Full squad beach photo (Red/Black Camp) + GATSBY, Lactacyd, Bioré, Men's Bioré sampling shots live." },
+          { name: "2025 Sai Kung Comp 🏆 (4th) & Mar 2025 Debut Comp 🥈🥈", status: "DONE ✓", note: "Sai Kung 4th Trophy squad + Kick-Full Toss live; Mar 2025 backstage selfie + outdoor court uniform extension live (2 older comp shots still flagged Low-Res below)." },
+          { name: "2025 Feb 新春籃球賀歲盃 + 慶功 Hotpot & Monthly Socials (Oct/Dec '24, Jul '25)", status: "DONE ✓", note: "Feb '25 Bball showcase + 慶功, Oct '24 Halloween, Dec '24 Xmas & BBQ, Jul '25 Summer Junk Party all wired to History." },
+          { name: "2024 Commercial Radio × Gin Lee (12 HD), Merrier Together (12 HD) & Sep '24 GZ Camp (HD)", status: "DONE ✓", note: "All high-res uploaded & wired (Merrier Together date fixed to 30 Nov 2024; Double Cupie / Rehearsal / After-Showcase tags fixed)." }
         ]
       },
       {
-        title: "2. Low-Res Re-Uploads (4) & Photo Edit Flag (1)",
+        title: "2. Remaining Low-Res Re-Uploads (Only 2 Left!)",
         items: [
-          { name: "saikung_2026_lib_stunt.jpg (Photo Edit)", status: "EDIT FLAGGED", note: "Lift bent Lib knee (white sleeve) cleanly horizontal to 90°." },
-          { name: "training_camp.jpg (2024 GZ Camp · 52 KB)", status: "LOW-RES", note: "Re-upload original high-res photo from camera roll / Drive." },
-          { name: "booth.jpg (2024 RegDay Booth · 59 KB)", status: "LOW-RES", note: "Re-upload original high-res photo." },
-          { name: "radio_2024_team_lowres.jpg (Gin Lee Team · 58 KB)", status: "LOW-RES", note: "Re-upload original high-res team photo." },
-          { name: "comp_2025_team_lowres.jpg (2025 Comp Team · 59 KB)", status: "LOW-RES", note: "Re-upload original high-res team photo." }
+          { name: "comp_2025_ending_pose_pyramid.jpg (Mar 2025 Debut Comp · 75 KB)", status: "LOW-RES", note: "Re-upload original high-res photo from camera roll / Drive." },
+          { name: "comp_2025_team_lowres.jpg (Mar 2025 Debut Comp Team · 60 KB)", status: "LOW-RES", note: "Re-upload original high-res team photo." },
+          { name: "booth.jpg (2024 RegDay Booth · 59 KB — Optional)", status: "LOW-RES", note: "Optional high-res swap if keeping 2024 RegDay booth photo (2025 RegDay booth is already HD)." },
+          { name: "saikung_2026_lib_stunt.jpg · radio_2024_team_lowres.jpg · gz_2024_camp_group.jpg", status: "DONE ✓", note: "All 3 upgraded/edited to HD & verified!" }
         ]
       },
       {
-        title: "3. Our Team Individual Portraits (/team/)",
+        title: "3. Our Team Individual Portraits & Card Backs (/team/)",
         items: [
-          { name: "Coaching Staff (Fishball · Charlotte · Justin)", status: "PLACEHOLDER", note: "Currently using comp action shots — swap to clean individual portraits when ready." },
-          { name: "Executive Committee (7 Roles) & Internal Advisor", status: "PLACEHOLDER", note: "Add real names, individual portraits & ExCo IG handles." }
+          { name: "Charlotte (Coach / Advisor) · Masami · Karen · Sophia (Stunt Back)", status: "DONE ✓", note: "Imported into media/portraits/ and wired live (with verified high-visibility flip-card backs)." },
+          { name: "Coaches: Fishball & Justin", status: "NEED PORTRAIT", note: "Need clean front portraits + sport-action stunt backs." },
+          { name: "2026–27 ExCo: Shanice, Mikail, Jacky, Raymond, Nat (+ Sophia front)", status: "NEED PORTRAIT", note: "Real names & IG handles are live ✓ — need individual front portraits + stunt backs." },
+          { name: "Seasonal Captains: 23–24 Henri · 24–25 Justin · 25–26 Arthur", status: "NEED PORTRAIT", note: "Need individual portraits for Past Leadership / Captains showcase." }
         ]
       },
       {
-        title: "4. Store 3-Shot Photo Set per Item (Product · Zoom-In · On Teammate)",
+        title: "4. Store 3-Shot Photo Set per Item (Product Flat-Lay · Zoom-In · On Teammate)",
         items: [
-          { name: "HKU Cheer Training Tee / Shorts / Tank Top", status: "PARTIAL", note: "Have 'On Teammate' (Lucozade collab); still need clean Product Flat-Lay & Print Zoom-In." },
-          { name: "HKU Cheer Event Skirt", status: "PARTIAL", note: "Just added TeamHKU EIM Lib shot for 'On Teammate'; still need Product Flat-Lay & Detail shot." },
-          { name: "Sticker Pack / Comp Bow / Comp Uniform / Basic Cheer Shoes / Sports Tape", status: "NEED 3-SHOT", note: "Shoot 1. Product Flat-Lay · 2. Detail/Zoom-In · 3. On Teammate for each." }
+          { name: "Basic Cheer Shoes", status: "DONE ✓", note: "Upgraded to real 3-shot training & grip photo set from Summer 2025 training!" },
+          { name: "Training Tee · Training Shorts · Boys Tank · Event Skirt", status: "PARTIAL", note: "Have strong 'On Teammate' action shots (Lucozade, WIS back print, Season 24–25 practice, TeamHKU EIM); still need clean Flat-Lay & Print Zoom-In." },
+          { name: "Sticker Pack · Comp Bow · Comp Uniform · Sports Tape", status: "NEED 3-SHOT", note: "Shoot 1. Product Flat-Lay · 2. Detail/Zoom-In · 3. On Teammate for each." }
         ]
       }
     ];
