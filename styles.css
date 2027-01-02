@@ -1368,32 +1368,30 @@ html, body { max-width: 100%; overflow-x: clip; }
   margin: 0;
 }
 @media (max-width: 860px) {
-  .hc-hero-stage { height: auto; min-height: calc(100svh - 56px); }
+  .hc-hero-stage { height: 132svh; }
   .hc-hero-sticky {
-    position: relative;
-    top: 0;
-    height: auto;
-    min-height: calc(100svh - 56px);
-    min-height: calc(100dvh - 56px);
+    position: sticky;
+    top: 56px;
+    height: calc(100vh - 56px);
+    height: calc(100svh - 56px);
     align-items: flex-end;
-    padding-top: 84px;
   }
-  /* On mobile/narrow viewports, show the real HD photo & CTAs immediately (no pitch-black scroll trap or crown collision) */
-  .hc-hero-stage.has-video .hc-hero-video { display: none !important; }
-  .hc-hero-stage.has-video:not(.is-photo-ready) .hc-hero-bg,
-  .hc-hero-stage .hc-hero-bg { opacity: 1 !important; transform: scale(1.02) !important; background-position: 50% 35% !important; }
-  .hc-hero-stage .hc-hero-scrim::after { opacity: 0.32 !important; }
-  .hc-hero-stage .hc-hero-details,
-  .hc-hero-stage .hc-hero-card { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
-  .hc-hero-stage .hc-scroll-cue { display: none !important; }
+  .hc-hero-video {
+    object-fit: contain;
+    object-position: center 26%;
+  }
   .hc-hero-content { padding: 0 5.5vw calc(28px + env(safe-area-inset-bottom, 0px)); width: 100%; }
-  .hc-hero-grid { grid-template-columns: 1fr; gap: 16px; }
+  .hc-hero-grid { grid-template-columns: 1fr; gap: 14px; }
   .hc-hero-line { display: none; }
-  .hc-hero-left,
-  .hc-hero-stage.has-video .hc-hero-left,
-  .hc-hero-stage.is-revealed .hc-hero-left {
+  .hc-hero-left {
     padding-left: 0;
-    transform: none !important;
+    transform: translate3d(0, 12px, 0);
+  }
+  .hc-hero-stage.has-video .hc-hero-left {
+    transform: translate3d(0, 16px, 0);
+  }
+  .hc-hero-stage.is-revealed .hc-hero-left {
+    transform: translate3d(0, 0, 0);
   }
   .hc-hero-left h1 { font-size: clamp(38px, 11vw, 56px); line-height: 0.98; }
   .hc-hero-serif { font-size: clamp(16px, 4.4vw, 22px); }
