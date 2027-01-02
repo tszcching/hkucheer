@@ -1372,7 +1372,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   margin: 0;
 }
 @media (max-width: 860px) {
-  .hc-hero-stage { height: 185svh; }
+  .hc-hero-stage { height: 145svh; }
   .hc-hero-sticky {
     position: sticky;
     top: 56px;
