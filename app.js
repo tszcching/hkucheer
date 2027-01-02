@@ -54,8 +54,6 @@ const ROLE_TABS = {
     { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "ExCo Ops" },
     { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
-    { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
-    { id: "crm_media", label: "Photo & Media DB", group: "Pub / P" },
     { id: "crm_qa", label: "Q&A Bot & Guardrails", group: "Pub / P" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
     { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
@@ -83,8 +81,6 @@ const ROLE_TABS = {
     { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "ExCo Ops" },
     { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
-    { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
-    { id: "crm_media", label: "Photo & Media DB", group: "Pub / P" },
     { id: "crm_qa", label: "Q&A Bot & Guardrails", group: "Pub / P" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
     { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
@@ -101,8 +97,6 @@ const ROLE_TABS = {
     { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "ExCo Ops" },
     { id: "crm_people", label: "People & Teammates", group: "ExCo Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "Pub / TeamCo" },
-    { id: "crm_public_cms", label: "Public Site & News", group: "Pub / P" },
-    { id: "crm_media", label: "Photo & Media DB", group: "Pub / P" },
     { id: "crm_qa", label: "Q&A Bot & Guardrails", group: "Pub / P" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "Pub / TeamCo" },
     { id: "crm_ccso", label: "CCSO & Governance (Gen Sec)", group: "Governance" },
@@ -121,7 +115,6 @@ const ROLE_TABS = {
     { id: "crm_shop_orders", label: "Locker & Stock (+/-)", group: "All Ops" },
     { id: "crm_people", label: "People & Teammates", group: "All Ops" },
     { id: "crm_growth", label: "Growth & Retention", group: "All Ops" },
-    { id: "crm_public_cms", label: "Public Site & News", group: "All Ops" },
     { id: "crm_qa", label: "Q&A Bot & Guardrails", group: "All Ops" },
     { id: "crm_broadcast", label: "Broadcast & Newsletter", group: "All Ops" },
     { id: "crm_coach", label: "Coach-Only Roster", group: "All Ops" },
@@ -602,6 +595,32 @@ function render() {
     crm_ccso: viewCrmCcso,
     crm_audit: viewCrmAudit
   };
+  // Strict Route-Level Role Guards (v42 QA Fix: enforce PDPO & RBAC even on direct URL!)
+  const isExcoRole = ["exco", "fin", "president", "p_fin", "admin"].includes(state.role);
+  const isFinOrP = ["fin", "president", "p_fin", "admin"].includes(state.role);
+  const isPOrAdmin = ["president", "p_fin", "admin"].includes(state.role);
+  const isCoachOrAdmin = ["coach", "admin"].includes(state.role);
+  const tab = state.tab;
+  const blocked =
+    (tab.startsWith("crm_coach") && !isCoachOrAdmin) ||
+    (tab === "crm_roles" && !isPOrAdmin) ||
+    (tab === "crm_finance" && !isFinOrP) ||
+    (tab === "crm_dev" && state.role !== "admin") ||
+    (tab.startsWith("crm_") && !tab.startsWith("crm_coach") && !isExcoRole);
+
+  if (blocked) {
+    app.innerHTML = `
+      <div class="card" style="max-width:540px;margin:32px auto;border:1px solid #ef4444">
+        <span class="pill pill-red">Restricted · PDPO Role Lock</span>
+        <h2 style="margin:10px 0 6px">Access Restricted</h2>
+        <p class="muted" style="line-height:1.6">Your current role (<strong>${state.role || "visitor"}</strong>) does not have permission to open <code>${tab}</code>. Sensitive records (Height/Weight, Medical, HKID, Finance, and Governance) are locked by role.</p>
+        <div class="row-actions" style="margin-top:14px">
+          <button class="btn btn-primary btn-sm" onclick="setTab('${isCoachOrAdmin ? "crm_coach" : isExcoRole ? "crm_dash" : "member_dash"}')">← Return to Your Dashboard</button>
+          <button class="btn btn-sm" onclick="setTab('login')">Switch Account</button>
+        </div>
+      </div>`;
+    return;
+  }
   app.innerHTML = (views[state.tab] || viewPublicHome)();
 }
 
@@ -1976,13 +1995,18 @@ function viewPublicSignup() {
       <div class="card" style="max-width:580px;margin:0 auto">
         <span class="pill pill-green">Step 3 of 3 · Indemnity &amp; Payment</span>
         <h2 style="margin-top:8px">Indemnity, Signature &amp; Membership Fee</h2>
-        <p class="muted">Almost done, <strong>${d.name}</strong>! Your profile &amp; athletic details are saved. Sign the waiver and upload your payment proof below.</p>
+        <p class="muted">Almost done, <strong>${d.name}</strong>! Your Appendix E Health Declaration &amp; Waiver below is auto-prefilled from your profile — just review and sign in the box.</p>
+        <div style="margin-top:12px;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);font-size:12.5px;line-height:1.6;color:#d4d4d8">
+          <div style="font-weight:700;color:#ffffff;margin-bottom:4px">Auto-Prefilled Appendix E Health Declaration &amp; Waiver</div>
+          <div><strong>Participant:</strong> ${d.name} · <strong>UID:</strong> ${d.uid || "N/A"} · <strong>DOB:</strong> ${d.dob || "—"} · <strong>Date:</strong> ${todayStr}</div>
+          <div style="margin-top:6px;opacity:0.88">I declare that I am physically fit to take part in cheerleading training and stunting, accept the inherent sports injury risks, agree to follow all safety instructions of HKU Cheerleading Society, and authorize emergency medical action if necessary. <a href="javascript:void(0)" onclick="openIndemnityModal()" style="color:#fca5a5;text-decoration:underline;font-weight:700">Read Full Appendix E</a></div>
+        </div>
         <form onsubmit="handleSignupStep3(event)" style="margin-top:14px">
           <div class="checkbox-row">
             <input id="suPics" type="checkbox" required />
             <span>
-              <strong>Indemnity &amp; T&amp;C:</strong> I have read and agree to the
-              <a href="#" onclick="openIndemnityModal();return false" style="color:var(--primary);text-decoration:underline;font-weight:700">HKU Cheerleading Society Indemnity Waiver &amp; Terms (Read Full)</a>.
+              <strong>Confirm &amp; Agree:</strong> I confirm the auto-prefilled details above are accurate and agree to the
+              <a href="javascript:void(0)" onclick="openIndemnityModal()" style="color:var(--primary);text-decoration:underline;font-weight:700">HKU Cheerleading Society Appendix E Waiver &amp; Terms</a>.
             </span>
           </div>
           <div class="grid grid-2" style="margin-top:12px">
@@ -1997,7 +2021,7 @@ function viewPublicSignup() {
           </div>
           <div class="grid grid-2" style="margin-top:4px">
             <div class="form-group">
-              <label>E-Signature (Type Full Legal Name) *</label>
+              <label>E-Signature (Type Full Legal Name to Sign) *</label>
               <input id="suSig" required placeholder="${d.name}" style="font-style:italic" />
             </div>
             <div class="form-group">
@@ -2007,9 +2031,9 @@ function viewPublicSignup() {
           </div>
           <div class="notice" style="margin:12px 0">
             <strong>Annual Society Membership: HK$100 (Year-Round)</strong><br/>
-            <span class="muted" style="font-size:12.5px">Early-bird Orientation Peak (Aug–Sep) is HK$70; Year-Round Membership is HK$100. Training fees are billed every 2 months (exact amount announced per cycle; contact ExCo for mid-cycle pro-rata). <strong>Exchange students (1-semester) welcome</strong> — no PayMe/FPS? Pay exact cash via Fin Sec Jacky.</span><br/>
+            <span class="muted" style="font-size:12.5px">Early-bird Orientation Peak (Aug–Sep) is HK$70; Year-Round Membership is HK$100. Training fees are billed every 2 months (contact ExCo for mid-cycle pro-rata). <strong>Exchange students welcome</strong> — no PayMe/FPS? Pay exact cash via Fin Sec Jacky.</span><br/>
             PayMe / FPS Remark: <code>${d.name} ${d.ref}</code>
-            ${d.isU18 ? `<br/><span style="color:#fca5a5"><strong>Under-18 detected:</strong> Parental consent form will be waiting in your Teammate Hub.</span>` : ""}
+            ${d.isU18 ? `<div style="margin-top:8px;padding:8px 10px;border-radius:6px;background:rgba(220,38,38,0.18);border:1px solid #ef4444;color:#fecaca;font-size:12.5px"><strong>Under-18 Detected:</strong> You can finish opening your account now! After login, please upload your signed <strong>Parent/Guardian Consent PDF</strong> in <em>Teammate Hub → Profile</em> before joining active training or stunting.</div>` : ""}
           </div>
           <div class="row-actions">
             <button class="btn btn-primary" type="submit">Finish &amp; Upload Payment Proof</button>
@@ -3077,31 +3101,33 @@ window.addBundleToCart = (bundleId) => {
 window.openCartModal = () => {
   const total = state.cart.reduce((s, x) => s + x.priceHkd, 0);
   showModal(`
-    <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
-      <h3 style="margin:0">🛒 Shopping Cart (${state.cart.length})</h3>
-      <button class="btn btn-sm" onclick="closeModal()">✕</button>
-    </div>
-    ${state.cart.length === 0 ? `<p class="muted">Your cart is empty. Tap any product or bundle to add items!</p>` : `
-      <div>
-        ${state.cart.map((c, idx) => `
-          <div class="att-row" style="padding:10px 0;border-bottom:1px solid var(--border)">
-            <div><strong>${c.name}</strong><div class="muted" style="font-size:12px">Size: ${c.size}</div></div>
-            <div class="row-actions" style="gap:8px">
-              <strong>HK$${c.priceHkd}</strong>
-              <button class="btn btn-sm" onclick="removeFromCart(${idx})">✕</button>
+    <div style="color:#111116">
+      <div class="row-actions" style="justify-content:space-between;margin-bottom:12px">
+        <h3 style="margin:0;color:#111116">Shopping Cart (${state.cart.length})</h3>
+        <button class="btn btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      ${state.cart.length === 0 ? `<p class="muted">Your cart is empty. Tap any product or bundle to add items!</p>` : `
+        <div>
+          ${state.cart.map((c, idx) => `
+            <div class="att-row" style="padding:10px 0;border-bottom:1px solid #e4e4e7;color:#111116">
+              <div><strong style="color:#111116">${c.name}</strong><div style="font-size:12px;color:#52525b">Size: ${c.size}</div></div>
+              <div class="row-actions" style="gap:8px">
+                <strong style="color:#111116">HK$${c.priceHkd}</strong>
+                <button class="btn btn-sm" onclick="removeFromCart(${idx})">✕</button>
+              </div>
             </div>
-          </div>
-        `).join("")}
-      </div>
-      <div class="row-actions" style="justify-content:space-between;margin:14px 0">
-        <strong>Total</strong>
-        <strong style="font-size:20px;color:var(--primary)">HK$${total}</strong>
-      </div>
-      <div class="row-actions" style="justify-content:flex-end">
-        <button class="btn btn-sm" onclick="closeModal()">Keep Shopping</button>
-        <button class="btn btn-primary btn-sm" onclick="checkoutCart()">Checkout &amp; Pay Now (HK$${total})</button>
-      </div>
-    `}
+          `).join("")}
+        </div>
+        <div class="row-actions" style="justify-content:space-between;margin:14px 0;color:#111116">
+          <strong style="color:#111116">Total</strong>
+          <strong style="font-size:20px;color:var(--primary)">HK$${total}</strong>
+        </div>
+        <div class="row-actions" style="justify-content:flex-end">
+          <button class="btn btn-sm" onclick="closeModal()">Keep Shopping</button>
+          <button class="btn btn-primary btn-sm" onclick="checkoutCart()">Checkout &amp; Pay Now (HK$${total})</button>
+        </div>
+      `}
+    </div>
   `);
 };
 
@@ -3879,7 +3905,7 @@ function viewCrmPeople() {
                 </td>
                 <td><span class="pill ${p.group === "Competition Squad" || p.group === "Team" ? "pill-red" : "pill-blue"}">${p.group}</span> <span class="muted">· ${(p.stuntRoles || [p.stuntRole]).join(", ")}</span></td>
                 <td><span class="pill ${p.status === "active" ? "pill-green" : "pill-gray"}">${p.status}</span></td>
-                <td>${p.isUnder18 ? `<span class="pill ${p.parentConsent === "verified" ? "pill-green" : "pill-amber"}">U18 · ${p.parentConsent}</span>` : `<span class="muted">18+</span>`}</td>
+                <td>${p.isUnder18 ? (p.parentConsent === "verified" ? `<span class="pill pill-green">U18 · Guardian Verified ✓</span>` : `<span class="pill pill-red" style="background:#dc2626;color:#fff;font-weight:800">⚠️ U18 — NO GUARDIAN CONSENT — DO NOT LET JOIN</span>`) : `<span class="muted">18+</span>`}</td>
                 <td><span class="pill ${p.nextRsvp === "yes" ? "pill-green" : p.nextRsvp === "no" ? "pill-red" : "pill-gray"}">${p.nextRsvp}</span></td>
                 <td>${canEdit ? `<button class="btn btn-sm" onclick="openEditPerson('${p.id}')">Manage</button>` : `<span class="muted">View only</span>`}</td>
               </tr>
@@ -4119,7 +4145,7 @@ function viewCrmFinance() {
           <tbody>
             ${state.db.reimbursements.map(r => {
               const pct = window._lcsdBonusPct ?? 5;
-              const finalAmt = r.category === "LCSD Court" ? Math.round(r.amountHkd * (1 + pct / 100) * 10) / 10 : r.amountHkd;
+              const finalAmt = r.amountHkd;
               return `
               <tr>
                 <td><strong>${r.payee}</strong></td>
@@ -4127,7 +4153,7 @@ function viewCrmFinance() {
                 <td>${r.desc} <span class="muted">(${r.month})</span>${r.proofFile ? `<div style="font-size:11.5px;color:var(--green)">📎 ${r.proofFile}</div>` : ""}</td>
                 <td>
                   <strong>HK$${finalAmt}</strong>
-                  ${r.category === "LCSD Court" ? `<div class="muted" style="font-size:11px">Slip HK$${r.amountHkd} + ${pct}%</div>` : ""}
+                  ${r.category === "LCSD Court" ? `<div class="muted" style="font-size:11px">Exact LCSD Slip (+${pct}% helper bonus in Internal Ops)</div>` : ""}
                 </td>
                 <td><span class="pill ${r.status === "Paid" ? "pill-green" : "pill-amber"}">${r.status}</span></td>
                 <td>
@@ -4798,11 +4824,11 @@ function viewCrmDev() {
           <h2 style="margin:6px 0 2px">Developer GI Command Hub</h2>
           <span class="muted" style="font-size:12.5px">Live interactive System Mindmap (42 nodes, Fit/Zoom), CRM &amp; Role Flows, and Granular 35-Task Linear Launch Roadmap.</span>
         </div>
-        <a class="btn btn-primary btn-sm" href="dev_hub.html?v=20261231z34" target="_blank" rel="noopener" style="text-decoration:none">Open Fullscreen ↗</a>
+        <a class="btn btn-primary btn-sm" href="dev_hub.html?v=20261231z35" target="_blank" rel="noopener" style="text-decoration:none">Open Fullscreen ↗</a>
       </div>
     </div>
     <div class="card" style="padding:0;overflow:hidden">
-      <iframe src="dev_hub.html?v=20261231z34" title="HKU Cheer Webmaster Dev Hub" style="width:100%;height:82vh;min-height:680px;border:none;display:block;background:#f8fafc"></iframe>
+      <iframe src="dev_hub.html?v=20261231z35" title="HKU Cheer Webmaster Dev Hub" style="width:100%;height:82vh;min-height:680px;border:none;display:block;background:#f8fafc"></iframe>
     </div>
   `;
 }
@@ -5105,6 +5131,7 @@ function viewCrmCoachStunts() {
               ${g.members.map((m, idx) => {
                 const p = state.db.people.find(x => x.id === m.pid);
                 if (!p) return "";
+                if (window._coachOnlySensed && p.nextRsvp !== "yes" && p.nextRsvp !== "late") return "";
                 return `
                   <div draggable="true" ondragstart="stuntDragStart('${p.id}','${g.id}',${idx})" style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 9px;border-radius:10px;border:1px solid;cursor:grab;font-size:12px;font-weight:600;${roleChipStyle(p.stuntRole, m.dup)}">
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -6362,6 +6389,7 @@ window._botOpen = false;
 window._botMsgs = [];
 
 function getBotScope() {
+  if (!state.userName || state.tab.startsWith("public_") || state.tab === "login") return "public";
   if (["exco", "fin", "president", "p_fin", "admin", "committee"].includes(state.role)) return "exco";
   if (["member", "coach"].includes(state.role)) return "member";
   return "public";
