@@ -1056,8 +1056,8 @@ html, body { max-width: 100%; overflow-x: clip; }
   100% { transform: scale(0.60) translateZ(0); }
 }
 @keyframes hcCrownPullbackMob {
-  0% { transform: scale(0.96) translateZ(0); }
-  100% { transform: scale(0.84) translateZ(0); }
+  0% { transform: scale(1.06) translateZ(0); }
+  100% { transform: scale(0.94) translateZ(0); }
 }
 .hc-hero-scrim {
   position: absolute;
