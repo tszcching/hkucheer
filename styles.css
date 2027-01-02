@@ -1055,6 +1055,10 @@ html, body { max-width: 100%; overflow-x: clip; }
   0% { transform: scale(0.68) translateZ(0); }
   100% { transform: scale(0.60) translateZ(0); }
 }
+@keyframes hcCrownPullbackMob {
+  0% { transform: scale(0.96) translateZ(0); }
+  100% { transform: scale(0.84) translateZ(0); }
+}
 .hc-hero-scrim {
   position: absolute;
   inset: 0;
@@ -1382,8 +1386,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   }
   .hc-hero-video.is-crown-zoom {
     object-fit: contain !important;
-    animation: none !important;
-    transform: scale(0.92) translateZ(0);
+    animation: hcCrownPullbackMob 4.8s ease-out forwards !important;
   }
   .hc-hero-content { padding: 0 5.5vw calc(78px + env(safe-area-inset-bottom, 0px)); width: 100%; }
   .hc-hero-grid { grid-template-columns: 1fr; gap: 14px; }
