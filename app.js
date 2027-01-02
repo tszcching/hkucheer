@@ -6736,12 +6736,6 @@ function updateHeroScroll() {
   const revealAt = isMob ? 95 : 36;
   const shouldReveal = window.scrollY > revealAt;
   stage.classList.toggle("is-revealed", shouldReveal);
-  const bg = stage.querySelector(".hc-hero-bg");
-  if (bg && isMob) {
-    const maxScroll = Math.max(1, stage.offsetHeight - window.innerHeight);
-    const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-    bg.style.transform = `scale(${(1 + p * 0.065).toFixed(4)}) translate3d(0, ${(-p * 16).toFixed(1)}px, 0)`;
-  }
 }
 window.addEventListener("scroll", () => {
   if (_heroRaf) return;

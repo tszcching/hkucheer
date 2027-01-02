@@ -2157,7 +2157,9 @@ body:not(.is-public):not(.is-hub) .card {
     transition: none !important;
     animation: none !important;
   }
-  .hc-hero-stage .hc-hero-bg { opacity: 1 !important; transform: none !important; }
+  .hc-hero-stage .hc-hero-bg:not(.hc-hero-slide) { opacity: 1 !important; transform: none !important; }
+  .hc-hero-stage .hc-hero-slide:not(.is-active) { opacity: 0 !important; }
+  .hc-hero-stage .hc-hero-slide.is-active { opacity: 1 !important; }
   .hc-hero-stage .hc-hero-left { transform: none !important; }
   .hc-hero-stage .hc-hero-details, .hc-hero-stage .hc-hero-card { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
   .hc-hero-video { display: none !important; }
