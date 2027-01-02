@@ -710,7 +710,7 @@ function viewPublicHome() {
             <p>For members who have built solid safety fundamentals and are invited to step up into higher-level stunts, pyramids, and live campus or brand showcases.</p>
             <button class="hc-btn-outline" onclick="setTab('public_partners')">See Past Showcases</button>
           </div>
-          <div class="hc-checker-img"><img src="outdoor_pyramid.jpg" alt="HKU Cheer Team Pyramid" style="object-position:50% 58%" /></div>
+          <div class="hc-checker-img"><img src="media/2025_debut_comp/comp_2025_outdoor_ending_pyramid.jpg" alt="HKU Cheer Team Pyramid" style="object-position:50% 58%" /></div>
         </div>
 
         <div class="hc-checker-row">

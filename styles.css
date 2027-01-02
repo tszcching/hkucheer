@@ -2252,10 +2252,13 @@ html { scroll-behavior: smooth; }
   display: flex;
   width: max-content;
   gap: 32px;
+  -webkit-animation: v4Marquee 26s linear infinite;
   animation: v4Marquee 26s linear infinite;
   will-change: transform;
 }
-.v4-marquee:hover .v4-marquee-track { animation-play-state: paused; }
+@media (hover: hover) {
+  .v4-marquee:hover .v4-marquee-track { animation-play-state: paused; }
+}
 .v4-marquee-item {
   font-family: "ROYALS", "Ma Shan Zheng", var(--font-title);
   font-size: 17px;
