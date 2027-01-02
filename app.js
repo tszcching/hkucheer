@@ -629,7 +629,7 @@ function viewPublicHome() {
     <section class="hc-hero-stage has-video" id="hcHeroStage">
       <div class="hc-hero-sticky">
         <div class="hc-hero-bg"></div>
-        <video class="hc-hero-video" autoplay muted playsinline webkit-playsinline preload="auto" poster="/hero.jpg" onended="handleHeroVideoEnded(this)" onerror="handleHeroVideoFallback(this)">
+        <video class="hc-hero-video" autoplay muted playsinline webkit-playsinline preload="auto" onended="handleHeroVideoEnded(this)" onerror="handleHeroVideoFallback(this)">
           <source src="/media/2026_hk_champs/hkucheer_hero_intro_6s.mp4" type="video/mp4" />
         </video>
         <div class="hc-hero-scrim"></div>

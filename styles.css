@@ -1035,7 +1035,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   object-position: center center;
   pointer-events: none;
   z-index: 1;
-  opacity: 0;
+  opacity: 1;
   transform: scale(1) translateZ(0);
   transform-origin: center center;
   transition: opacity 0.45s ease, transform 0.1s linear;
