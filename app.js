@@ -1482,11 +1482,16 @@ function viewPublicTeam() {
     </div>`;
 
   const teamSlides = [
+    "media/2025_debut_comp/comp_2025_outdoor_ending_pyramid.jpg",
+    "media/2026_teamhku_10th_eim/teamhku_10th_eim_03.jpg",
+    "media/2025_oday/oday_2025_db_beach_full_squad.jpg",
+    "media/2025_debut_comp/comp_2025_uniform_exco.jpg",
+    "media/2024_merrier_together/merrier_2024_double_ext_stage.jpg",
+    "media/socials_and_events/hku_lower_uni_street_ace_kit.jpg",
+    "media/socials_and_events/boat_party_2025_group.jpg",
+    "media/socials_and_events/comp_backstage_uniform_selfie.jpg",
     "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg",
-    "media/2024_commercial_radio/radio_2024_gin_lee_full.jpg",
-    "media/2025_debut_comp/comp_2025_ending_pose_pyramid.jpg",
-    "media/2025_oday/oday_2025_exco_beach.jpg",
-    "media/2026_sai_kung_comp/saikung_2026_opening_pose.jpg"
+    "media/socials_and_events/halloween_practice_snacks_selfie.jpg"
   ];
   const ribbon = ["EST. APRIL 2023", "香港大學競技啦啦隊學會", "KEEP THE FAITH, BE THE ACE", "COED STUNTING & PYRAMIDS"];
   return `
