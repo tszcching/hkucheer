@@ -1382,7 +1382,7 @@ html, body { max-width: 100%; overflow-x: clip; }
   .hc-hero-stage.has-video .hc-hero-video { display: none !important; }
   .hc-hero-stage.has-video:not(.is-photo-ready) .hc-hero-bg,
   .hc-hero-stage .hc-hero-bg { opacity: 1 !important; transform: scale(1.02) !important; background-position: 50% 35% !important; }
-  .hc-hero-stage .hc-hero-scrim::after { opacity: 1 !important; }
+  .hc-hero-stage .hc-hero-scrim::after { opacity: 0.32 !important; }
   .hc-hero-stage .hc-hero-details,
   .hc-hero-stage .hc-hero-card { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
   .hc-hero-stage .hc-scroll-cue { display: none !important; }
