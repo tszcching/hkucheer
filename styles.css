@@ -2288,7 +2288,8 @@ html { scroll-behavior: smooth; }
   .v4-marquee:hover .v4-marquee-track { animation-play-state: paused; }
 }
 .v4-marquee-item {
-  font-family: "ROYALS", "Ma Shan Zheng", var(--font-title);
+  font-family: "ROYALS", "Noto Sans TC", "PingFang HK", "Heiti TC", sans-serif;
+  font-weight: 800;
   font-size: 17px;
   letter-spacing: 0.08em;
   color: #f4f4f5;

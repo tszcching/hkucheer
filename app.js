@@ -6688,9 +6688,13 @@ function initHeroVideoAutoplayGuard() {
   clearTimeout(_heroStartTimer);
   clearTimeout(_heroRampTimer);
   cancelAnimationFrame(_heroCrownRaf);
-  vid.pause();
-  vid.classList.remove("is-playing", "is-crown-zoom", "is-ended");
-  try { vid.currentTime = 0; } catch (e) {}
+  vid.muted = true;
+  vid.defaultMuted = true;
+  vid.playsInline = true;
+  vid.setAttribute("playsinline", "");
+  vid.setAttribute("webkit-playsinline", "");
+  vid.classList.remove("is-crown-zoom", "is-ended");
+  vid.classList.add("is-playing");
   const watchCrown = () => {
     if (!document.body.contains(vid) || vid.classList.contains("is-ended")) return;
     if (vid.currentTime >= 5.65 && !vid.classList.contains("is-crown-zoom")) {
@@ -6700,25 +6704,28 @@ function initHeroVideoAutoplayGuard() {
     }
     _heroCrownRaf = requestAnimationFrame(watchCrown);
   };
-  const startSmooth = () => {
-    _heroStartTimer = setTimeout(() => {
-      if (!document.body.contains(vid)) return;
-      vid.defaultPlaybackRate = 0.9;
-      vid.playbackRate = 0.9;
-      vid.classList.add("is-playing");
-      _heroCrownRaf = requestAnimationFrame(watchCrown);
-      const p = vid.play && vid.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => handleHeroVideoFallback(vid));
-      }
-    }, 550);
+  const tryPlay = () => {
+    if (!document.body.contains(vid)) return;
+    vid.defaultPlaybackRate = 0.9;
+    vid.playbackRate = 0.9;
+    _heroCrownRaf = requestAnimationFrame(watchCrown);
+    const p = vid.play && vid.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        // Fallback: if iOS Low Power Mode blocks autoplay, try once on first touch or reveal photo
+        const resumeOnTouch = () => {
+          vid.muted = true;
+          const p2 = vid.play && vid.play();
+          if (p2 && typeof p2.catch === "function") p2.catch(() => handleHeroVideoFallback(vid));
+        };
+        window.addEventListener("touchstart", resumeOnTouch, { once: true, passive: true });
+        _heroStartTimer = setTimeout(() => {
+          if (vid.paused) handleHeroVideoFallback(vid);
+        }, 1400);
+      });
+    }
   };
-  if (vid.readyState >= 3) {
-    startSmooth();
-  } else {
-    vid.addEventListener("canplay", startSmooth, { once: true });
-    vid.load();
-  }
+  tryPlay();
 }
 
 let _heroRaf = 0;
