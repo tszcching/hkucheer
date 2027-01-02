@@ -629,8 +629,8 @@ function viewPublicHome() {
     <section class="hc-hero-stage has-video" id="hcHeroStage">
       <div class="hc-hero-sticky">
         <div class="hc-hero-bg"></div>
-        <video class="hc-hero-video" muted playsinline preload="auto" onended="handleHeroVideoEnded(this)" onerror="handleHeroVideoFallback(this)">
-          <source src="media/2026_hk_champs/hkucheer_hero_intro_6s.mp4" type="video/mp4" />
+        <video class="hc-hero-video" autoplay muted playsinline webkit-playsinline preload="auto" poster="/hero.jpg" onended="handleHeroVideoEnded(this)" onerror="handleHeroVideoFallback(this)">
+          <source src="/media/2026_hk_champs/hkucheer_hero_intro_6s.mp4" type="video/mp4" />
         </video>
         <div class="hc-hero-scrim"></div>
         <div class="hc-scroll-cue" aria-hidden="true">Scroll ↓</div>
@@ -694,7 +694,7 @@ function viewPublicHome() {
 
       <div class="hc-checker">
         <div class="hc-checker-row">
-          <div class="hc-checker-img"><img src="media/2025_regday/regday_2025_booth.jpg" alt="HKU Cheer Beginner Class &amp; Recruitment" style="object-position:50% 16%" /></div>
+          <div class="hc-checker-img"><img src="media/2025_regday/regday_2025_booth.jpg" alt="HKU Cheer Beginner Class &amp; Recruitment" style="object-position:50% 62%" /></div>
           <div class="hc-checker-card">
             <div class="hc-checker-tag"><span>01</span> CLASS</div>
             <h3>Everyone starts here.</h3>
@@ -710,11 +710,11 @@ function viewPublicHome() {
             <p>For members who have built solid safety fundamentals and are invited to step up into higher-level stunts, pyramids, and live campus or brand showcases.</p>
             <button class="hc-btn-outline" onclick="setTab('public_partners')">See Past Showcases</button>
           </div>
-          <div class="hc-checker-img"><img src="outdoor_pyramid.jpg" alt="HKU Cheer Team Pyramid" /></div>
+          <div class="hc-checker-img"><img src="outdoor_pyramid.jpg" alt="HKU Cheer Team Pyramid" style="object-position:50% 58%" /></div>
         </div>
 
         <div class="hc-checker-row">
-          <div class="hc-checker-img"><img src="toss.jpg" alt="HKU Cheer Competition Squad" /></div>
+          <div class="hc-checker-img"><img src="toss.jpg" alt="HKU Cheer Competition Squad" style="object-position:50% 32%" /></div>
           <div class="hc-checker-card">
             <div class="hc-checker-tag"><span>03</span> COMPETITION SQUAD</div>
             <h3>Represent HKU on the podium.</h3>
