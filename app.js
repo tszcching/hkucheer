@@ -1482,23 +1482,24 @@ function viewPublicTeam() {
     </div>`;
 
   const teamSlides = [
-    "media/2025_debut_comp/comp_2025_outdoor_ending_pyramid.jpg",
-    "media/2026_teamhku_10th_eim/teamhku_10th_eim_03.jpg",
-    "media/2025_oday/oday_2025_db_beach_full_squad.jpg",
-    "media/2025_debut_comp/comp_2025_uniform_exco.jpg",
-    "media/2024_merrier_together/merrier_2024_double_ext_stage.jpg",
-    "media/socials_and_events/hku_lower_uni_street_ace_kit.jpg",
-    "media/socials_and_events/boat_party_2025_group.jpg",
-    "media/socials_and_events/comp_backstage_uniform_selfie.jpg",
-    "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg",
-    "media/socials_and_events/halloween_practice_snacks_selfie.jpg"
+    { src: "media/2025_debut_comp/comp_2025_outdoor_ending_pyramid.jpg", pos: "50% 38%" },
+    { src: "media/2025_oday/oday_2025_exco_beach.jpg", pos: "50% 62%" },
+    { src: "media/2026_teamhku_10th_eim/teamhku_10th_eim_03.jpg", pos: "50% 35%" },
+    { src: "media/2025_oday/oday_2025_db_beach_full_squad.jpg", pos: "50% 52%" },
+    { src: "media/2025_debut_comp/comp_2025_uniform_exco.jpg", pos: "50% 35%" },
+    { src: "media/2024_merrier_together/merrier_2024_double_ext_stage.jpg", pos: "50% 38%" },
+    { src: "media/socials_and_events/hku_lower_uni_street_ace_kit.jpg", pos: "50% 32%" },
+    { src: "media/socials_and_events/boat_party_2025_group.jpg", pos: "50% 42%" },
+    { src: "media/socials_and_events/comp_backstage_uniform_selfie.jpg", pos: "50% 35%" },
+    { src: "media/2026_sai_kung_comp/saikung_2026_squad_group.jpg", pos: "50% 38%" },
+    { src: "media/socials_and_events/halloween_practice_snacks_selfie.jpg", pos: "50% 40%" }
   ];
   const ribbon = ["EST. APRIL 2023", "香港大學競技啦啦隊學會", "KEEP THE FAITH, BE THE ACE", "COED STUNTING & PYRAMIDS"];
   return `
     <section class="hc-hero-stage" id="hcHeroStage" style="height:128vh">
       <div class="hc-hero-sticky">
         <div class="hc-hero-slideshow" id="teamHeroSlideshow">
-          ${teamSlides.map((src, i) => `<div class="hc-hero-bg hc-hero-slide ${i === 0 ? 'is-active' : ''}" style="background-image:url('/${src}')"></div>`).join("")}
+          ${teamSlides.map((sl, i) => `<div class="hc-hero-bg hc-hero-slide ${i === 0 ? 'is-active' : ''}" style="background-image:url('/${sl.src}');background-position:${sl.pos || '50% 40%'}"></div>`).join("")}
         </div>
         <div class="hc-hero-scrim"></div>
         <div class="hc-scroll-cue" aria-hidden="true">Scroll ↓</div>
@@ -1540,7 +1541,12 @@ function viewPublicTeam() {
 
       ${tf === "All" || tf === "ExCo" ? `
         <div class="ace-editorial-head" style="margin-bottom:20px"><h2>EXECUTIVE COMMITTEE (SESSION 2026–27)</h2></div>
-        <div class="team-grid v12-balanced-grid" data-count="${exco.length}" style="margin-bottom:48px">${exco.map(renderFlipCard).join("")}</div>
+        <div class="team-grid v12-balanced-grid" data-count="${exco.length}" style="margin-bottom:20px">${exco.map(renderFlipCard).join("")}</div>
+        <div style="border-top:1px solid rgba(255,255,255,0.12);padding:14px 0 38px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+          <p class="muted" style="font-size:13px;line-height:1.6;margin:0;max-width:740px">
+            <strong style="color:#f4f4f5">How ExCo works:</strong> HKU Cheer is generally student-led by our Executive Committee alongside our coaching staff. Rather than open recruitment, each season's committee is nominated from active teammates and elected at our Annual General Meeting.
+          </p>
+        </div>
       ` : ""}
 
       ${tf === "All" || tf === "Advisor" ? `
@@ -2474,8 +2480,35 @@ function viewMemberDash() {
         <button class="btn btn-primary btn-sm" onclick="requestAlbumJoin()">${state.db.sharedAlbum.requested ? "Requested ✓" : "Request Access"}</button>
       </div>
     </div>
+
+    <div class="hub-album-strip" style="margin-top:12px">
+      <div>
+        <div style="font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#f59e0b">Teammates Only · Next Season Committee</div>
+        <div style="font-size:14.5px;font-weight:700;color:#fff;margin-top:2px">Curious about joining next season's ExCo? <span class="muted" style="font-weight:400;font-size:12.5px">· See what each role does &amp; let us know you're interested.</span></div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-sm" onclick="registerExcoInterest()">${window._excoInterested ? "Interest Noted ✓ · View Roles →" : "Learn More &amp; Register Interest →"}</button>
+      </div>
+    </div>
   `;
 }
+
+window._excoInterested = false;
+window.registerExcoInterest = () => {
+  const m = getMe();
+  if (!window._excoInterested) {
+    window._excoInterested = true;
+    state.db.auditLog.unshift({
+      at: new Date().toISOString().slice(0, 16).replace("T", " "),
+      who: m ? `${m.name} (${m.id})` : "Teammate",
+      action: "EXCO_INTEREST",
+      detail: "Registered soft interest in running for next season's ExCo via Teammate Hub."
+    });
+    toast("Interest noted! Opening ExCo roles on Our Team...");
+  }
+  window._teamFilter = "ExCo";
+  setTab("public_team");
+};
 
 window._myCourtHelps = [];
 window.toggleHelpBookCourt = (bid) => {
